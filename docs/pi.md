@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 37 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 38 (Europe/Paris)
 
 ---
 
@@ -139,7 +139,7 @@ Puis, selon la demande :
 5. **Une ligne du backlog, un statut ou un plan historique n'est ni une approbation ni une autorisation.** Seules comptent les phrases citées avec REF + révisions de story/plan dans `docs/plan-ref-XXXX.md`.
 6. **Un critère se vérifie** à l'écran, par un test, l'API ou les données. Un menu caché n'est pas un contrôle d'accès.
 7. **`docs/README_ref7b-reviewerpage.md` et les plans gardent des états historiques** : la source de vérité des statuts est `docs/backlog.md` (section Priorisation maintenant / EPIC 3).
-8. **Abandonné mais encore cité** : refus des mots de passe compromis (offre Supabase gratuite), images hero responsive et CTA dashboard landing (pivot RDV-only), dépendance explicite UI jalon (colonne conservée, UI retirée), `current_step` remplacé par `current_step_codir` / `current_step_contributeur`.
+8. **Abandonné mais encore cité** : refus des mots de passe compromis (offre Supabase gratuite), images hero responsive et CTA dashboard landing (pivot RDV-only), dépendance explicite UI jalon (colonne conservée, UI retirée), `current_step` remplacé par `current_step_codir` / `current_step_contributeur` — **nettoyé le 21 déc. 2026** (type TS + colonne base supprimés ; `jalon_dependance_id` conservé).
 
 ---
 
