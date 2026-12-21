@@ -47,11 +47,13 @@ Exemple:
 
 ## Trailer "Made-with"
 
-Quand le commit est prepare par l'agent Cursor (Composer/Auto), ajouter:
+Chaque agent garde son trailer historique (nom de l'agent) :
 
-`Made-with: Cursor AI`
+- Cursor (Composer/Auto) : `Made-with: Cursor AI`
+- Claude Code : `Made-with: Claude Code`
+- Pi : `Made-with: Pi`
 
-Quand il est redige manuellement dans l'IDE, option possible:
+Quand il est redige manuellement dans l'IDE, option possible :
 
 `Made-with: Cursor`
 

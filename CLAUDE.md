@@ -98,9 +98,15 @@ Types : `feat / fix / refactor / style / perf / test / docs / chore`
 
 Scopes : `dg / roadmap / selector / gantt / auth / supabase / rls / ui / docs / rules / web`
 
-Trailer obligatoire pour les commits agent :
+Trailer obligatoire pour les commits agent (nom de l'agent) :
 ```
 Made-with: Claude Code
+```
+```
+Made-with: Pi
+```
+```
+Made-with: Cursor AI
 ```
 
 Push systématique après chaque commit agent, sauf demande explicite contraire.

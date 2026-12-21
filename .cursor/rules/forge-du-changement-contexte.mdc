@@ -60,7 +60,7 @@ Reference complete : [docs/git-commit-conventions.md](docs/git-commit-convention
 - **Format** : `type(scope): action courte orientee metier` en francais, sujet <= 72 caracteres, pas de point final.
 - **Types** : `feat / fix / refactor / style / perf / test / docs / chore`.
 - **Scopes** du repo : `dg / roadmap / selector / gantt / auth / supabase / rls / ui / docs / rules / web`.
-- **Trailer obligatoire pour les commits agent** : ligne vide puis `Made-with: Cursor AI` en fin de corps de message.
+- **Trailer obligatoire pour les commits agent** : ligne vide puis le nom de l'agent (`Made-with: Cursor AI`, `Made-with: Claude Code`, `Made-with: Pi`) en fin de corps de message.
 - **Push systematique** : apres chaque commit agent, faire immediatement `git push` vers la branche courante. Exception : uniquement si l'utilisateur demande explicitement de ne pas push.
 - **Branche de travail par defaut = `main`**. Si l'agent se retrouve sur une branche feature (`feat/*`) ou si `main` diverge de `origin/main`, **signaler et demander confirmation** avant de committer. Ne pas reproduire l'incident du 21 avril 2026 ou la landing Next.js a vecu 24h hors de `main` et ou la prod Vercel a affiche le template create-next-app par defaut.
 

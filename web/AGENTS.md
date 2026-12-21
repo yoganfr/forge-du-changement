@@ -35,6 +35,6 @@ Les deux fichiers pointent sur le **même projet Supabase** (`kpgkxeilddeyfwiiqa
 ## Workflow Git (rappel)
 
 - Branche de travail par défaut = `main`. Signaler toute divergence avant de committer.
-- Convention commit : `type(scope): action` + trailer obligatoire `Made-with: Cursor AI` (cf. `docs/git-commit-conventions.md`).
+- Convention commit : `type(scope): action` + trailer obligatoire au nom de l'agent (`Made-with: Cursor AI`, `Made-with: Claude Code`, `Made-with: Pi` ; cf. `docs/git-commit-conventions.md`).
 - Scopes Next.js : `web`, `ui`, `docs`, `rules`. Toujours préfixer les modifs de ce dossier par `web`.
 - Push systématique après chaque commit agent, sauf demande explicite de l'utilisateur.

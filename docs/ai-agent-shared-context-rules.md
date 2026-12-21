@@ -47,7 +47,7 @@ Read in this order:
 ## Git workflow (mandatory)
 
 - Commit format: `type(scope): short business-oriented action` in French, subject ≤ 72 chars, no trailing dot. See `docs/git-commit-conventions.md`.
-- Mandatory trailer for agent commits: empty line + `Made-with: Cursor AI` (or equivalent for the agent in use).
+- Mandatory trailer for agent commits: empty line + the agent name (`Made-with: Cursor AI`, `Made-with: Claude Code`, `Made-with: Pi`).
 - After every agent commit, immediately `git push` to the current branch. Exception: only if the user explicitly asks not to push.
 - Default working branch = `main`. If on a feature branch or if `main` diverges from `origin/main`, flag and ask for confirmation before committing.
 
@@ -101,7 +101,7 @@ Ordre recommande :
 ### Workflow git (obligatoire)
 
 - Format commit : `type(scope): action courte orientee metier` en francais, sujet ≤ 72 caracteres, sans point final. Voir `docs/git-commit-conventions.md`.
-- Trailer obligatoire pour les commits agent : ligne vide + `Made-with: Cursor AI` (ou equivalent selon l'agent).
+- Trailer obligatoire pour les commits agent : ligne vide + le nom de l'agent (`Made-with: Cursor AI`, `Made-with: Claude Code`, `Made-with: Pi`).
 - Apres chaque commit agent, faire immediatement `git push` vers la branche courante. Exception : uniquement si l'utilisateur demande explicitement de ne pas pusher.
 - Branche de travail par defaut = `main`. Si l'agent est sur une branche feature ou si `main` diverge de `origin/main`, signaler et demander confirmation avant de committer.
 
