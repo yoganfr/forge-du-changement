@@ -15,7 +15,7 @@ Il applique la **décision du 1er novembre 2026 (16 h 19)** et **prime** sur les
 
 Les règles de détail du cycle de revue (lifecycle reviewer, feedbacks, arbitrage, isolation, notifications, audit) restent dans `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ; ce document-ci en fixe la lecture alignée avec la doxa.
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 31 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 35 (Europe/Paris)
 
 ---
 
@@ -155,6 +155,21 @@ Règles reprises de `docs/# Règles métier — REF-7b.2 Cycle de revue feedback
 - **Jamais** `SUPABASE_SERVICE_ROLE_KEY` côté client. Dans `/web`, le client admin (bypass RLS) ne sert que les **pages publiques** (`is_public = true`).
 - Réutiliser les fonctions helper : `is_platform_superadmin()`, `current_app_user_id()`, `has_workspace_consultant_access()`, `current_member_workspace_id()`, `can_manage_workspace()`.
 - Avant toute migration RLS : `/sécurité` voir `docs/regles-securite-codage.md` (les 8 règles).
+
+---
+
+## 10 bis. Écarts constatés base ↔ règles (21 décembre 2026)
+
+Constat Supabase + code du 21 décembre 2026, source : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md`. **À arbitrer avant de poursuivre le fil revue** ; sujet touchant les droits → **revue sensible requise** avant plan. Ne pas corriger « au passage ».
+
+1. RLS `roadmap_review_feedbacks` UPDATE autorise `pilote` et `admin` (et `consultant`) à modifier `codir_status` / `codir_motivation` : contraire à la décision du 1er nov. 2026 pour `pilote` et `admin` (`consultant` : droit conservé en soutien, tranché le 21 déc. 2026, cf. §9).
+2. Policy UPDATE `roadmap_snapshot_reviewers` laisse le reviewer modifier sa propre ligne, dont `status` → transitions réservées au CODIR owner selon la spec.
+3. Réaction éditable seulement tant que `reaction_acknowledged_at IS NULL` (base + `canEditFeedback`) → la spec §1.2 la dit éditable même après lecture CODIR.
+4. `DELETE` feedbacks réservé superadmin / consultant → la spec §6.1 / §10.5 autorise le reviewer à supprimer ses brouillons.
+5. Table `roadmap_snapshot_review_config` absente : partage des propositions, réponses CODIR, hiérarchie profonde, convention trigramme non implémentés.
+6. Pas de timestamps de déduplication des notifications (`invitation_sent_at`, `reviewer_notified_contributions_arbitrated_at`), pas de champ `version` (verrou optimiste).
+7. Audit : `snapshot_review_closed` absent ; `audit_reviewer_reopened` limité à `submitted → draft`.
+8. Contrainte `codir_status` accepte aussi `noted`.
 
 ---
 

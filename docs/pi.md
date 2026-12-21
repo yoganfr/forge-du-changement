@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 34 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 35 (Europe/Paris)
 
 ---
 
@@ -210,7 +210,7 @@ Garde-fous :
 - Fichier non suivi laissé de côté : `docs/history/2026-10-19-masquage-nav-revue.md` (ne pas y toucher sans accord).
 - Référentiel aligné `docs/regles-metier-perimetre-droits-revue.md` **prime** sur les passages anciens des 3 pages (bandeau de renvoi posé dans chacune).
 - **Vérité = code + base Supabase (MCP) + `docs/backlog.md`** > `README_ref7b` / plans anciens.
-- Mises à jour doc **en attente d'accord** : `docs/README_ref7b-reviewerpage.md`, `docs/plan-ref-7b.5-reviewerpage-frontend.md` (todos 1-3 faits), section « Écarts constatés » du référentiel aligné.
+- Mises à jour doc **faites le 21 déc. 2026** : `docs/README_ref7b-reviewerpage.md` (7b.5 ✅), `docs/plan-ref-7b.5-reviewerpage-frontend.md` (todos 1-3 faits), section « Écarts constatés » du référentiel aligné (10 bis).
 
 **Constats du 21 déc. 2026 (base + code)** :
 

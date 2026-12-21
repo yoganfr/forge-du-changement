@@ -2,7 +2,7 @@
 
 **Point d'entrée unique pour une IA qui commence une session sur REF-7b.2 (backend) ou REF-7b.5 (frontend).**
 
-Dernière mise à jour : **3 novembre 2026**, 01 h 14 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 35 (Europe/Paris)
 
 ---
 
@@ -19,19 +19,19 @@ Dernière mise à jour : **3 novembre 2026**, 01 h 14 (Europe/Paris)
 
 **Où** : `/src/pages/ReviewerSnapshotPage.tsx` (V1 grille + panneau + Partie 3 branchés)
 
-**État au 3 novembre 2026** : **REF-7b.4** est ✅, recetté, commit `31c9e05`. Le schéma **REF-7b.2** est ✅ (ne pas rouvrir les policies RLS). **REF-7b.5bis** est ✅ recetté le 15 juin. **REF-7b.3** est ✅ : fenêtre de choix, e-mail de connexion vers la revue, trace d’ouverture. La source de vérité des statuts est [`docs/backlog.md`](backlog.md), section EPIC 3 et priorisation **Maintenant**.
+**État au 21 décembre 2026** : **REF-7b.5** est ✅, recetté le 3 novembre 2026, commit `7a91113` (statut du backlog, source de vérité). **REF-7b.4** est ✅, recetté, commit `31c9e05`. Le schéma **REF-7b.2** est ✅ (ne pas rouvrir les policies RLS). **REF-7b.5bis** est ✅ recetté le 15 juin. **REF-7b.3** est ✅ : fenêtre de choix, e-mail de connexion vers la revue, trace d’ouverture. La source de vérité des statuts est [`docs/backlog.md`](backlog.md), section EPIC 3 et priorisation **Maintenant**.
 
 | REF | Statut | Constat |
 |-----|--------|---------|
 | 7b.2 | ✅ | Tables, RLS, triggers d’audit (`reviewer_submitted`, `snapshot_review_reopened`, `feedback_arbitrated`) |
 | 7b.3 | ✅ | Fenêtre, e-mail de connexion vers la revue, trace `snapshot_review_opened`. Recetté le 19/10/2026. L’e-mail ne contient pas le nom de la version |
 | 7b.4 | ✅ | Masquage recetté le 3 novembre 2026, commit `31c9e05`. Contributeur invité : barre resserrée. CODIR et pilote : barre complète |
-| 7b.5 | 🚧 | Cœur V1 livré. Restent PCI figé, drawer &lt; 768 px, autosave |
+| 7b.5 | ✅ | Recetté le 3 novembre 2026, commit `7a91113` : parties prenantes figées, drawer < 768 px, autosave, encarts avec crayon. Statut détaillé dans le backlog |
 | 7b.5bis | ✅ | Polish recetté le 15/06/2026 |
 | 7b.5ter | ⬜ | Indicateurs de feedbacks sur la grille (retour de recette). Ne pas le nommer 7b.6 |
 | 7b.6 | ⬜ | Panneau flottant `react-rnd` — sens d’origine conservé |
 
-Prochaine action : **7b.5** (PCI figé, drawer mobile, autosave) ou **7b.5ter**. Le détail de la recette **7b.4** est dans le journal du backlog, 3 novembre 2026, 01 h 14.
+Prochaine action : **7b.5ter** (indicateurs de feedbacks sur la grille), puis **7b.6** (panneau flottant). Le détail de la recette **7b.4** est dans le journal du backlog, 3 novembre 2026, 01 h 14.
 
 ---
 
@@ -58,13 +58,13 @@ Prochaine action : **7b.5** (PCI figé, drawer mobile, autosave) ou **7b.5ter**.
 - ✅ Plan implémentation : [`docs/plan-ref-7b.5-reviewerpage-frontend.md`](docs/plan-ref-7b.5-reviewerpage-frontend.md)
 - ✅ Code V1 : `src/pages/ReviewerSnapshotPage.tsx`
 
-**Livré** : grille lecture seule, panneau latéral, propositions chantier, modal de soumission, polish 7b.5bis.
+**Livré** : grille lecture seule, panneau latéral, propositions chantier, modal de soumission, polish 7b.5bis ; **REF-7b.5 ✅** recettée le 3 novembre 2026 (parties prenantes figées `raci_chantier`, drawer plein écran sous 768 px, autosave jusqu’à la soumission, encarts avec crayon).
 
-**Reste** (plan frontend) : PCI figé `raci_chantier`, drawer plein écran sous 768 px, autosave, badges grille = **REF-7b.5ter**, panneau flottant = **REF-7b.6**.
+**Reste hors 7b.5** : badges grille = **REF-7b.5ter**, panneau flottant = **REF-7b.6**.
 
 **Fichiers clés** :
 - `docs/architecture-ux-reviewerpage-ref7b5.md` — À lire d'abord
-- `docs/plan-ref-7b.5-reviewerpage-frontend.md` — reste à faire listé en tête du plan
+- `docs/plan-ref-7b.5-reviewerpage-frontend.md` — plan et constat de recette (todos 1-3 faits)
 - `src/pages/ReviewerSnapshotPage.tsx` — page livrée, à étendre lot par lot
 
 ---

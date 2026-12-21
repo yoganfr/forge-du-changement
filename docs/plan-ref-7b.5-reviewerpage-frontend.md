@@ -2,7 +2,9 @@
 
 ## Story — révision 4
 
-Dernière mise à jour : **3 novembre 2026**, 02 h 28 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 35 (Europe/Paris)
+
+> **Constat de clôture (21 décembre 2026)** : REF-7b.5 est ✅, recettée le 3 novembre 2026 (commit `7a91113`). Les todos 1-3 ci-dessous sont faits ; les points 4-5 restent hors de ce lot (**REF-7b.5ter** et **REF-7b.6**). La source de vérité des statuts reste `docs/backlog.md`.
 
 La révision 4 ajoute le retour du dernier commentaire dans le panneau de droite. La révision 3 reste le texte des trois incréments déjà écrits. Ses accords ne couvrent pas la révision 4.
 
@@ -203,8 +205,8 @@ Parcours fait avec Corinne Contributrice sur **V10 novembre 2026**, après ferme
 
 ## Todos restants
 
-1. [ ] PCI figé dans le snapshot ou flux dédié pour `raci_chantier` + colonnes Parties prenantes.
-2. [ ] Responsive : drawer plein écran &lt; 768px pour le panneau commentaires.
-3. [ ] Autosave / debounce optionnel sur le panneau.
+1. [x] PCI figé dans le snapshot ou flux dédié pour `raci_chantier` + colonnes Parties prenantes — fait, recetté le 3 novembre 2026.
+2. [x] Responsive : drawer plein écran &lt; 768px pour le panneau commentaires — fait, recetté le 3 novembre 2026.
+3. [x] Autosave / debounce optionnel sur le panneau — fait, recetté le 3 novembre 2026.
 4. [ ] Badges 💬 sur chantiers/jalons commentés — lot **REF-7b.5ter** (ne pas le confondre avec REF-7b.6, panneau flottant).
 5. [ ] REF-7b.6 : panneau flottant `react-rnd` si validé produit.
