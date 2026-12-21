@@ -1,6 +1,6 @@
 # Story & plan REF-7b.9 — Écarts base ↔ règles du cycle de revue
 
-Dernière mise à jour : **21 décembre 2026**, 06 h 47 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 06 h 49 (Europe/Paris)
 
 Contexte : entrée **EPIC 3 REF-7b.9** (ex-« à attribuer ») de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 

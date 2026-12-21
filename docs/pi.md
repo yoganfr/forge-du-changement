@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 06 h 48 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 06 h 49 (Europe/Paris)
 
 ---
 
