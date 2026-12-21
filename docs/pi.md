@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 04 h 38 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 04 h 40 (Europe/Paris)
 
 ---
 
@@ -223,6 +223,22 @@ Garde-fous :
 2. Placement de REF-7b.7, 7c, 7d dans Maintenant / Après.
 3. Confirmation du workflow strict pour Pi (`docs/plan-ref-XXXX.md`, revues, phrases citées) et des mots-clés en début de message (mêmes que Cursor).
 4. Droit d'arbitrage du **consultant** : spec REF-7b.2 §6.3/§12 dit oui ; la doxa ne cite que le CODIR comme arbitre → trancher (cf. référentiel aligné §9).
+
+---
+
+## 8. Économie de contexte — règles que Pi s'applique seul
+
+À relire en début de session. Ces règles sont **auto-appliquées** par l'agent Pi (elles ne demandent aucune action de l'utilisateur).
+
+1. **Carte d'abord.** Lire `docs/pi.md`, puis **uniquement** les docs du §1 requis par la demande. Ne pas charger les 70 `.md`.
+2. **Mesurer avant de lire.** Pour tout fichier > ~150 lignes : d'abord `wc -l` / `grep -n '^#'` (ou § « Où chercher quoi »), puis lire par plages (`read` avec offset/limit) ou `sed -n 'a,bp'`. Ne jamais relire un fichier déjà lu dans la session sauf plage précise.
+3. **Chercher avant de lire.** `grep -n` ciblé (avec `-m`/`head`), puis lire seulement autour du résultat. Ne pas lire `docs/backlog.md` en entier : grep la REF/EPIC et lire la ligne + le bloc.
+4. **Filtrer les sorties** : tronquer les résultats MCP/SQL dans `codemode` (`slice`, sélection de colonnes SQL, `limit`), `head -N` sur les commandes, pas de `git diff` complet (préférer `--stat` / plages), pas de collage de longs logs.
+5. **Écrire plutôt que retenir.** Toute décision va dans le fichier du sujet (`docs/plan-ref-XXXX.md`, `docs/backlog.md`, `docs/history/…`, `docs/pi.md` §7). L'état doit survivre à la session sans être reconstitué dans le chat.
+6. **Un sujet, un fichier.** Hors correctif qualifié : story/plan dans `docs/plan-ref-XXXX.md` ; ne pas créer de doublon de doc, ajouter une ligne à la famille du §2.
+7. **Ne pas lire** : archives/doublons listés au §3 (racine `regles-metier-maturity-roadmap.md`, `Claude/# Backlog`, `docs/PLAN — Architecture Production-Ready`, `.cursor/plans/*`, `docs/roadmap-section-target.md`, `docs/copywriting.md`), ni les historiques anciens sans besoin (le README d'index suffit).
+8. **Limites de l'agent** : Pi ne déclenche ni `/new` ni `/compact` (gestes utilisateur ou auto-compaction du harnais ; compaction manuelle avec consigne : `/compact garde les décisions REF-XXXX et les conventions Pi`). Il peut se contenter d'être économe.
+9. **Reprise** : en début de session, dire ce qui tient (cf. `docs/pi.md` §7) et poser seulement les questions ouvertes utiles — sinon avancer sur la demande sans relire tout le contexte.
 
 ---
 
