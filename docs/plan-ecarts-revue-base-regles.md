@@ -1,6 +1,6 @@
 # Plan — Écarts base ↔ règles du cycle de revue
 
-**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 06). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
+**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 07). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
 
 Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
@@ -45,9 +45,9 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 - **Base** :
   - Remplacer/compléter la policy UPDATE `roadmap_snapshot_reviewers` par des transitions autorisées vérifiées par un trigger `BEFORE UPDATE` (fonction `enforce_reviewer_transition`) :
     - Reviewer (`user_id = current_app_user_id()`) : uniquement `draft → submitted` (avec `submitted_at`), et éventuellement `pending → draft` si ce chemin est utilisé ; refuser toute autre transition ou modification de champs protégés (`snapshot_id`, `user_id`, `invited_at`, `invited_by`, `invited_by_email`, `closed_at`).
-    - CODIR owner du snapshot : `submitted → closed` (`closed_at`), `submitted`/`closed → draft` (réouverture), et retrait possible seulement si `status ≠ submitted` (policy DELETE).
+    - CODIR owner du snapshot — **défini comme l'auteur du snapshot (`roadmap_snapshots.created_by`) ayant le rôle `codir` (tranché le 21 déc. 2026)** : `submitted → closed` (`closed_at`), `submitted`/`closed → draft` (réouverture), et retrait possible seulement si `status ≠ submitted` (policy DELETE).
     - Superadmin : accès total conservé (tracé).
-    - `pilote` / `admin` / `consultant` : ne gèrent pas les reviewers (seul le CODIR owner le fait selon la spec § 6.2/§ 6.3) — à confirmer en revue sensible, le consultant gardant par ailleurs son rôle de consultation/arbitrage en soutien.
+    - `pilote` / `admin` / `consultant` : ne gèrent pas les reviewers (seul le CODIR owner le fait selon la spec § 6.2/§ 6.3) — confirmé le 21 déc. 2026 ; les autres membres `codir` du workspace ne gèrent pas non plus les revues qu'ils n'ont pas lancées. Le consultant garde par ailleurs ses droits techniques d'arbitrage en soutien (écart 1).
   - Vérifier la policy DELETE `roadmap_snapshot_reviewers` : retrait par CODIR owner si `status ∈ pending|draft` + superadmin ; aligner avec la décision « CODIR owner seul retire ». (La policy actuelle autorise aussi le consultant.)
 - **API / UI** : `submitReviewerReview` continue de passer `draft → submitted` ; ajouter les actions CODIR owner « fermer / rouvrir / retirer » si absentes de l'écran actuel ; retirer tout contrôle de statut côté reviewer.
 - **Vérification** : un reviewer ne peut pas se remettre `draft` après soumission ni se fermer ; le CODIR owner peut fermer, rouvrir (soumis ou fermé) et retirer avant soumission ; un autre rôle ne peut pas modifier la ligne.
@@ -134,7 +134,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 ## 6. Points à confirmer avant plan/code (revue sensible)
 
 1. **Fournisseur d'email** : **tranché** — Resend, domaine `laforgeduchangement.com` vérifié (configuré aujourd'hui côté Supabase Auth pour les liens de connexion). Reste à confirmer : l'adresse d'expédition exacte (ex. `contact@laforgeduchangement.com`), et l'ajout de `RESEND_API_KEY` dans les secrets Supabase accessibles à l'Edge Function (les réglages SMTP/Auth ne sont pas lisibles via le MCP).
-2. **Définition exacte du « CODIR owner »** d'un snapshot pour la gestion des reviewers (rôle `codir` du workspace ? `created_by` du snapshot ? les deux) et confirmer que `pilote` / `admin` / `consultant` ne gèrent pas les reviewers (règle « CODIR owner seul »).
+2. **CODIR owner** : **tranché** — auteur du snapshot (`created_by`) ayant le rôle `codir`, + superadmin. Les `pilote` / `admin` / `consultant` et les autres membres `codir` ne gèrent pas les reviewers.
 3. **Sémantique de fermeture d'une revue** : le code actuel passe le snapshot `in_review → draft` ; confirmer le statut cible (`draft` ou `closed`) et le moment d'écriture de `closed_at` / `snapshot_review_closed`.
 4. **Périmètre du verrou de version** : feedbacks seuls ou aussi les lignes reviewer/snapshot.
 5. **Notification cumulative** : déclenchement uniquement sur `decision` / `proposition_chantier` (les réactions n'ont pas de statut d'arbitrage) — confirmer qu'un reviewer n'ayant que des réactions ne reçoit pas cette notification.
