@@ -17,7 +17,19 @@ Contexte : entrée **EPIC 3 · REF-7d** de `docs/backlog.md` — « Arbitrage re
 
 ### Origine
 
-Recette écran de REF-7b.9 du 21 décembre 2026, constat du PO : l'écran d'arbitrage actuel est « une ligne pour arbitrer avec juste une boîte de dialogue, ce n'est pas le produit, normalement le CODIR voit les arbitrages sur la roadmap ». Le PO a choisi la variante UX aboutie proposée par Pi et a demandé de la traiter comme la story **REF-7d** avant de finir la recette de REF-7b.9 (choix « b » du 21 décembre 2026 ; ce choix n'est pas une approbation de story).
+Recette écran de REF-7b.9 du 21 décembre 2026, constat du PO : l'écran d'arbitrage actuel est « une ligne pour arbitrer avec juste une boîte de dialogue, ce n'est pas le produit, normalement le CODIR voit les arbitrages sur la roadmap ». Le PO a choisi la variante UX aboutie proposée par Pi et a demandé de la traiter comme la story **REF-7d** avant de finir la recette de REF-7b.9 (choix « b » du 21 décembre 2026 ; ce choix n'est pas une approbation de story). Ordre retenu le 21 décembre 2026 (réponse 6 ci-dessous) : corriger à part le défaut de l'écran provisoire, finir la recette REF-7b.9, puis REF-7d.
+
+### Réponses consignées (ne sont pas des approbations)
+
+Réponses obtenues le 21 décembre 2026 (carte de dialogue / réponse libre ; elles ne valent ni approbation ni autorisation) :
+
+1. **Périmètre avec les lots voisins.** Réponse libre : « prends toutes ces fonctionnalités à la fois ! » → REF-7d comprend le drawer et l'arbitrage, la pastille sur la grille (chantiers et jalons commentés) et le récapitulatif côté reviewer (REF-7b.7). Point résiduel : le reste de REF-7b.5ter (accès à l'édition depuis la grille côté reviewer) n'est pas précisé par cette réponse.
+2. **Support d'affichage.** Choix « Version figée envoyée en revue » : le CODIR voit et arbitre les retours sur la version figée de la revue, pas sur la roadmap en cours d'édition.
+3. **Réponse écrite aux réactions.** Choix « Oui, réponse écrite, visible du seul participant concerné » : le CODIR peut répondre par écrit à une réaction ; la réponse n'est visible que du participant à qui elle s'adresse (isolation stricte).
+4. **Arbitrage après fermeture.** Choix « Oui, le CODIR peut encore arbitrer après fermeture » : la fermeture de campagne empêche les participants de modifier ou ajouter des retours ; le CODIR peut encore traiter les retours déjà reçus.
+5. **Rôles et visibilité.** Choix « Exactement les droits actuels » : CODIR propriétaire de la revue + pilote / admin / consultant / superadmin en soutien technique ; participant limité à ses propres retours et réponses ; aucun nouveau droit.
+6. **Défaut de l'écran provisoire.** Choix « Corriger à part, finir la recette, puis 7d » : un petit correctif retire l'arbitrage proposé sur les réactions ; la recette REF-7b.9 reprend ensuite (étapes 4 à 7) ; REF-7d vient après.
+7. **« Clôture du cycle de retours ».** Choix « C'est la fermeture de revue déjà existante » : le bouton « Fermer la revue » livré par REF-7b.9 ; aucun nouvel état ni nouvelle action.
 
 ### Problème
 
@@ -25,7 +37,7 @@ Le CODIR ne peut pas arbitrer les retours de revue dans le contexte de la roadma
 
 ### Valeur
 
-Le CODIR arbitre au bon endroit, sur la roadmap, dans le contexte de l'élément commenté, avec des cartes lisibles plutôt qu'une boîte de dialogue système. Les participants voient une décision tracée et comprise. L'écran s'appuie sur les composants et tokens déjà présents dans le SaaS. Il prépare les indicateurs de retours sur la grille (REF-7b.5ter) et le récapitulatif côté reviewer (REF-7b.7) sans les remplacer.
+Le CODIR arbitre au bon endroit, sur la roadmap, dans le contexte de l'élément commenté, avec des cartes lisibles plutôt qu'une boîte de dialogue système. Les participants voient une décision tracée et comprise. L'écran s'appuie sur les composants et tokens déjà présents dans le SaaS. REF-7d intègre aussi la pastille sur la grille signalant les chantiers et jalons commentés (part indicateurs de REF-7b.5ter) et le récapitulatif côté reviewer (REF-7b.7), et permet une réponse écrite du CODIR aux réactions (visible du seul participant concerné).
 
 ### Faits sourcés
 
@@ -45,56 +57,56 @@ Le CODIR arbitre au bon endroit, sur la roadmap, dans le contexte de l'élément
 
 Réutilise les patterns existants du SaaS, sans nouvelle bibliothèque :
 
-1. **Sur la grille roadmap** : un indicateur discret sur le chantier / jalon qui porte des retours (nombre à traiter ou non lus).
+1. **Sur la grille roadmap** : un indicateur discret (pastille) sur le chantier / jalon qui porte des retours (nombre à traiter ou non lus). — inclus dans REF-7d par la réponse 1.
 2. **Clic sur le chantier ou le jalon** : le drawer latéral existant (`mr-drawer`, comme le détail jalon actuel) s'ouvre avec une section **« Retours de la revue »** en bas, près de l'élément commenté.
 3. **Cartes de retours** (mêmes codes visuels que côté reviewer) :
-   - **Réaction** : texte + bouton « Marquer comme lu » / badge « Lu par le CODIR ». Aucun statut d'arbitrage.
+   - **Réaction** : texte + bouton « Marquer comme lu » / badge « Lu par le CODIR », et réponse écrite facultative du CODIR visible du seul participant concerné (réponse 3). Aucun statut d'arbitrage.
    - **Demande de décision / proposition de chantier** : bloc Constat · Proposition · Bénéfice (ou titre + axe pour une proposition) + choix **OK / NOK / Sous condition** + motivation (obligatoire si NOK ou sous condition) + bouton « Enregistrer » ; badge de statut `.mr-review-status-badge` (Validé / Refusé / Sous condition).
 4. **Bandeau « Revue collective »** : synthèse compacte (retours à arbitrer, réactions non lues).
-5. **Revue fermée** : plus aucune action d'arbitrage ; les retours restent consultables en lecture seule.
-6. **Suppression** du panneau liste brute et des `window.prompt`.
-7. Thème : tokens existants, light + dark, focus visibles, SVG inline ; drawer déjà responsive (plein écran sous 768 px).
+5. **Revue fermée** : les participants ne peuvent plus modifier ni ajouter de retours ; le CODIR peut encore arbitrer les retours déjà reçus sur la version figée (réponse 4).
+6. **Côté participant** : récapitulatif global des retours et de leur arbitrage (badges, notification cumulative existante) — inclus dans REF-7d par la réponse 1 (REF-7b.7).
+7. **Suppression** du panneau liste brute et des `window.prompt`.
+8. Thème : tokens existants, light + dark, focus visibles, SVG inline ; drawer déjà responsive (plein écran sous 768 px).
 
-### Hypothèses
+### Hypothèses (restantes)
 
-- L'écran réutilise les droits d'arbitrage déjà en base et à l'écran (RLS / `can_arbitrate_snapshot`, `arbitrateFeedback`), sans nouveau droit ni nouvelle règle de visibilité.
 - Le pattern retenu est le **drawer latéral contextuel** (comme le détail jalon) plutôt qu'un panneau flottant `react-rnd` (objet de REF-7b.6 côté reviewer).
 - Les retours sont rattachés à l'élément d'origine par `target_type` / `target_id` (chantier, jalon, partie prenante) déjà stockés.
 - La notification cumulative reviewer (quand toutes les demandes de décision et propositions sont arbitrées) existe déjà depuis REF-7b.9 et n'est pas à refaire.
-- La fermeture de campagne (`Fermer la revue`) existe déjà depuis REF-7b.9.
+- Les droits actuels (réponse 5) restent la base : l'écran réutilise les contrôles existants (RLS / `can_arbitrate_snapshot`, `arbitrateFeedback`) sans nouvelle policy.
+- La fermeture de campagne (`Fermer la revue`) existe déjà depuis REF-7b.9 et reste l'action de clôture du cycle (réponse 7).
 
-### Points à valider (questions ouvertes, aucune réponse)
+### Questions tranchées et question restante
 
-1. **Périmètre avec les lots voisins** : quelles parts de REF-7d, de REF-7b.5ter (indicateurs sur la grille) et de REF-7b.7 (récap côté reviewer) ? La pastille sur la grille entre-t-elle dans REF-7d ou attend-on REF-7b.5ter ?
-2. **Support d'affichage** : les retours portent sur une version figée (snapshot de revue). Faut-il les afficher sur la version figée sélectionnée, sur la roadmap en cours d'édition, ou les deux ? Comment traiter un élément modifié ou supprimé depuis le figement ?
-3. **Réponse optionnelle du CODIR aux réactions** : règle § 25 (« lu + réponse optionnelle »). Est-elle dans ce lot ? Quel champ utiliser (`parent_id` existe pour les réponses à 2 niveaux, aucun texte de réponse n'est aujourd'hui saisi à l'écran) ?
-4. **Arbitrage hors revue ouverte** : l'arbitrage est-il possible seulement quand le snapshot est `in_review`, ou aussi après fermeture (lecture seule / actions masquées) ? Confirmer lecture seule quand la revue est fermée.
-5. **Rôles et visibilité** : confirmer que l'écran suit les droits existants (CODIR owner + `pilote` / `admin` / consultant en soutien technique + superadmin le cas échéant ; contributeur non). Qui voit les retours sur une roadmap transverse (chaque CODIR owner arbitre les retours de ses reviewers, § 25) ?
-6. **Écart REF-7b.9** : la recette de REF-7b.9 est en pause avec un écart ouvert (réactions proposées à l'arbitrage, bloc affiché revue fermée). Est-il absorbé par REF-7d, ou corrigé à part avant de finir la recette ?
-7. **« Clôture cycle feedback »** (libellé backlog REF-7d) : est-ce la fermeture de campagne déjà livrée par REF-7b.9, ou un nouvel état / une nouvelle action à définir ?
+Les 7 questions initiales sont tranchées par les réponses consignées ci-dessus. Il reste un point à préciser :
+
+- **Reste de REF-7b.5ter** : l'accès à l'édition depuis la grille côté reviewer fait-il partie de REF-7d, ou reste-t-il dans REF-7b.5ter ?
 
 ### Incréments (proposés)
 
-1. **Accès contextuel** : indicateur sur les chantiers / jalons commentés et ouverture du drawer sur l'élément concerné.
-2. **Section « Retours de la revue »** : cartes selon le kind (réaction / décision / proposition), lecture seule par défaut.
-3. **Actions en ligne** : « Marquer comme lu / non lu » pour les réactions ; arbitrage OK / NOK / Sous condition + motivation pour décisions et propositions, avec verrou de version et trace d'audit.
-4. **Synthèse et états** : compteurs dans le bandeau revue, lecture seule quand la revue est fermée.
-5. **Retrait du provisoire** : suppression du panneau liste brute et des boîtes de dialogue système (`window.prompt`).
-6. **Selon réponses** : réponse CODIR optionnelle aux réactions ; partage éventuel des réponses reporté si hors périmètre.
+1. **Accès contextuel et pastille** : pastille sur les chantiers / jalons commentés et ouverture du drawer sur l'élément concerné (réponse 1).
+2. **Section « Retours de la revue »** : cartes selon le kind (réaction / décision / proposition), sur la version figée de la revue (réponse 2).
+3. **Actions sur les réactions** : « Marquer comme lu / non lu » et réponse écrite facultative du CODIR, visible du seul participant concerné (réponse 3).
+4. **Arbitrage des décisions et propositions** : OK / NOK / Sous condition + motivation, avec verrou de version et trace d'audit.
+5. **Synthèse et états** : compteurs dans le bandeau revue ; après fermeture de campagne, participants bloqués et CODIR encore autorisé à arbitrer les retours reçus (réponse 4).
+6. **Récapitulatif côté reviewer** : tableau global et badges d'arbitrage (REF-7b.7, réponse 1).
+7. **Retrait du provisoire** : suppression du panneau liste brute et des boîtes de dialogue système (`window.prompt`).
 
 ### Critères (vérifiables à l'écran, dans les données ou par test)
 
-- Un chantier ou un jalon commenté est repérable sur la grille et ouvre le drawer avec ses retours correspondants.
+- Un chantier ou un jalon commenté est signalé par une pastille sur la grille (version figée de la revue) et ouvre le drawer avec ses retours correspondants.
 - Une **réaction** n'affiche aucun statut d'arbitrage (`pending` / `ok` / `nok` / `sous_condition`) ni bouton OK/NOK ; elle affiche « lu / non lu » et permet au CODIR de marquer comme lu.
+- Une réaction peut recevoir une réponse écrite du CODIR ; ce participant la voit, un autre participant ne la voit pas.
 - Une **demande de décision** et une **proposition de chantier** affichent Constat / Proposition / Bénéfice et permettent un arbitrage OK / NOK / Sous condition ; la motivation est refusée si vide en NOK ou sous condition et acceptée vide en OK.
 - L'arbitrage enregistré s'affiche avec le badge de statut attendu ; la trace `feedback_arbitrated` est écrite ; la notification cumulative part quand toutes les demandes de décision et propositions du participant sont arbitrées (acquise REF-7b.9, non régressée).
 - Deux onglets modifiant le même retour : la seconde action est refusée avec un message clair, sans écrasement silencieux.
-- Revue fermée : retours consultables en lecture seule ; aucune action d'arbitrage ni de « lu ».
+- Après fermeture de campagne : les participants ne peuvent plus modifier ni ajouter de retours ; le CODIR peut encore arbitrer les retours déjà reçus sur la version figée.
+- Le participant dispose d'un récapitulatif global de ses retours et de leur arbitrage.
 - Aucune boîte de dialogue système (`window.prompt`, `window.alert`) pour arbitrer.
 - Seuls les rôles autorisés à arbitrer voient et exécutent les actions ; un participant / contributeur ne peut ni voir les retours des autres ni arbitrer.
 - Interface en thème clair et sombre avec tokens existants, focus visibles, drawer utilisable sur mobile.
 
-### Question ouverte et blocages
+### Questions ouvertes et blocages
 
 - Aucun blocage technique constaté à ce stade.
-- Les 7 points à valider ci-dessus sont des questions ouvertes dans le périmètre ; aucune n'est tranchée.
+- Une seule question ouverte dans le périmètre : le reste de REF-7b.5ter (accès à l'édition depuis la grille côté reviewer) — inclus dans REF-7d ou laissé à REF-7b.5ter ?
