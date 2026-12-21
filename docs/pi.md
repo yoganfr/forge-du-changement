@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 06 h 17 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 06 h 18 (Europe/Paris)
 
 ---
 
@@ -88,7 +88,7 @@ Puis, selon la demande :
 | Fichier | Rôle | Notes |
 |---------|------|-------|
 | `docs/plan-ref-XXXX.md` | **Convention en vigueur** : un seul fichier par sujet, lié depuis la ligne REF du backlog. Porte story (problème, valeur, faits, hypothèses, points à valider, incréments, critères), revues critique/sensible (ou « non requise »/« pas de résultat disponible »), accords cités, puis plan technique révisé | À créer via `story:` |
-| `docs/plan-ecarts-revue-base-regles.md` | Story révision 1 + plan révision 1 des 8 écarts base ↔ règles du cycle de revue (sans numéro REF inventé) — 6 points cadrage confirmés, revues critique/sensible à faire (pas de résultat disponible), aucun accord | Mise en œuvre des écarts EPIC 3 « à attribuer » |
+| `docs/plan-ref-7b.9-ecarts-revue-base-regles.md` | REF-7b.9 — Story révision 1 approuvée + plan révision 1 des 8 écarts base ↔ règles du cycle de revue ; 6 points de cadrage confirmés, revues critique/sensible écrites sans blocage ; attente autorisation de planifier | Mise en œuvre des écarts cycle de revue |
 | `docs/plan-ref-7b.5-reviewerpage-frontend.md` | Story révision 4 + plans technique révision 1/2 + todos restants (exemple du format) | Modèle concret |
 | `docs/plan-ref-7b.2-schema-revue.md` | Plan backend REF-7b.2 (historique, cases ouvertes non courantes) | Référence |
 | `docs/plan-fiabiliser-permissions.md` | Plan EPIC 18 terminé (REF-102→104) | Archive |
@@ -213,7 +213,7 @@ Garde-fous :
 
 **Constats du 21 déc. 2026 (base + code)** :
 
-- Entrée backlog **EPIC 3 « à attribuer »** 🔴 « Écarts base ↔ règles du cycle de revue » : **8 points arbitrés par le PO le 21 déc. 2026** (décisions dans `docs/regles-metier-perimetre-droits-revue.md` § 27). Pi est la référence de l'utilisateur depuis le 21 décembre 2026 (« je n'utilise plus cursor, tu es ma référence ») ; Cursor n'est plus utilisé. Story révision 1 + plan révision 1 dans `docs/plan-ecarts-revue-base-regles.md` (non approuvés ; **revues critique et sensible écrites pour la révision 1, aucun blocage** ; revue sensible réalisée par Pi sur demande explicite du PO, sans second agent) — **6 points de cadrage confirmés le 21 décembre 2026** : emails via Resend (domaine `laforgeduchangement.com`, adresse d'expédition exacte et secret `RESEND_API_KEY` à ajouter au moment du code) ; in-app reporté au backlog `7b.8` (emails seuls dans ce lot) ; owner CODIR = auteur du snapshot (`created_by`, rôle `codir`) + superadmin ; fermeture de campagne conservée (`in_review → draft`) + trace `snapshot_review_closed`, statut participant `closed` non utilisé ; verrou sur les contributions seules (plusieurs participants peuvent contribuer simultanément au même jalon/chantier, lignes distinctes) ; notification cumulative uniquement sur `decision` / `proposition_chantier` (réactions seules = pas d'email). **Prochaine étape : revue critique + revue sensible, puis `approuve:` et `planifie:` avant tout code.** Sujet droits → **revue sensible requise** avant plan/code.
+- **REF-7b.9** (ex-EPIC 3 « à attribuer ») 🔴 « Écarts base ↔ règles du cycle de revue » : **8 points arbitrés par le PO le 21 déc. 2026** (décisions dans `docs/regles-metier-perimetre-droits-revue.md` § 27). Pi est la référence de l'utilisateur depuis le 21 décembre 2026 (« je n'utilise plus cursor, tu es ma référence ») ; Cursor n'est plus utilisé. Dossier : `docs/plan-ref-7b.9-ecarts-revue-base-regles.md` — **story révision 1 approuvée** (« J'approuve la story REF-7b.9, révision de story 1. »), **revues critique et sensible écrites pour la révision 1, aucun blocage** (revue sensible réalisée par Pi sur demande explicite du PO, sans second agent), plan révision 1 prêt. **6 points de cadrage confirmés le 21 décembre 2026** : emails via Resend (domaine `laforgeduchangement.com`, adresse d'expédition exacte et secret `RESEND_API_KEY` à ajouter au moment du code) ; in-app reporté au backlog `7b.8` (emails seuls dans ce lot) ; owner CODIR = auteur du snapshot (`created_by`, rôle `codir`) + superadmin ; fermeture de campagne conservée (`in_review → draft`) + trace `snapshot_review_closed`, statut participant `closed` non utilisé ; verrou sur les contributions seules (plusieurs participants peuvent contribuer simultanément au même jalon/chantier, lignes distinctes) ; notification cumulative uniquement sur `decision` / `proposition_chantier` (réactions seules = pas d'email). **Prochaine étape : autorisation de planifier (`planifie:`), puis autorisation de coder (`code:`).**
 - **REF-95 🚧** : gestion V1/V2 + impression PDF livrées ; **comparaison V1/V2 côte à côte (diff par bloc) non livrée**.
 - `roadmap_snapshot_review_config` **absente** de la base ; pas de `invitation_sent_at` / `reviewer_notified_contributions_arbitrated_at` / `version`.
 

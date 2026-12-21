@@ -1,14 +1,14 @@
-# Story & plan — Écarts base ↔ règles du cycle de revue (REF à attribuer)
+# Story & plan REF-7b.9 — Écarts base ↔ règles du cycle de revue
 
-Dernière mise à jour : **21 décembre 2026**, 06 h 17 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 06 h 18 (Europe/Paris)
 
-Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
+Contexte : entrée **EPIC 3 REF-7b.9** (ex-« à attribuer ») de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
 ## Story — révision 1
 
 | Ligne | État |
 |---|---|
-| Story | révision 1, **non approuvée**. |
+| Story | révision 1, **approuvée**. Phrase du 21 décembre 2026 : « J'approuve la story REF-7b.9, révision de story 1. » |
 | Revue critique | **écrite pour la révision 1** — aucun blocage ouvert. Elle n'est pas l'approbation. |
 | Revue sensible | **requise** (droits, RLS, transitions) — **écrite pour la révision 1**, réalisée par Pi sur demande explicite du PO du 21 décembre 2026 (« je n'utilise plus cursor, tu es ma référence, fais le »). Aucun blocage ouvert. Elle n'est pas l'approbation. |
 | Autorisation de planifier | **non donnée**. |
