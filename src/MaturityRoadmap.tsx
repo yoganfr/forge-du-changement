@@ -1275,7 +1275,7 @@ export default function MaturityRoadmap({
             {snapshotFeedbacks.filter((f) => f.kind !== 'reaction').slice(0, 8).map((f) => (
               <li key={f.id}>
                 <strong>{f.kind}</strong> · statut: {f.codir_status ?? 'pending'} · {f.comment ?? f.constat ?? f.proposition ?? '—'}
-                {f.codir_status ? null : (
+                {f.codir_status && f.codir_status !== 'pending' ? null : (
                   <button
                     type="button"
                     className="mr-toolbar__link"
