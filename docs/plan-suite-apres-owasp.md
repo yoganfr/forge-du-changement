@@ -65,7 +65,7 @@ Les règles déjà là couvrent des sujets différents. On n’en ajoute pas une
 |---|---|
 | `docs/refactor_rules.md` | Quand ne pas déplacer le code |
 | `docs/visual-coherence-theme-rules.md` | Couleurs, textes, espacements |
-| `docs/proposition-regles-matrice-permissions.md` | Qui voit quel écran |
+| `docs/regles-metier-perimetre-droits-revue.md` | Qui voit quel écran |
 | `.cursor/rules/` | Comment l’agent travaille, Git, Supabase, l’heure |
 
 Ce qui manque : une page que l’agent lit avant d’ajouter une fonction, un en-tête ou un secret. Pas un guide de style.

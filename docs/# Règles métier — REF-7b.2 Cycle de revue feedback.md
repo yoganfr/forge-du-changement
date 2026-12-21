@@ -405,5 +405,4 @@ Pour roadmaps **transverses** (multi-directions), règle :
 ## 14. Références & dépendances
 
 - [docs/backlog.md](docs/backlog.md) — EPIC 3, REF-7b (cycle revue complet)
-- [docs/# Règles métier — Maturity Roadmap.md](docs/#%20Règles%20métier%20—%20Maturity%20Roadmap.md) — Concepts roadmap parent
-- [docs/proposition-regles-matrice-permissions.md](docs/proposition-regles-matrice-permissions.md) — Matrice permissions workspaces
+- [docs/regles-metier-perimetre-droits-revue.md](regles-metier-perimetre-droits-revue.md) — Concepts roadmap, périmètre et matrice permissions

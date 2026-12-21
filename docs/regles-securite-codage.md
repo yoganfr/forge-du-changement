@@ -21,5 +21,5 @@ Une règle de sécurité n’est pas un refactor. On ne découpe pas un fichier 
 
 - Déplacer du code : `docs/refactor_rules.md`
 - Couleurs et espacements : `docs/visual-coherence-theme-rules.md`
-- Qui voit un écran : `docs/proposition-regles-matrice-permissions.md`
+- Qui voit un écran : `docs/regles-metier-perimetre-droits-revue.md`
 - Suite concrète après l’audit : `docs/plan-suite-apres-owasp.md`

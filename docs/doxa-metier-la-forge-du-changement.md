@@ -1,8 +1,8 @@
 # Doxa métier — La Forge du Changement
 
-**Document de synthèse narrative** pour aligner produit, implémentations et agents IA sur le **sens métier** de l’outil. Il **ne remplace pas** les règles détaillées (`docs/# Règles métier — Maturity Roadmap.md`, `docs/# Règles métier — REF-7b.2 …`, matrice permissions, backlog) : il les **ordonne** et en donne la **lecture d’ensemble**.
+**Document de synthèse narrative** pour aligner produit, implémentations et agents IA sur le **sens métier** de l’outil. Il **ne remplace pas** la référence métier unique (`docs/regles-metier-perimetre-droits-revue.md`), la spec de revue (`docs/# Règles métier — REF-7b.2 …`) ni le backlog : il les **ordonne** et en donne la **lecture d’ensemble**.
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 31 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 40 (Europe/Paris)
 
 ---
 
@@ -14,7 +14,7 @@ Dernière mise à jour : **21 décembre 2026**, 05 h 31 (Europe/Paris)
 | **Agents IA** | Point d’entrée **avant** les specs fines ; évite les réponses « hors rails » quand le contexte conversationnel est incomplet. |
 | **Implémentation** | Chaîne de dépendance conceptuelle : **pourquoi** avant **comment** (tables, écrans, RLS). |
 
-**En cas de conflit** entre ce résumé et un document détaillé, **la source détaillée et le backlog font foi**, et ce fichier doit alors être corrigé. Exception : les décisions du **1 novembre 2026** sur le dirigeant, la lecture entre CODIR, le reviewer, le chef de projet, l’administrateur de l’espace, le projet présent sur plusieurs directions, et l’écran de la revue. Elles priment ici tant que les pages détaillées disent encore l’ancienne règle. Ces pages sont `docs/# Règles métier — Maturity Roadmap.md` §1 bis, `docs/maturity-roadmap-synthese-evolutions-produit.md` §6 et `docs/proposition-regles-matrice-permissions.md`.
+**En cas de conflit** entre ce résumé et un document détaillé, **la référence métier unique (`docs/regles-metier-perimetre-droits-revue.md`) et le backlog font foi**, et ce fichier doit alors être corrigé. Les décisions du **1 novembre 2026** (dirigeant, lecture entre CODIR, reviewer, chef de projet, administrateur de l’espace, projet présent sur plusieurs directions, écran de la revue) y sont intégrées ; les trois anciens documents métier ont été fusionnés dedans le 21 décembre 2026 (fichiers = renvois).
 
 ---
 
@@ -60,7 +60,7 @@ Les **rôles métier** sont portés par la table `users.role` et la matrice docu
 | **admin** | Administrateur de **l’espace entreprise** (invitations, paramètres). Il **voit et peut modifier toutes les roadmaps**, comme le chef de projet. Il peut **ouvrir une revue**. Il **n’arbitre pas** les retours : cela reste au comité. |
 | **superadmin** | Plateforme ; exceptionnel, traçable. |
 
-**Invitations** : consultants (sur le dossier), admins client et **CODIR** peuvent inviter selon les règles *(voir `docs/proposition-regles-matrice-permissions.md`).*
+**Invitations** : consultants (sur le dossier), admins client et **CODIR** peuvent inviter selon les règles *(voir `docs/regles-metier-perimetre-droits-revue.md` Partie I).*
 
 **Dirigeant** : ce n’est pas un rôle de la table `users`. C’est un membre **CODIR désigné** sur l’espace pour porter le discours de transformation. **Tant qu’il est désigné**, il ouvre la **Vue décideur** en plus de son rôle CODIR.
 
@@ -125,7 +125,7 @@ Traitement dédié **Vue décideur** : pas un clic anodin ; **traçabilité** vi
 
 - La roadmap **vit** : ajustements permanents dans le **brouillon courant**.  
 - Une **version majeure (V1, V2…)** matérialise une étape de **pilotage collectif** et de **controverse** — pas seulement un numéro technique *(synthèse évolutions §4).*  
-- Les **snapshots** figent l’état pour relecture / revue ; distinction future **mineur / majeur** et **partage lecture** documentée dans `docs/maturity-roadmap-synthese-evolutions-produit.md`.  
+- Les **snapshots** figent l’état pour relecture / revue ; distinction future **mineur / majeur** et **partage lecture** documentée dans `docs/regles-metier-perimetre-droits-revue.md` (Partie III).  
 - **Cohérence long terme** : tout module aval (PAE, charges) devra référencer **quelle révision / snapshot** il utilise pour éviter les dérives.
 
 ---
@@ -150,7 +150,7 @@ Points **structurels** *(détail exhaustif dans `docs/# Règles métier — REF-
 |--------|----------|
 | **Première victoire visible** | Le **CODIR** dispose d’un **tableau simple** par campagne de revue basé sur une **chaîne d’états** lisible (voir §8.2) — sans attendre un chantier « organisation hiérarchique » complet en base. |
 | **Constitution de l’équipe de revue** | Après la réunion réelle de partage de la V1, le CODIR invite ses N-1 **comme contributeurs** en ouvrant la revue. S’il y a un projet transverse, la fenêtre propose aussi les personnes des autres directions. |
-| **Visibilité du tableau de pilotage** | **CODIR** concerné ; **consultants** rattachés au dossier ; **super admin** plateforme ; **administrateur de l’espace entreprise** (`admin`) lorsqu’il existe ; **chef de projet** (`pilote`) lorsqu’il existe. *(À recouper avec `docs/proposition-regles-matrice-permissions.md` lors de l’implémentation RLS / écran.)* |
+| **Visibilité du tableau de pilotage** | **CODIR** concerné ; **consultants** rattachés au dossier ; **super admin** plateforme ; **administrateur de l’espace entreprise** (`admin`) lorsqu’il existe ; **chef de projet** (`pilote`) lorsqu’il existe. *(Voir `docs/regles-metier-perimetre-droits-revue.md` § 22.)* |
 | **Projet transverse** | Le même projet est porté sur la roadmap de chaque direction, chacun pour sa part. Le tableau de pilotage reste celui d’une campagne classique. La fenêtre d’ouverture propose les autres directions quand la version figée contient un tel projet. |
 | **Écran pendant la revue** | Seules les personnes invitées à commenter **cette** revue voient l’écran resserré. Le chef de projet garde le menu complet. Décision du 1 novembre 2026, 16 h 19. |
 | **Pilotage sans « flicage »** | **Pas d’horodatage** (heure / minute) sur les états pour les managers : l’objectif est la **clarté du pilotage** et la **responsabilisation**, pas la surveillance fine. Les échéances métier (deadline de revue) restent un cadre **collectif** affiché ailleurs, pas une traque individuelle. |
@@ -209,10 +209,10 @@ Pour chaque personne assignée comme **reviewer** sur une campagne (snapshot), l
 
 | Sujet | Document principal |
 |-------|---------------------|
-| Philosophie roadmap, jalons, RACI jalon, exemples | `docs/# Règles métier — Maturity Roadmap.md` |
-| Versionnement, phases futures (échéances, transverse, PAE) | `docs/maturity-roadmap-synthese-evolutions-produit.md` |
+| Philosophie roadmap, jalons, RACI jalon, exemples | `docs/regles-metier-perimetre-droits-revue.md` (Partie II) |
+| Versionnement, phases futures (échéances, transverse, PAE) | `docs/regles-metier-perimetre-droits-revue.md` (Partie III) |
 | Cycle revue, feedbacks, arbitrage | `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` |
-| Permissions en langage clair | `docs/proposition-regles-matrice-permissions.md` |
+| Permissions en langage clair | `docs/regles-metier-perimetre-droits-revue.md` (Partie I) |
 | REF-7b point d’entrée code / état | `docs/README_ref7b-reviewerpage.md` |
 | UX ReviewerPage | `docs/architecture-ux-reviewerpage-ref7b5.md` |
 | Priorisation, REF, état implémentation | `docs/backlog.md` |

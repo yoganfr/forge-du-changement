@@ -46,14 +46,12 @@ Avant toute action, lire les docs pertinents :
 |-----------------|------------|
 | Toujours — narrative métier (lire en premier ; §4.3 périmètre BUILD / CODIR) | [docs/doxa-metier-la-forge-du-changement.md](docs/doxa-metier-la-forge-du-changement.md) |
 | Toujours — commits | [docs/git-commit-conventions.md](docs/git-commit-conventions.md) |
-| Règles métier roadmap | [docs/# Règles métier — Maturity Roadmap.md](docs/#%20Règles%20métier%20—%20Maturity%20Roadmap.md) |
+| Règles métier (roadmap, périmètre, droits, revue, évolutions) | [docs/regles-metier-perimetre-droits-revue.md](docs/regles-metier-perimetre-droits-revue.md) |
 | Évolution produit / EPICs / backlog | [docs/backlog.md](docs/backlog.md) |
 | Refactor / restructuration | [docs/refactor_rules.md](docs/refactor_rules.md) |
 | Fonction, en-tête, secret, règle de base | [docs/regles-securite-codage.md](docs/regles-securite-codage.md) |
-| Permissions / rôles / RACI | [docs/proposition-regles-matrice-permissions.md](docs/proposition-regles-matrice-permissions.md) |
 | UI / CSS / design system | [docs/visual-coherence-theme-rules.md](docs/visual-coherence-theme-rules.md) |
 | Copywriting landing | [docs/copywriting V3.md](docs/copywriting%20V3.md) |
-| Synthèse produit / roadmap phases | [docs/maturity-roadmap-synthese-evolutions-produit.md](docs/maturity-roadmap-synthese-evolutions-produit.md) |
 | Cycle de revue roadmap (REF-7b.2 / 7b.5) | [docs/README_ref7b-reviewerpage.md](docs/README_ref7b-reviewerpage.md) |
 | Préparer une story avant le code | [docs/AI-AGENT-FEATURE-PLANNING-WORKFLOW.md](docs/AI-AGENT-FEATURE-PLANNING-WORKFLOW.md) — décision du 1 novembre 2026 en tête |
 

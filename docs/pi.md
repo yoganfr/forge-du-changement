@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 38 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 40 (Europe/Paris)
 
 ---
 
@@ -13,9 +13,8 @@ Dernière mise à jour : **21 décembre 2026**, 05 h 38 (Europe/Paris)
 Toujours, avant toute action :
 
 1. `docs/doxa-metier-la-forge-du-changement.md` — narrative métier, fait foi sur les décisions du 1er nov. 2026 (§4.3 périmètre BUILD/CODIR/transverse)
-2. `docs/# Règles métier — Maturity Roadmap.md` — règles détaillées roadmap (structure, jalons, RACI, PCI)
+2. `docs/regles-metier-perimetre-droits-revue.md` — **référence métier unique** : méthodologie roadmap (structure, jalons, RACI), périmètre, droits, revue, évolutions produit
 3. `docs/git-commit-conventions.md` — commits, trailer, push
-4. `docs/maturity-roadmap-synthese-evolutions-produit.md` — évolutions produit (versionnement, transverse, PAE)
 
 Puis, selon la demande :
 
@@ -25,7 +24,7 @@ Puis, selon la demande :
 | touche le backlog / une REF / une priorité | `docs/backlog.md` (source unique des statuts) |
 | touche refactor / restructuration | `docs/refactor_rules.md` |
 | ajoute une fonction, un en-tête, un secret, un droit SQL | `docs/regles-securite-codage.md` (+ `docs/plan-suite-apres-owasp.md`) |
-| touche rôles, permissions, invitations, retraits, Vue décideur, revue | `docs/regles-metier-perimetre-droits-revue.md` (référence alignée, prime) puis `docs/proposition-regles-matrice-permissions.md` |
+| touche rôles, permissions, invitations, retraits, Vue décideur, revue | `docs/regles-metier-perimetre-droits-revue.md` (référence unique) |
 | touche UI / CSS / thème / design system | `docs/visual-coherence-theme-rules.md` (+ `src/themes.css` ET `web/app/themes.css`) |
 | touche la revue roadmap (REF-7b.*) | `docs/README_ref7b-reviewerpage.md` → `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ou `docs/architecture-ux-reviewerpage-ref7b5.md` |
 | touche `/web` (Next.js 16) / migration EPIC 15 | `web/AGENTS.md` + `docs/backlog.md` (EPIC 15 : critères de bascule, risques) |
@@ -60,11 +59,9 @@ Puis, selon la demande :
 
 | Fichier | Rôle | Notes |
 |---------|------|-------|
-| `docs/doxa-metier-la-forge-du-changement.md` | Narrative unique : promesse, continuum (Discours → BUILD → Roadmap → Revue → PAE), rôles, jalons, snapshots, cycle de revue, glossaire, cartographie des sources | **Lire en premier.** Prime sur 3 pages détaillées non alignées (§3) |
-| `docs/# Règles métier — Maturity Roadmap.md` | Règles détaillées : 4 axes, définition du jalon, RACI 3 niveaux, Responsable/Décideur/Pilote, validation décideur, maille mois+année, KPI miroir, exemples | Référence roadmap |
-| `docs/maturity-roadmap-synthese-evolutions-produit.md` | Évolutions : paramètres échéances, fenêtre glissante, versionnement major.minor, partage figé, transverse/co-owners, phases A→G, état technique dépôt (mai 2026) | Pour toute évolution de modèle roadmap |
-| `docs/proposition-regles-matrice-permissions.md` | Droits en langage clair : rôles (superadmin, admin espace, consultant owner/collaborateur, codir, pilote, contributeur), invitations, retraits, Vue décideur (matrice de recette en bas) | Dès qu'un droit/écran est en jeu ; **renvoi vers le référentiel aligné** |
-| `docs/regles-metier-perimetre-droits-revue.md` | **Référentiel aligné (décision 1er nov. 2026)** : périmètre BUILD/CODIR/transverse, rôles, invitations, retraits, Vue décideur + dirigeant désigné, cycle de revue, arbitrage, RLS. **Prime** sur les passages anciens des 3 pages | Dès qu'un droit, un périmètre ou la revue est en jeu |
+| `docs/doxa-metier-la-forge-du-changement.md` | Narrative unique : promesse, continuum (Discours → BUILD → Roadmap → Revue → PAE), rôles, jalons, snapshots, cycle de revue, glossaire, cartographie des sources | **Lire en premier.** |
+| `docs/regles-metier-perimetre-droits-revue.md` | **Référence métier unique (décision 1er nov. 2026 + fusion du 21 déc. 2026)** : méthodologie roadmap (axes, jalons, RACI, Responsable/Décideur/Pilote, exemples), périmètre BUILD/CODIR/transverse, rôles et permissions en langage clair, invitations, retraits, Vue décideur + dirigeant désigné, cycle de revue, arbitrage, RLS, évolutions produit (échéances, fenêtre glissante, versionnement, phases A→G, état technique), écarts constatés | **Toute question métier, droit, périmètre, revue ou évolution roadmap** |
+| `docs/# Règles métier — Maturity Roadmap.md`, `docs/maturity-roadmap-synthese-evolutions-produit.md`, `docs/proposition-regles-matrice-permissions.md` | **Fusionnés le 21 déc. 2026** dans la référence unique ; fichiers transformés en renvois | Ne plus lire comme source |
 | `docs/perimetre-codir-projets-transformants-et-transverse.md` | Récap mai 2026 : périmètre CODIR dans ProjectSelector, RLS `projets`, transverse, dettes | Contexte historique du transverse |
 | `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` | Spec complète du cycle de revue : lifecycle reviewer `pending→draft→submitted→closed`, 3 kinds feedbacks, arbitrage `ok/nok/sous_condition`, réouverture, isolation reviewers, RLS, notifications | Tout sujet revue |
 | `docs/README_ref7b-reviewerpage.md` | Point d'entrée REF-7b.2/7b.5 : état au 3 nov. 2026, tables, fichiers clés, décisions cristallisées, raccourcis | Démarrage sur REF-7b.* |
@@ -121,7 +118,7 @@ Puis, selon la demande :
 | `docs/PLAN — Architecture Production-Ready by Claude.md` | Snippets Next.js/Supabase « prêts à coller » (avril 2026) | **Historique** ; le code réel fait foi |
 | `docs/Référence Discours de transformation.md` | Méthodologie du discours (V1 23/04/2026, 617 lignes) | Source du module Discours (EPIC 16, 8 blocs performatifs) |
 | `docs/DEBUG_ONBOARDING_WIZARD.md` | Guide de debug spinner infini onboarding (`InviteeSetupWizard`), logs, RLS workspaces | Debug onboarding uniquement |
-| `docs/history/archives/regles-metier-maturity-roadmap.md` | Archive — **ancienne** version des règles roadmap (sans §1 bis, contenu remplacé par un renvoi) | Ne pas lire ; utiliser `docs/# Règles métier — Maturity Roadmap.md` |
+| `docs/history/archives/regles-metier-maturity-roadmap.md` | Archive — **ancienne** version des règles roadmap (sans §1 bis, contenu remplacé par un renvoi) | Ne pas lire ; utiliser `docs/regles-metier-perimetre-droits-revue.md` |
 
 ---
 
@@ -131,10 +128,10 @@ Puis, selon la demande :
    - Chaque CODIR possède sa roadmap et ses chantiers ; il lit celle du voisin sans la réécrire.
    - Un projet transverse est porté **sur la roadmap de chaque direction**, chacun pour sa part (fin de « les BUILD sont disjoints sauf roadmap transverse » et « le voisin modifie les lignes du projet sur la roadmap de l'autre »).
    - Le **dirigeant** = membre CODIR désigné sur l'espace (`workspaces.dirigeant_user_id`) ; il ouvre la Vue décideur en plus de son rôle. L'écran de revue ne se resserre que pour les personnes invitées à commenter **cette** revue ; `pilote` garde le menu complet. `pilote` et `admin` peuvent ouvrir une revue mais **n'arbitrent pas** les retours.
-   - **Pages détaillées encore sur l'ancienne formule** : `docs/# Règles métier — Maturity Roadmap.md` §1 bis, `docs/maturity-roadmap-synthese-evolutions-produit.md` §6, `docs/proposition-regles-matrice-permissions.md`. Chacune porte désormais un bandeau de renvoi vers **`docs/regles-metier-perimetre-droits-revue.md`** (créé le 21 décembre 2026), qui prime sur ces passages. **Citer la doxa, ne pas recopier.**
+   - **Fusion effectuée le 21 déc. 2026** : les trois pages détaillées (`docs/# Règles métier — Maturity Roadmap.md`, `docs/maturity-roadmap-synthese-evolutions-produit.md`, `docs/proposition-regles-matrice-permissions.md`) sont désormais de simples renvois vers **`docs/regles-metier-perimetre-droits-revue.md`**, référence unique qui intègre la décision du 1er nov. 2026. **Citer la doxa, ne pas recopier.**
    - **Tranché le 21 déc. 2026** : le **consultant** conserve le droit d'arbitrer en soutien du client / d'un membre CODIR ; la méthodologie normale laisse l'arbitrage au CODIR. Droits RLS/écran actuels conservés (`pilote` et `admin` n'arbitrent pas — décision du 1er nov. 2026).
 2. **Trailer de commit — divergence traitée le 21 déc. 2026.** Chaque agent garde son trailer historique ; Pi est ajouté partout : `Made-with: Pi`, `Made-with: Claude Code`, `Made-with: Cursor AI` (`docs/git-commit-conventions.md`, `docs/ai-agent-shared-context-rules.md`, `web/AGENTS.md`, `CLAUDE.md`, `.cursor/rules`).
-3. **Doublons / archives** (archivage traité le 21 déc. 2026 : déplacés dans `docs/history/archives/` avec renvoi) : `docs/history/archives/regles-metier-maturity-roadmap.md`, `docs/history/archives/roadmap-section-target.md`, `Claude/# Backlog — La Forge du Changement.md` (archive), `docs/copywriting.md` (index), `.cursor/plans/*` (legacy), `docs/PLAN — Architecture Production-Ready by Claude.md` (snippets historiques).
+3. **Doublons / archives** (archivage traité le 21 déc. 2026 : déplacés dans `docs/history/archives/` avec renvoi) : `docs/history/archives/regles-metier-maturity-roadmap.md`, `docs/history/archives/roadmap-section-target.md`, `Claude/# Backlog — La Forge du Changement.md` (archive), `docs/copywriting.md` (index), `.cursor/plans/*` (legacy), `docs/PLAN — Architecture Production-Ready by Claude.md` (snippets historiques). Les 3 documents métier fusionnés (`docs/# Règles métier — Maturity Roadmap.md`, `docs/maturity-roadmap-synthese-evolutions-produit.md`, `docs/proposition-regles-matrice-permissions.md`) sont devenus de simples renvois vers la référence unique.
 4. **La longueur d'un fichier n'est jamais un motif de refactor** (`docs/refactor_rules.md` v2).
 5. **Une ligne du backlog, un statut ou un plan historique n'est ni une approbation ni une autorisation.** Seules comptent les phrases citées avec REF + révisions de story/plan dans `docs/plan-ref-XXXX.md`.
 6. **Un critère se vérifie** à l'écran, par un test, l'API ou les données. Un menu caché n'est pas un contrôle d'accès.
@@ -181,9 +178,9 @@ Garde-fous :
 | Question | Aller à |
 |----------|---------|
 | Que fait le produit, pour qui, quels rôles ? | `docs/doxa-metier-la-forge-du-changement.md` |
-| Comment écrire un jalon, RACI, Responsable vs Décideur vs Pilote ? | `docs/# Règles métier — Maturity Roadmap.md` |
-| Qui voit la Vue décideur / qui invite / qui retire ? | `docs/regles-metier-perimetre-droits-revue.md` (aligné) + `docs/proposition-regles-matrice-permissions.md` |
-| Qui arbitre une revue, qui garde le menu complet ? | `docs/regles-metier-perimetre-droits-revue.md` §7, §9 |
+| Comment écrire un jalon, RACI, Responsable vs Décideur vs Pilote ? | `docs/regles-metier-perimetre-droits-revue.md` (Partie II) |
+| Qui voit la Vue décideur / qui invite / qui retire ? | `docs/regles-metier-perimetre-droits-revue.md` (Partie I) |
+| Qui arbitre une revue, qui garde le menu complet ? | `docs/regles-metier-perimetre-droits-revue.md` § 23, § 25 |
 | Comment fonctionne la revue (reviewer, feedback, arbitrage, réouverture) ? | `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` |
 | Où en est REF-7b.5 / que reste-t-il ? | `docs/backlog.md` (Priorisation Maintenant) + `docs/plan-ref-7b.5-reviewerpage-frontend.md` |
 | Quel est le prochain sujet prioritaire ? | `docs/backlog.md` § Priorisation Maintenant (fil revue : REF-7b.5ter puis 7b.6 ; puis EPIC 2 · REF-3 ; EPIC 15 · REF-76/77 en « Après ») |
@@ -209,9 +206,9 @@ Garde-fous :
 - Commits : trailer `Made-with: Pi` ; **push systématique** après chaque commit (sauf demande contraire).
 - `docs/pi.md` est commité et **maintenu** à chaque nouveau doc ou renommage.
 - Fichier non suivi laissé de côté : `docs/history/2026-10-19-masquage-nav-revue.md` (ne pas y toucher sans accord).
-- Référentiel aligné `docs/regles-metier-perimetre-droits-revue.md` **prime** sur les passages anciens des 3 pages (bandeau de renvoi posé dans chacune).
+- Référence unique `docs/regles-metier-perimetre-droits-revue.md` : les 3 anciens documents métier sont fusionnés dedans (fichiers = renvois).
 - **Vérité = code + base Supabase (MCP) + `docs/backlog.md`** > `README_ref7b` / plans anciens.
-- Mises à jour doc **faites le 21 déc. 2026** : `docs/README_ref7b-reviewerpage.md` (7b.5 ✅), `docs/plan-ref-7b.5-reviewerpage-frontend.md` (todos 1-3 faits), section « Écarts constatés » du référentiel aligné (10 bis).
+- Mises à jour doc **faites le 21 déc. 2026** : `docs/README_ref7b-reviewerpage.md` (7b.5 ✅), `docs/plan-ref-7b.5-reviewerpage-frontend.md` (todos 1-3 faits), section « Écarts constatés » de la référence unique (§ 27).
 
 **Constats du 21 déc. 2026 (base + code)** :
 
