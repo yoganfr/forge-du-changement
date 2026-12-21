@@ -1,6 +1,6 @@
 # Plan — Écarts base ↔ règles du cycle de revue
 
-**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 12). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
+**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 14). Les 6 points de cadrage sont confirmés ; revue critique et revue sensible à faire avant tout code.**
 
 Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
@@ -84,6 +84,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 
 - Créer une Edge Function `review-notifications` (Deno, CORS restreint aux origines du projet, vérification JWT + contrôle d'accès workspace/snapshot). Elle lit les destinataires et envoie l'email via **Resend** (`https://api.resend.com/emails`, secret projet `RESEND_API_KEY`), avec une adresse d'expédition sur le domaine `laforgeduchangement.com` (adresse exacte à confirmer). Elle renseigne les timestamps après envoi réussi (idempotence).
 - Ne jamais exposer `SUPABASE_SERVICE_ROLE_KEY` côté client ; l'Edge Function utilise le service role côté serveur uniquement.
+- **Ce lot : emails uniquement.** La notification interne dans l'application (cloche/liste) est notée au backlog (`7b.8`) pour plus tard, hors lot actuel (décision PO du 21 déc. 2026 — pas cœur pour le moment).
 - Mettre à jour `invitation_sent_at` lors de l'envoi effectif de l'email de revue (flux `completeOpenReview` / `sendReviewAccessEmail`).
 
 **D. Verrou anti-écrasement**
@@ -138,7 +139,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 3. **Sémantique de fermeture d'une revue** : **tranché** — comportement actuel conservé (`in_review → draft`), trace `snapshot_review_closed` ajoutée ; le statut `closed` d'un participant n'est pas utilisé.
 4. **Périmètre du verrou de version** : **tranché** — contributions seules ; la contribution simultanée de plusieurs participants sur un même jalon/chantier reste libre (lignes distinctes).
 5. **Notification cumulative** : **tranché** — déclenchement uniquement sur `decision` / `proposition_chantier` ; un reviewer n'ayant que des réactions ne reçoit pas cette notification ; pas d'email « réactions lues ».
-6. **In-app** : les décisions PO portent sur les **emails** ; confirmer qu'aucun centre de notifications in-app n'est attendu dans ce lot (la spec mentionne « email + in-app »).
+6. **In-app** : **tranché** — emails uniquement dans ce lot ; la notification interne (cloche/liste) est ajoutée au backlog `7b.8` pour plus tard (non cœur pour le moment).
 
 ---
 
