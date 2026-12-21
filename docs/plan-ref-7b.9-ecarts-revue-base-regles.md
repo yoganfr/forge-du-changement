@@ -1,18 +1,18 @@
 # Story & plan REF-7b.9 — Écarts base ↔ règles du cycle de revue
 
-Dernière mise à jour : **21 décembre 2026**, 06 h 20 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 06 h 24 (Europe/Paris)
 
 Contexte : entrée **EPIC 3 REF-7b.9** (ex-« à attribuer ») de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
-## Story — révision 1
+## Story — révision 2
 
 | Ligne | État |
 |---|---|
-| Story | révision 1, **approuvée**. Phrase du 21 décembre 2026 : « J'approuve la story REF-7b.9, révision de story 1. » |
-| Revue critique | **écrite pour la révision 1** — aucun blocage ouvert. Elle n'est pas l'approbation. |
-| Revue sensible | **requise** (droits, RLS, transitions) — **écrite pour la révision 1**, réalisée par Pi sur demande explicite du PO du 21 décembre 2026 (« je n'utilise plus cursor, tu es ma référence, fais le »). Aucun blocage ouvert. Elle n'est pas l'approbation. |
-| Autorisation de planifier | **donnée** pour la story révision 1. Phrase du 21 décembre 2026 : « J'autorise la planification de REF-7b.9, révision de story 1. » |
-| Plan technique | révision 1, ci-dessous. |
+| Story | révision 2, **non approuvée**. L'approbation de la révision 1 ne couvre pas cette révision. |
+| Revue critique | **écrite pour la révision 2** — aucun blocage ouvert. Elle n'est pas l'approbation. |
+| Revue sensible | **requise** (droits, RLS, transitions) — **écrite pour la révision 2**, réalisée par Pi sur demande explicite du PO du 21 décembre 2026. Aucun blocage ouvert. Elle n'est pas l'approbation. |
+| Autorisation de planifier | **non donnée** pour la révision 2 (l'autorisation de la révision 1 est suspendue). |
+| Plan technique | révision 2, ci-dessous. |
 | Autorisation de coder | **non donnée**. |
 
 ### Problème
@@ -41,7 +41,7 @@ Le comité garde la maîtrise du cycle de revue, le participant peut corriger un
 ### Réponses consignées (ne sont pas des approbations)
 
 1. **Fournisseur email.** Phrase du 21 décembre 2026 : « c'est bien resend avec mon nom de domaine créé pour l'occasion @laforgeduchangement.com ».
-2. **CODIR owner.** Choix « a » à la question du 21 décembre 2026 : la personne qui a lancé la revue (créateur du snapshot, rôle CODIR), plus le superadmin.
+2. **CODIR owner et dépannage.** Choix « a » à la question du 21 décembre 2026 : la personne qui a lancé la revue (créateur du snapshot, rôle CODIR), plus le superadmin. **Précision du 21 décembre 2026** : « c'est un environnement de test, normal. garde juste à l'esprit que le use case normal est la création par CODIR et si besoin en dépannage, une intervention consultant, admin ou superadmin ». Donc : gestion normale par le CODIR owner ; intervention de dépannage possible pour le consultant du dossier, l'admin de l'espace et le superadmin ; les autres rôles (`pilote`, autres `codir`) ne gèrent pas.
 3. **Fin de campagne.** Choix « c » : comportement actuel conservé (`in_review → draft`), le statut participant `closed` n'est pas utilisé ; seule la trace de fermeture est ajoutée.
 4. **Verrou.** Phrase du 21 décembre 2026 : « pour moi on doit pouvoir en simultané contribuer au même jalon, ça ne doit pas être un problème » ; choix « a » : verrou sur chaque contribution uniquement, pas sur les actions de campagne. Plusieurs participants peuvent contribuer simultanément sur la même partie (lignes distinctes).
 5. **Notification « contributions arbitrées ».** Choix « a » : email seulement quand toutes les demandes de décision et propositions du participant sont arbitrées ; un participant n'ayant fait que des réactions ne reçoit pas cet email ; pas d'email « réactions lues ».
@@ -56,7 +56,7 @@ Le comité garde la maîtrise du cycle de revue, le participant peut corriger un
 ### Critères
 
 - Un participant ne peut que démarrer ou soumettre sa propre revue ; il ne peut pas se remettre en brouillon ni se fermer. Vérifiable en base et à l'écran.
-- Le CODIR owner (créateur du snapshot avec rôle CODIR) ou le superadmin peut rouvrir un participant soumis et retirer un participant non soumis ; les autres rôles ne le peuvent pas. Vérifiable en base.
+- Le CODIR owner (créateur du snapshot avec rôle CODIR) gère normalement sa revue ; le consultant du dossier, l'admin de l'espace et le superadmin peuvent intervenir en dépannage ; les autres rôles (`pilote`, autres `codir`) ne le peuvent pas. Ils peuvent ouvrir/fermer la campagne, rouvrir un participant soumis et retirer un participant non soumis. Vérifiable en base.
 - Une réaction reste modifiable tant que la revue est ouverte, même après lecture ; la modifier remet le « lu » à zéro. Vérifiable à l'écran et dans les données.
 - Un participant supprime ses propres retours en brouillon ; après soumission, la suppression est refusée. Vérifiable à l'écran et en base.
 - La fermeture de campagne (`in_review → draft`) écrit une trace `snapshot_review_closed` ; la réouverture d'un participant soumis écrit sa trace. Vérifiable dans le journal.
@@ -66,12 +66,18 @@ Le comité garde la maîtrise du cycle de revue, le participant peut corriger un
 
 ### Questions ouvertes et blocages
 
-- **Aucun blocage ouvert** après les revues critique et sensible de la révision 1.
+- **Aucun blocage ouvert** après les revues critique et sensible de la révision 2.
 - Adresse d'expédition exacte et ajout du secret `RESEND_API_KEY` : hypothèses d'exploitation à confirmer au moment du code, pas de changement de comportement.
 
-### Revue critique — révision 1
+### Revue critique — révision 2
 
-Résultat : **aucun blocage**. La story révision 1 peut être soumise à approbation. Cette revue ne l'approuve pas.
+Résultat : **aucun blocage**. La story révision 2 peut être soumise à approbation. Cette revue ne l'approuve pas.
+
+Contrôle : la révision 2 précise le droit de dépannage (consultant du dossier, admin de l'espace, superadmin) à côté du gestionnaire normal (CODIR owner, créateur de la version avec rôle CODIR) ; les critères et le plan sont mis à jour en conséquence ; le `pilote` reste exclu. Les acquis de la révision 1 restent valables.
+
+### Revue critique — révision 1 (historique)
+
+Résultat : **aucun blocage** pour la révision 1. Ne couvre pas la révision 2.
 
 Contrôle :
 - Les 8 écarts et les 6 réponses du PO sont tracés, sans accord implicite.
@@ -79,9 +85,15 @@ Contrôle :
 - Corrections intégrées avant résultat : les retours déjà soumis restent figés après réouverture (`submitted_at` conservé comme borne) ; `openSnapshotReview` ne doit plus réinitialiser un participant existant ; la déduplication de l'email « revue soumise » dispose de sa propre trace (`submission_notified_at`) ; le nettoyage des 2 réactions existantes (`codir_status = NULL`) est prévu.
 - Limites hors périmètre : in-app reporté `7b.8` ; partage/hiérarchie profonde reportés ; pas d'action écran de clôture individuelle.
 
-### Revue sensible — révision 1
+### Revue sensible — révision 2
 
-Résultat : **aucun blocage** de droits, d'isolation entre entreprises ou de règle transverse, après intégration des garde-fous ci-dessous. Cette revue ne vaut pas approbation.
+Résultat : **aucun blocage** de droits, d'isolation entre entreprises ou de règle transverse après la précision du droit de dépannage. Cette revue ne vaut pas approbation.
+
+Contrôle de la révision 2 : le helper `can_manage_snapshot_review(snapshot_id)` autorise le gestionnaire normal (`is_snapshot_owner` = créateur de la version avec rôle CODIR) **et** les intervenants de dépannage (`has_workspace_consultant_access(workspace_id)`, `is_workspace_org_admin(workspace_id)`, superadmin). Le `pilote` et les autres membres `codir` restent exclus. Ce droit de dépannage reste scopé au workspace du snapshot ; aucune ouverture inter-entreprises. Les autres garde-fous de la révision 1 sont inchangés.
+
+### Revue sensible — révision 1 (historique)
+
+Résultat : **aucun blocage** pour la révision 1. Ne couvre pas la révision 2.
 
 Exception de forme : la règle demande une conversation distincte ; le PO a désigné Pi comme référence unique le 21 décembre 2026 et demandé explicitement cette revue (« je n'utilise plus cursor, tu es ma référence, fais le »). Cette revue est réalisée par Pi dans cette conversation, sans second agent disponible.
 
@@ -98,16 +110,16 @@ Points contrôlés et garde-fous intégrés :
 
 ---
 
-## Plan technique — révision 1
+## Plan technique — révision 2
 
-Ce plan couvre la story révision 1. Il n'est pas autorisé. Il commence par le rappel des décisions PO, puis le détail par écart.
+Ce plan couvre la story révision 2. Il n'est pas autorisé. Il commence par le rappel des décisions PO, puis le détail par écart. **La révision 2 du plan ajoute le droit de dépannage (consultant du dossier, admin de l'espace, superadmin) à côté du gestionnaire normal (CODIR owner) ; le reste du plan est inchangé.**
 
 ### 1. Décisions PO du 21 décembre 2026
 
 | # | Écart | Décision | Action |
 |---|-------|----------|--------|
 | 1 | RLS feedbacks autorise `pilote` / `admin` / `consultant` à arbitrer | Ces trois rôles **conservent** le droit technique d'arbitrer en soutien ; la méthode normale laisse l'arbitrage au CODIR | **Aucun changement** |
-| 2 | Un reviewer peut modifier sa propre ligne, dont `status` | Le reviewer peut seulement **démarrer** et **soumettre** sa revue ; le **CODIR owner** seul ferme la campagne, rouvre un participant soumis ou le retire | Migration RLS + trigger + UI/API |
+| 2 | Un reviewer peut modifier sa propre ligne, dont `status` | Le reviewer peut seulement **démarrer** et **soumettre** sa revue ; le **CODIR owner** gère la campagne (fermer, rouvrir, retirer), avec intervention de dépannage possible du **consultant du dossier, de l'admin ou du superadmin** | Migration RLS + trigger + UI/API |
 | 3 | Réaction non modifiable après « lu » | Réaction **modifiable tant que la revue est ouverte**, même après lecture ; la modifier remet le « lu » à zéro | Migration RLS + trigger reset + UI/API |
 | 4 | Suppression réservée superadmin/consultant | Le reviewer peut **supprimer ses propres retours en brouillon** (avant soumission) ; après soumission non | Migration RLS DELETE + UI/API |
 | 5 | Config partage / hiérarchie profonde absente | **Reporté** : isolation stricte et 2 niveaux conservés ; convention trigramme déjà dans la fiche entreprise | **Aucun développement** |
@@ -135,20 +147,20 @@ Ce plan couvre la story révision 1. Il n'est pas autorisé. Il commence par le 
 
 #### Écart 2 — Transitions `roadmap_snapshot_reviewers`
 
-**Règle retenue** : le reviewer peut seulement démarrer et soumettre sa propre revue ; le CODIR owner ferme, rouvre ou retire.
+**Règle retenue** : le reviewer peut seulement démarrer et soumettre sa propre revue ; le CODIR owner gère la campagne (fermer, rouvrir, retirer), avec intervention de dépannage du consultant du dossier, de l'admin ou du superadmin.
 
 - **Base** :
-  - Créer le helper `public.is_snapshot_owner(snapshot_id uuid)` : vrai si l'appelant est le créateur du snapshot (`roadmap_snapshots.created_by`) avec le rôle `codir` dans le workspace du snapshot. Le réutiliser dans toutes les policies concernées, avec le superadmin en exception.
+  - Créer le helper `public.is_snapshot_owner(snapshot_id uuid)` : vrai si l'appelant est le créateur du snapshot (`roadmap_snapshots.created_by`) avec le rôle `codir` dans le workspace du snapshot. Créer aussi `public.can_manage_snapshot_review(snapshot_id uuid)` : `is_snapshot_owner` **ou** `is_platform_superadmin()` **ou** `has_workspace_consultant_access(workspace_id)` (consultant owner ou collaborateur du dossier) **ou** `is_workspace_org_admin(workspace_id)`. Le réutiliser dans toutes les policies de gestion de revue (reviewers et statut de campagne).
   - Remplacer/compléter la policy UPDATE `roadmap_snapshot_reviewers` par des transitions autorisées vérifiées par un trigger `BEFORE UPDATE` (fonction `enforce_reviewer_transition`) :
     - Reviewer (`user_id = current_app_user_id()`) : uniquement `draft → submitted` (avec `submitted_at`), et éventuellement `pending → draft` si ce chemin est utilisé ; refuser toute autre transition ou modification de champs protégés (`snapshot_id`, `user_id`, `invited_at`, `invited_by`, `invited_by_email`, `closed_at`).
     - CODIR owner du snapshot — **défini comme l'auteur du snapshot (`roadmap_snapshots.created_by`) ayant le rôle `codir` (tranché le 21 déc. 2026)** : `submitted → draft` (réouverture), et retrait possible seulement si `status ≠ submitted` (policy DELETE). **Le statut `closed` d'un participant n'est pas utilisé dans le cycle actuel** (choix PO du 21 déc. 2026) ; la matrice l'accepte seulement en compatibilité sans action écran.
     - Superadmin : accès total conservé (tracé).
-    - `pilote` / `admin` / `consultant` : ne gèrent pas les reviewers (seul le CODIR owner le fait selon la spec § 6.2/§ 6.3) — confirmé le 21 déc. 2026 ; les autres membres `codir` du workspace ne gèrent pas non plus les revues qu'ils n'ont pas lancées. Le consultant garde par ailleurs ses droits techniques d'arbitrage en soutien (écart 1).
-  - Aligner les policies INSERT / UPDATE / DELETE `roadmap_snapshot_reviewers` : seul le CODIR owner (+ superadmin) gère les participants. DELETE seulement si `status ∉ ('submitted', 'closed')`.
-  - Restreindre les changements de statut de campagne (`roadmap_snapshots` : `draft → in_review` et `in_review → draft`) au CODIR owner + superadmin via la policy UPDATE ; les autres rôles ne peuvent plus ouvrir/fermer une campagne.
+    - **Gestion normale** : CODIR owner uniquement. **Dépannage** : consultant du dossier, admin de l'espace, superadmin (précision PO du 21 déc. 2026). `pilote` et autres membres `codir` : ne gèrent pas. Le consultant garde par ailleurs ses droits techniques d'arbitrage en soutien (écart 1).
+  - Aligner les policies INSERT / UPDATE / DELETE `roadmap_snapshot_reviewers` sur `can_manage_snapshot_review(snapshot_id)`. DELETE seulement si `status ∉ ('submitted', 'closed')`.
+  - Restreindre les changements de statut de campagne (`roadmap_snapshots` : `draft → in_review` et `in_review → draft`) à `can_manage_snapshot_review(snapshot_id)` via la policy UPDATE ; `pilote` et autres `codir` ne peuvent plus ouvrir/fermer une campagne.
   - `openSnapshotReview` : ne plus faire d'`upsert` qui réécrit `status` à `draft` pour un participant existant ; insérer seulement les nouveaux participants (ou mettre à jour uniquement deadline/invitation) pour ne jamais réinitialiser un participant déjà soumis.
 - **API / UI** : `submitReviewerReview` passe `draft → submitted` avec condition `.eq('status', 'draft')` et vérifie qu'une ligne a été modifiée ; ajouter les actions CODIR owner « rouvrir / retirer » si absentes de l'écran actuel ; retirer tout contrôle de statut côté reviewer ; pas de bouton « clôturer la revue d'un participant » (choix PO).
-- **Vérification** : un reviewer ne peut pas se remettre `draft` après soumission ni se fermer ; le CODIR owner peut rouvrir un participant soumis et retirer un participant non soumis ; un autre rôle ne peut ni modifier la ligne, ni ouvrir/fermer la campagne ; rouvrir la campagne ne réinitialise pas les participants déjà soumis.
+- **Vérification** : un reviewer ne peut pas se remettre `draft` après soumission ni se fermer ; le CODIR owner (ou le consultant du dossier / admin / superadmin en dépannage) peut rouvrir un participant soumis et retirer un participant non soumis ; `pilote` et autres `codir` ne le peuvent pas ; rouvrir la campagne ne réinitialise pas les participants déjà soumis.
 
 #### Écart 3 — Réaction modifiable après lecture
 
@@ -178,7 +190,7 @@ Ce plan couvre la story révision 1. Il n'est pas autorisé. Il commence par le 
 
 **B. Deux notifications email (une seule fois chacune)**
 
-1. **Revue soumise → CODIR owner** : au passage `draft → submitted`, envoyer au CODIR owner un email avec synthèse (nombre de réactions, décisions, propositions) et lien vers la page d'arbitrage. Dédupliquer par `submission_notified_at` (réclamation atomique avant envoi, remise à zéro si l'envoi échoue).
+1. **Revue soumise → responsable de la revue** : au passage `draft → submitted`, envoyer au créateur de la version (cas normal : CODIR owner ; versions de test : créateur admin/consultant) un email avec synthèse (nombre de réactions, décisions, propositions) et lien vers la page d'arbitrage. Dédupliquer par `submission_notified_at` (réclamation atomique avant envoi, remise à zéro si l'envoi échoue).
 2. **Contributions arbitrées → reviewer** : quand tous les retours structurés (`decision` / `proposition_chantier`) d'un reviewer sur ce snapshot ne sont plus `pending` (tous `ok` / `nok` / `sous_condition`), envoyer **un seul** email au reviewer avec le nom de la revue et l'auteur du dernier arbitrage. Écrire `reviewer_notified_contributions_arbitrated_at` après succès. **Tranché le 21 déc. 2026** : un participant qui n'a fait que des réactions ne reçoit pas cet email ; aucun email spécifique « réactions lues » n'est envoyé.
 
 **C. Canal d'envoi**
@@ -200,7 +212,7 @@ Ce plan couvre la story révision 1. Il n'est pas autorisé. Il commence par le 
 #### Écart 7 — Journal : fermeture et réouverture
 
 - **Base** :
-  - Trigger sur `roadmap_snapshots` : au passage de `in_review → draft` (comportement actuel conservé, choix PO du 21 déc. 2026), renseigner `closed_at` et insérer `audit_events` avec `action = 'snapshot_review_closed'` (payload `snapshot_id`, date, acteur). La policy UPDATE `roadmap_snapshots` est restreinte au CODIR owner + superadmin pour ce changement de statut (écart 2).
+  - Trigger sur `roadmap_snapshots` : au passage de `in_review → draft` (comportement actuel conservé, choix PO du 21 déc. 2026), renseigner `closed_at` et insérer `audit_events` avec `action = 'snapshot_review_closed'` (payload `snapshot_id`, date, acteur). La policy UPDATE `roadmap_snapshots` est restreinte à `can_manage_snapshot_review(snapshot_id)` pour ce changement de statut (écart 2).
   - Mettre à jour le trigger `audit_reviewer_reopened` : déclencher sur `OLD.status IN ('submitted','closed') AND NEW.status = 'draft'` et tracer l'acteur (le chemin `closed → draft` reste accepté en compatibilité ; le statut `closed` n'est pas produit par le cycle actuel).
   - La matrice de transitions (écart 2) autorise le CODIR owner à rouvrir un participant `submitted` (ou `closed` en compatibilité) vers `draft`. **Conserver `submitted_at` comme borne de gel** : les décisions/propositions créées avant la réouverture restent figées ; seules les nouvelles créées après sont éditables. Remettre `submission_notified_at` à NULL pour permettre la notification au prochain envoi. Les triggers d'audit gardent le modèle `SECURITY DEFINER`, `search_path` verrouillé, pas d'exécution `PUBLIC`/`anon`.
 - **API / UI** : exposer l'action « rouvrir » pour un participant soumis si elle n'existe pas encore ; le bouton « Fermer la revue » garde son comportement actuel (`in_review → draft`) et déclenche la trace ; l'écran et l'API s'appuient sur `submitted_at` pour refuser l'édition/suppression des retours gelés après réouverture.
@@ -239,7 +251,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 ### 6. Points de cadrage — confirmés le 21 décembre 2026
 
 1. **Fournisseur d'email** : **tranché** — Resend, domaine `laforgeduchangement.com` vérifié (configuré aujourd'hui côté Supabase Auth pour les liens de connexion). Reste à confirmer : l'adresse d'expédition exacte (ex. `contact@laforgeduchangement.com`), et l'ajout de `RESEND_API_KEY` dans les secrets Supabase accessibles à l'Edge Function (les réglages SMTP/Auth ne sont pas lisibles via le MCP).
-2. **CODIR owner** : **tranché** — auteur du snapshot (`created_by`) ayant le rôle `codir`, + superadmin. Les `pilote` / `admin` / `consultant` et les autres membres `codir` ne gèrent pas les reviewers.
+2. **CODIR owner** : **tranché** — auteur du snapshot (`created_by`) ayant le rôle `codir` ; **dépannage** : consultant du dossier, admin de l'espace, superadmin (précision PO du 21 déc. 2026). Les `pilote` et autres membres `codir` ne gèrent pas les reviewers.
 3. **Sémantique de fermeture d'une revue** : **tranché** — comportement actuel conservé (`in_review → draft`), trace `snapshot_review_closed` ajoutée ; le statut `closed` d'un participant n'est pas utilisé.
 4. **Périmètre du verrou de version** : **tranché** — contributions seules ; la contribution simultanée de plusieurs participants sur un même jalon/chantier reste libre (lignes distinctes).
 5. **Notification cumulative** : **tranché** — déclenchement uniquement sur `decision` / `proposition_chantier` ; un reviewer n'ayant que des réactions ne reçoit pas cette notification ; pas d'email « réactions lues ».
