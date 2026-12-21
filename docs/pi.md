@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 29 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 31 (Europe/Paris)
 
 ---
 
@@ -132,7 +132,7 @@ Puis, selon la demande :
    - Un projet transverse est porté **sur la roadmap de chaque direction**, chacun pour sa part (fin de « les BUILD sont disjoints sauf roadmap transverse » et « le voisin modifie les lignes du projet sur la roadmap de l'autre »).
    - Le **dirigeant** = membre CODIR désigné sur l'espace (`workspaces.dirigeant_user_id`) ; il ouvre la Vue décideur en plus de son rôle. L'écran de revue ne se resserre que pour les personnes invitées à commenter **cette** revue ; `pilote` garde le menu complet. `pilote` et `admin` peuvent ouvrir une revue mais **n'arbitrent pas** les retours.
    - **Pages détaillées encore sur l'ancienne formule** : `docs/# Règles métier — Maturity Roadmap.md` §1 bis, `docs/maturity-roadmap-synthese-evolutions-produit.md` §6, `docs/proposition-regles-matrice-permissions.md`. Chacune porte désormais un bandeau de renvoi vers **`docs/regles-metier-perimetre-droits-revue.md`** (créé le 21 décembre 2026), qui prime sur ces passages. **Citer la doxa, ne pas recopier.**
-   - **Point encore à trancher** : le droit d'arbitrage du **consultant** (REF-7b.2 §6.3/§12 dit oui, la doxa ne cite que le CODIR comme arbitre ; `pilote` et `admin` n'arbitrent pas — décision du 1er nov. 2026).
+   - **Tranché le 21 déc. 2026** : le **consultant** conserve le droit d'arbitrer en soutien du client / d'un membre CODIR ; la méthodologie normale laisse l'arbitrage au CODIR. Droits RLS/écran actuels conservés (`pilote` et `admin` n'arbitrent pas — décision du 1er nov. 2026).
 2. **Trailer de commit — divergence.** `CLAUDE.md` §7 dit `Made-with: Claude Code` ; `docs/git-commit-conventions.md`, `docs/ai-agent-shared-context-rules.md` et `web/AGENTS.md` disent `Made-with: Cursor AI`. Divergence historique ; pour Pi, cohérence = adapter au nom de l'agent (`Made-with: Pi` ou selon confirmation utilisateur) — **signaler si un commit est demandé**.
 3. **Doublons / archives** : `regles-metier-maturity-roadmap.md` (racine, ancien), `docs/roadmap-section-target.md` (doublon), `Claude/# Backlog — La Forge du Changement.md` (archive), `docs/copywriting.md` (index), `.cursor/plans/*` (legacy), `docs/PLAN — Architecture Production-Ready by Claude.md` (snippets historiques).
 4. **La longueur d'un fichier n'est jamais un motif de refactor** (`docs/refactor_rules.md` v2).
@@ -223,7 +223,6 @@ Garde-fous :
 1. Prochain sujet : (a) arbitrer les écarts de revue [entrée à attribuer], (b) REF-7b.5ter, (c) sécurité « preuve entre deux entreprises », (d) comparaison V1/V2 du Discours.
 2. Placement de REF-7b.7, 7c, 7d dans Maintenant / Après.
 3. Confirmation du workflow strict pour Pi (`docs/plan-ref-XXXX.md`, revues, phrases citées) et des mots-clés en début de message (mêmes que Cursor).
-4. Droit d'arbitrage du **consultant** : spec REF-7b.2 §6.3/§12 dit oui ; la doxa ne cite que le CODIR comme arbitre → trancher (cf. référentiel aligné §9).
 
 ---
 

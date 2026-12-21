@@ -15,7 +15,7 @@ Il applique la **décision du 1er novembre 2026 (16 h 19)** et **prime** sur les
 
 Les règles de détail du cycle de revue (lifecycle reviewer, feedbacks, arbitrage, isolation, notifications, audit) restent dans `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ; ce document-ci en fixe la lecture alignée avec la doxa.
 
-Dernière mise à jour : **21 décembre 2026**, 04 h 28 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 31 (Europe/Paris)
 
 ---
 
@@ -27,7 +27,7 @@ Un **workspace** = une entreprise cliente : dossier fermé, isolation par RLS. O
 |---------------|---------------|-----------------------|
 | **superadmin** (`users.is_platform_superadmin`) | Gardien du produit | Accès exceptionnel à tous les espaces pour support/urgence, **tracé**. N'est pas l'« admin » d'un espace client. |
 | **admin** (`users.role = 'admin'`, workspace_id) | Administrateur de l'espace entreprise | Super-utilisateur **de son seul workspace** : invitations, flux d'invitations, paramètres/fiche entreprise, pilotage des accès. Voit et peut modifier toutes les roadmaps comme le chef de projet ; peut ouvrir une revue. **N'arbitre pas** les retours de revue. |
-| **consultant** (rattachement `workspace_consultants`) | Accompagne le client | **Responsable du dossier** (*owner*) ou **collaborateur**. Voit uniquement les entreprises auxquelles il est rattaché. Droits d'arbitrage de revue : cf. §9 (point à confirmer). |
+| **consultant** (rattachement `workspace_consultants`) | Accompagne le client | **Responsable du dossier** (*owner*) ou **collaborateur**. Voit uniquement les entreprises auxquelles il est rattaché. Droits d'arbitrage de revue : oui, conservés en soutien du client / d'un membre CODIR ; usage inhabituel dans la méthodologie normale (cf. §9). |
 | **codir** | Membre du comité | **Possède sa roadmap** et ses chantiers ; lit les roadmaps des autres CODIR du même espace ; ouvre la revue vers ses N-1 ; **arbitre** les retours de sa revue. Sur un projet transverse, contribue pour sa part sur sa roadmap. |
 | **pilote** | Chef de projet | Voit et peut modifier toutes les roadmaps de l'entreprise ; peut ouvrir une revue ; **n'arbitre pas** les retours. Consulte une revue avec le **menu complet**. |
 | **contributeur** | Personne invitée à commenter une revue | En général le N-1 du CODIR, invité **comme contributeur** au moment de l'ouverture de la revue (après la réunion réelle de partage de la V1). Pendant cette revue, son écran est resserré (§7). |
@@ -144,7 +144,7 @@ Règles reprises de `docs/# Règles métier — REF-7b.2 Cycle de revue feedback
   - le **CODIR propriétaire** de la roadmap (et, sur une roadmap transverse, chaque CODIR owner arbitre les feedbacks de ses reviewers) ;
   - `pilote` et `admin` **n'arbitrent pas** (décision du 1er novembre 2026) ;
   - `contributeur` (reviewer) : non.
-  - **Point à trancher** : la spec REF-7b.2 §6.3 et §12 donnent au **consultant** du workspace le droit d'arbitrer (comme le CODIR owner, « tous feedbacks » en transverse en §12), alors que la doxa du 1er novembre 2026 ne cite que le CODIR comme arbitre. En attendant un arbitrage explicite, appliquer la spec REF-7b.2 (consultant autorisé) ou demander confirmation au PO avant toute implémentation RLS/écran.
+  - le **consultant** du dossier (owner ou collaborateur) **conserve le droit d'arbitrer**, en soutien du client ou d'un membre CODIR. La méthodologie normale laisse l'arbitrage au CODIR : ce droit est une possibilité de soutien, pas un usage courant. Les droits RLS/écran actuels sont conservés (arbitrage PO du 21 décembre 2026).
 - **Trace** : `feedback_arbitrated` (statut, motivation, `codir_user_id`), notification cumulative au reviewer quand tous ses feedbacks sont arbitrés.
 
 ---
