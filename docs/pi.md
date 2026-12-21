@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 32 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 34 (Europe/Paris)
 
 ---
 
@@ -114,14 +114,14 @@ Puis, selon la demande :
 | `docs/copywriting.md` | Index de redirection vers V3 | Ignorer le contenu |
 | `docs/# Task — Landing page visual migration.md` | Brief migration visuelle landing Next.js (contexte, goal, contraintes, roadmap transformation) | Travaux landing |
 | `docs/# Roadmap section target.md` | Cible visuelle de la section roadmap publique (desktop/mobile, cartes, design) | Travaux landing |
-| `docs/roadmap-section-target.md` | Doublon quasi identique du précédent | Utiliser la version avec `#` dans le nom |
+| `docs/history/archives/roadmap-section-target.md` | Archive — doublon du précédent (contenu remplacé par un renvoi) | Ne pas lire ; utiliser la version avec `#` dans le nom |
 | `docs/session-landing-page-workspace.md` | Point de pause 20 avril 2026 (questions bloquantes, assets, schéma) | Archive ; vérifier l'état réel dans le backlog |
 | `docs/backlog_update_nextjs_landing_20avril2026.md` | Compte-rendu EPIC 14 (livré, décisions archi, sécurité) | Archive référence |
 | `docs/backlog_update_roadmap_grille_pci_21avril2026.md` | Compte-rendu REF-7b.1 PCI + ergonomie grille timeline | Archive référence |
 | `docs/PLAN — Architecture Production-Ready by Claude.md` | Snippets Next.js/Supabase « prêts à coller » (avril 2026) | **Historique** ; le code réel fait foi |
 | `docs/Référence Discours de transformation.md` | Méthodologie du discours (V1 23/04/2026, 617 lignes) | Source du module Discours (EPIC 16, 8 blocs performatifs) |
 | `docs/DEBUG_ONBOARDING_WIZARD.md` | Guide de debug spinner infini onboarding (`InviteeSetupWizard`), logs, RLS workspaces | Debug onboarding uniquement |
-| `regles-metier-maturity-roadmap.md` (racine) | **Ancienne** version des règles roadmap (sans §1 bis) | Ne pas lire ; utiliser `docs/# Règles métier — Maturity Roadmap.md` |
+| `docs/history/archives/regles-metier-maturity-roadmap.md` | Archive — **ancienne** version des règles roadmap (sans §1 bis, contenu remplacé par un renvoi) | Ne pas lire ; utiliser `docs/# Règles métier — Maturity Roadmap.md` |
 
 ---
 
@@ -134,7 +134,7 @@ Puis, selon la demande :
    - **Pages détaillées encore sur l'ancienne formule** : `docs/# Règles métier — Maturity Roadmap.md` §1 bis, `docs/maturity-roadmap-synthese-evolutions-produit.md` §6, `docs/proposition-regles-matrice-permissions.md`. Chacune porte désormais un bandeau de renvoi vers **`docs/regles-metier-perimetre-droits-revue.md`** (créé le 21 décembre 2026), qui prime sur ces passages. **Citer la doxa, ne pas recopier.**
    - **Tranché le 21 déc. 2026** : le **consultant** conserve le droit d'arbitrer en soutien du client / d'un membre CODIR ; la méthodologie normale laisse l'arbitrage au CODIR. Droits RLS/écran actuels conservés (`pilote` et `admin` n'arbitrent pas — décision du 1er nov. 2026).
 2. **Trailer de commit — divergence traitée le 21 déc. 2026.** Chaque agent garde son trailer historique ; Pi est ajouté partout : `Made-with: Pi`, `Made-with: Claude Code`, `Made-with: Cursor AI` (`docs/git-commit-conventions.md`, `docs/ai-agent-shared-context-rules.md`, `web/AGENTS.md`, `CLAUDE.md`, `.cursor/rules`).
-3. **Doublons / archives** : `regles-metier-maturity-roadmap.md` (racine, ancien), `docs/roadmap-section-target.md` (doublon), `Claude/# Backlog — La Forge du Changement.md` (archive), `docs/copywriting.md` (index), `.cursor/plans/*` (legacy), `docs/PLAN — Architecture Production-Ready by Claude.md` (snippets historiques).
+3. **Doublons / archives** (archivage traité le 21 déc. 2026 : déplacés dans `docs/history/archives/` avec renvoi) : `docs/history/archives/regles-metier-maturity-roadmap.md`, `docs/history/archives/roadmap-section-target.md`, `Claude/# Backlog — La Forge du Changement.md` (archive), `docs/copywriting.md` (index), `.cursor/plans/*` (legacy), `docs/PLAN — Architecture Production-Ready by Claude.md` (snippets historiques).
 4. **La longueur d'un fichier n'est jamais un motif de refactor** (`docs/refactor_rules.md` v2).
 5. **Une ligne du backlog, un statut ou un plan historique n'est ni une approbation ni une autorisation.** Seules comptent les phrases citées avec REF + révisions de story/plan dans `docs/plan-ref-XXXX.md`.
 6. **Un critère se vérifie** à l'écran, par un test, l'API ou les données. Un menu caché n'est pas un contrôle d'accès.
@@ -236,7 +236,7 @@ Garde-fous :
 4. **Filtrer les sorties** : tronquer les résultats MCP/SQL dans `codemode` (`slice`, sélection de colonnes SQL, `limit`), `head -N` sur les commandes, pas de `git diff` complet (préférer `--stat` / plages), pas de collage de longs logs.
 5. **Écrire plutôt que retenir.** Toute décision va dans le fichier du sujet (`docs/plan-ref-XXXX.md`, `docs/backlog.md`, `docs/history/…`, `docs/pi.md` §7). L'état doit survivre à la session sans être reconstitué dans le chat.
 6. **Un sujet, un fichier.** Hors correctif qualifié : story/plan dans `docs/plan-ref-XXXX.md` ; ne pas créer de doublon de doc, ajouter une ligne à la famille du §2.
-7. **Ne pas lire** : archives/doublons listés au §3 (racine `regles-metier-maturity-roadmap.md`, `Claude/# Backlog`, `docs/PLAN — Architecture Production-Ready`, `.cursor/plans/*`, `docs/roadmap-section-target.md`, `docs/copywriting.md`), ni les historiques anciens sans besoin (le README d'index suffit).
+7. **Ne pas lire** : archives/doublons listés au §3 (`docs/history/archives/*`, `Claude/# Backlog`, `docs/PLAN — Architecture Production-Ready`, `.cursor/plans/*`, `docs/copywriting.md`), ni les historiques anciens sans besoin (le README d'index suffit).
 8. **Limites de l'agent** : Pi ne déclenche ni `/new` ni `/compact` (gestes utilisateur ou auto-compaction du harnais ; compaction manuelle avec consigne : `/compact garde les décisions REF-XXXX et les conventions Pi`). Il peut se contenter d'être économe.
 9. **Reprise** : en début de session, dire ce qui tient (cf. `docs/pi.md` §7) et poser seulement les questions ouvertes utiles — sinon avancer sur la demande sans relire tout le contexte.
 
