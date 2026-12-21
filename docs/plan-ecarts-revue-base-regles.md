@@ -1,6 +1,6 @@
 # Plan — Écarts base ↔ règles du cycle de revue
 
-**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 07). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
+**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 08). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
 
 Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
@@ -13,12 +13,12 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 | # | Écart | Décision | Action |
 |---|-------|----------|--------|
 | 1 | RLS feedbacks autorise `pilote` / `admin` / `consultant` à arbitrer | Ces trois rôles **conservent** le droit technique d'arbitrer en soutien ; la méthode normale laisse l'arbitrage au CODIR | **Aucun changement** |
-| 2 | Un reviewer peut modifier sa propre ligne, dont `status` | Le reviewer peut seulement **démarrer** et **soumettre** sa revue ; le **CODIR owner** seul ferme, rouvre ou retire | Migration RLS + trigger + UI/API |
+| 2 | Un reviewer peut modifier sa propre ligne, dont `status` | Le reviewer peut seulement **démarrer** et **soumettre** sa revue ; le **CODIR owner** seul ferme la campagne, rouvre un participant soumis ou le retire | Migration RLS + trigger + UI/API |
 | 3 | Réaction non modifiable après « lu » | Réaction **modifiable tant que la revue est ouverte**, même après lecture ; la modifier remet le « lu » à zéro | Migration RLS + trigger reset + UI/API |
 | 4 | Suppression réservée superadmin/consultant | Le reviewer peut **supprimer ses propres retours en brouillon** (avant soumission) ; après soumission non | Migration RLS DELETE + UI/API |
 | 5 | Config partage / hiérarchie profonde absente | **Reporté** : isolation stricte et 2 niveaux conservés ; convention trigramme déjà dans la fiche entreprise | **Aucun développement** |
 | 6 | Pas de timestamps de dédup notifications, pas de verrou de version | Implémenter **les deux notifications** (revue soumise au comité, contributions arbitrées au reviewer) avec dédoublonnage, **et le verrou anti-écrasement** | Migration + Edge Function + API/UI |
-| 7 | Audit fermeture absent ; réouverture limitée `submitted → draft` | Ajouter la trace `snapshot_review_closed` ; permettre de rouvrir un reviewer `submitted` **ou** `closed` (avec trace) | Migration trigger + RLS + UI/API |
+| 7 | Audit fermeture absent ; réouverture limitée `submitted → draft` | Ajouter la trace `snapshot_review_closed` à la fermeture de campagne ; réouverture `submitted → draft` conservée ; le statut `closed` d'un participant n'est pas utilisé (choix PO du 21 déc. 2026) | Migration trigger + RLS + UI/API |
 | 8 | Statut `noted` accepté en base | **Retirer `noted`** ; garder `pending` / `ok` / `nok` / `sous_condition` ; réactions = lu / non lu seulement | Migration contrainte + type/UI |
 
 ---
@@ -45,11 +45,11 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 - **Base** :
   - Remplacer/compléter la policy UPDATE `roadmap_snapshot_reviewers` par des transitions autorisées vérifiées par un trigger `BEFORE UPDATE` (fonction `enforce_reviewer_transition`) :
     - Reviewer (`user_id = current_app_user_id()`) : uniquement `draft → submitted` (avec `submitted_at`), et éventuellement `pending → draft` si ce chemin est utilisé ; refuser toute autre transition ou modification de champs protégés (`snapshot_id`, `user_id`, `invited_at`, `invited_by`, `invited_by_email`, `closed_at`).
-    - CODIR owner du snapshot — **défini comme l'auteur du snapshot (`roadmap_snapshots.created_by`) ayant le rôle `codir` (tranché le 21 déc. 2026)** : `submitted → closed` (`closed_at`), `submitted`/`closed → draft` (réouverture), et retrait possible seulement si `status ≠ submitted` (policy DELETE).
+    - CODIR owner du snapshot — **défini comme l'auteur du snapshot (`roadmap_snapshots.created_by`) ayant le rôle `codir` (tranché le 21 déc. 2026)** : `submitted → draft` (réouverture), et retrait possible seulement si `status ≠ submitted` (policy DELETE). **Le statut `closed` d'un participant n'est pas utilisé dans le cycle actuel** (choix PO du 21 déc. 2026) ; la matrice l'accepte seulement en compatibilité sans action écran.
     - Superadmin : accès total conservé (tracé).
     - `pilote` / `admin` / `consultant` : ne gèrent pas les reviewers (seul le CODIR owner le fait selon la spec § 6.2/§ 6.3) — confirmé le 21 déc. 2026 ; les autres membres `codir` du workspace ne gèrent pas non plus les revues qu'ils n'ont pas lancées. Le consultant garde par ailleurs ses droits techniques d'arbitrage en soutien (écart 1).
   - Vérifier la policy DELETE `roadmap_snapshot_reviewers` : retrait par CODIR owner si `status ∈ pending|draft` + superadmin ; aligner avec la décision « CODIR owner seul retire ». (La policy actuelle autorise aussi le consultant.)
-- **API / UI** : `submitReviewerReview` continue de passer `draft → submitted` ; ajouter les actions CODIR owner « fermer / rouvrir / retirer » si absentes de l'écran actuel ; retirer tout contrôle de statut côté reviewer.
+- **API / UI** : `submitReviewerReview` continue de passer `draft → submitted` ; ajouter les actions CODIR owner « rouvrir / retirer » si absentes de l'écran actuel ; retirer tout contrôle de statut côté reviewer ; pas de bouton « clôturer la revue d'un participant » (choix PO).
 - **Vérification** : un reviewer ne peut pas se remettre `draft` après soumission ni se fermer ; le CODIR owner peut fermer, rouvrir (soumis ou fermé) et retirer avant soumission ; un autre rôle ne peut pas modifier la ligne.
 
 ### Écart 3 — Réaction modifiable après lecture
@@ -97,11 +97,10 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 ### Écart 7 — Journal : fermeture et réouverture
 
 - **Base** :
-  - Trigger sur `roadmap_snapshots` : au passage de `in_review` vers un statut fermé (`draft` ou `closed` selon la sémantique retenue), insérer `audit_events` avec `action = 'snapshot_review_closed'` (payload `snapshot_id`, `closed_at`, acteur). Vérifier si `closed_at` doit être renseigné.
-  - Mettre à jour le trigger `audit_reviewer_reopened` : déclencher sur `OLD.status IN ('submitted','closed') AND NEW.status = 'draft'` (au lieu de `submitted → draft` seul) et tracer l'acteur.
-  - Autoriser dans la matrice de transitions (écart 2) la réouverture `closed → draft` par le CODIR owner.
-- **API / UI** : exposer l'action « rouvrir » pour un reviewer fermé si elle n'existe pas encore.
-- **Note** : `closeSnapshotReview` actuel met le snapshot à `draft` (pas `closed`) ; clarifier en revue sensible si le statut cible doit rester `draft` ou devenir `closed` avant d'écrire le trigger (voir § 6).
+  - Trigger sur `roadmap_snapshots` : au passage de `in_review → draft` (comportement actuel conservé, choix PO du 21 déc. 2026), renseigner `closed_at` et insérer `audit_events` avec `action = 'snapshot_review_closed'` (payload `snapshot_id`, date, acteur).
+  - Mettre à jour le trigger `audit_reviewer_reopened` : déclencher sur `OLD.status IN ('submitted','closed') AND NEW.status = 'draft'` et tracer l'acteur (le chemin `closed → draft` reste accepté en compatibilité ; le statut `closed` n'est pas produit par le cycle actuel).
+  - La matrice de transitions (écart 2) autorise le CODIR owner à rouvrir un participant `submitted` (ou `closed` en compatibilité) vers `draft`.
+- **API / UI** : exposer l'action « rouvrir » pour un participant soumis si elle n'existe pas encore ; le bouton « Fermer la revue » garde son comportement actuel (`in_review → draft`) et déclenche la trace.
 
 ### Écart 8 — Suppression du statut `noted`
 
@@ -135,7 +134,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 
 1. **Fournisseur d'email** : **tranché** — Resend, domaine `laforgeduchangement.com` vérifié (configuré aujourd'hui côté Supabase Auth pour les liens de connexion). Reste à confirmer : l'adresse d'expédition exacte (ex. `contact@laforgeduchangement.com`), et l'ajout de `RESEND_API_KEY` dans les secrets Supabase accessibles à l'Edge Function (les réglages SMTP/Auth ne sont pas lisibles via le MCP).
 2. **CODIR owner** : **tranché** — auteur du snapshot (`created_by`) ayant le rôle `codir`, + superadmin. Les `pilote` / `admin` / `consultant` et les autres membres `codir` ne gèrent pas les reviewers.
-3. **Sémantique de fermeture d'une revue** : le code actuel passe le snapshot `in_review → draft` ; confirmer le statut cible (`draft` ou `closed`) et le moment d'écriture de `closed_at` / `snapshot_review_closed`.
+3. **Sémantique de fermeture d'une revue** : **tranché** — comportement actuel conservé (`in_review → draft`), trace `snapshot_review_closed` ajoutée ; le statut `closed` d'un participant n'est pas utilisé.
 4. **Périmètre du verrou de version** : feedbacks seuls ou aussi les lignes reviewer/snapshot.
 5. **Notification cumulative** : déclenchement uniquement sur `decision` / `proposition_chantier` (les réactions n'ont pas de statut d'arbitrage) — confirmer qu'un reviewer n'ayant que des réactions ne reçoit pas cette notification.
 6. **In-app** : les décisions PO portent sur les **emails** ; confirmer qu'aucun centre de notifications in-app n'est attendu dans ce lot (la spec mentionne « email + in-app »).
