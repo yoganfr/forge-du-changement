@@ -30,6 +30,7 @@ Réponses obtenues le 21 décembre 2026 (carte de dialogue / réponse libre ; el
 5. **Rôles et visibilité.** Choix « Exactement les droits actuels » : CODIR propriétaire de la revue + pilote / admin / consultant / superadmin en soutien technique ; participant limité à ses propres retours et réponses ; aucun nouveau droit.
 6. **Défaut de l'écran provisoire.** Choix « Corriger à part, finir la recette, puis 7d » : un petit correctif retire l'arbitrage proposé sur les réactions ; la recette REF-7b.9 reprend ensuite (étapes 4 à 7) ; REF-7d vient après.
 7. **« Clôture du cycle de retours ».** Choix « C'est la fermeture de revue déjà existante » : le bouton « Fermer la revue » livré par REF-7b.9 ; aucun nouvel état ni nouvelle action.
+8. **Précision UX d'arbitrage (demande du 21 décembre 2026 pendant la recette REF-7b.9).** Phrase : « là c'est pas au niveau comme manière d'arbitrer, cela doit offrir un sélecteur sur les 3. ok avec un boite de dialogue pour commentaire, "nok" avec la même boite de dialogue et sous-condition avec la même boîte de dialogue ». L'arbitrage doit offrir un sélecteur sur OK / NOK / Sous condition et une boîte de dialogue de commentaire commune (obligatoire pour NOK et Sous condition, facultative pour OK) ; pas de saisie libre du statut ni de boîte de dialogue système. Appliqué par un correctif provisoire (commit `3069831`) en attendant REF-7d.
 
 ### Problème
 
@@ -102,7 +103,7 @@ Les 7 questions initiales sont tranchées par les réponses consignées ci-dessu
 - Deux onglets modifiant le même retour : la seconde action est refusée avec un message clair, sans écrasement silencieux.
 - Après fermeture de campagne : les participants ne peuvent plus modifier ni ajouter de retours ; le CODIR peut encore arbitrer les retours déjà reçus sur la version figée.
 - Le participant dispose d'un récapitulatif global de ses retours et de leur arbitrage.
-- Aucune boîte de dialogue système (`window.prompt`, `window.alert`) pour arbitrer.
+- L'arbitrage se fait par un sélecteur OK / NOK / Sous condition et un commentaire dans une boîte de dialogue de l'application (aucune boîte de dialogue système `window.prompt` / `window.alert`, aucune saisie libre du statut).
 - Seuls les rôles autorisés à arbitrer voient et exécutent les actions ; un participant / contributeur ne peut ni voir les retours des autres ni arbitrer.
 - Interface en thème clair et sombre avec tokens existants, focus visibles, drawer utilisable sur mobile.
 
