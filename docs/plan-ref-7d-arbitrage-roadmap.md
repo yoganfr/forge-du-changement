@@ -31,6 +31,7 @@ Réponses obtenues le 21 décembre 2026 (carte de dialogue / réponse libre ; el
 6. **Défaut de l'écran provisoire.** Choix « Corriger à part, finir la recette, puis 7d » : un petit correctif retire l'arbitrage proposé sur les réactions ; la recette REF-7b.9 reprend ensuite (étapes 4 à 7) ; REF-7d vient après.
 7. **« Clôture du cycle de retours ».** Choix « C'est la fermeture de revue déjà existante » : le bouton « Fermer la revue » livré par REF-7b.9 ; aucun nouvel état ni nouvelle action.
 8. **Précision UX d'arbitrage (demande du 21 décembre 2026 pendant la recette REF-7b.9).** Phrase : « là c'est pas au niveau comme manière d'arbitrer, cela doit offrir un sélecteur sur les 3. ok avec un boite de dialogue pour commentaire, "nok" avec la même boite de dialogue et sous-condition avec la même boîte de dialogue ». L'arbitrage doit offrir un sélecteur sur OK / NOK / Sous condition et une boîte de dialogue de commentaire commune (obligatoire pour NOK et Sous condition, facultative pour OK) ; pas de saisie libre du statut ni de boîte de dialogue système. Appliqué par un correctif provisoire (commit `3069831`) en attendant REF-7d.
+9. **Entrée du workflow de revue CODIR et interface graphique (demande du 21 décembre 2026).** Phrase : « note aussi qu'il faut retravailler l'interface graphique et l'endroit où aller chercher le workflow de review pour le CODIR (pas dans l'onglet Roadmap mais dans l'onglet Feedback roadmap, qui actuellement revoit vers une page blanche) ». Le workflow de revue côté CODIR doit être accessible depuis l'onglet « Feedbacks Roadmap » (version membre CODIR) et non depuis l'onglet Roadmap ; cet onglet affiche aujourd'hui un module en préparation (page blanche). L'interface graphique est à retravailler.
 
 ### Problème
 
@@ -92,6 +93,7 @@ Les 7 questions initiales sont tranchées par les réponses consignées ci-dessu
 5. **Synthèse et états** : compteurs dans le bandeau revue ; après fermeture de campagne, participants bloqués et CODIR encore autorisé à arbitrer les retours reçus (réponse 4).
 6. **Récapitulatif côté reviewer** : tableau global et badges d'arbitrage (REF-7b.7, réponse 1).
 7. **Retrait du provisoire** : suppression du panneau liste brute et des boîtes de dialogue système (`window.prompt`).
+8. **Entrée CODIR et interface graphique** : déplacer le workflow de revue / arbitrage du CODIR dans l'onglet « Feedbacks Roadmap » (version membre CODIR, page blanche aujourd'hui) au lieu de l'onglet Roadmap, et retravailler l'interface graphique.
 
 ### Critères (vérifiables à l'écran, dans les données ou par test)
 

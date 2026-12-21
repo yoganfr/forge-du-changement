@@ -31,6 +31,7 @@ Contexte : entrée **EPIC 3 REF-7b.9** (ex-« à attribuer ») de `docs/backlog.
   2. Page Feedbacks Roadmap (module en préparation) : marge à gauche manquante.
   3. Page revue : bannière de réouverture collée au titre « Roadmap figée (lecture seule) » ; panneau « Votre commentaire » collé au bord droit.
   4. Panneau latéral droit de la revue : devrait suivre le défilement de la page.
+  5. Interface graphique à retravailler ; le workflow de revue côté CODIR doit se trouver dans l'onglet « Feedbacks Roadmap » (version membre CODIR), pas dans l'onglet Roadmap — cet onglet mène aujourd'hui à une page blanche (module en préparation).
 - **Point à vérifier plus tard** : `roadmap_snapshots.closed_at` conserve l'horodatage de fermeture précédent (16:41:51) après réouverture de la revue.
 - **Suite** : finir la recette 7b.9 (étapes 5 à 7) → passage ✅ dans `docs/backlog.md` → historiser ; puis REF-7d (story en préparation, réponses consignées, revue critique à faire).
 
