@@ -2,7 +2,7 @@
 
 **Document de synthèse narrative** pour aligner produit, implémentations et agents IA sur le **sens métier** de l’outil. Il **ne remplace pas** la référence métier unique (`docs/regles-metier-perimetre-droits-revue.md`), la spec de revue (`docs/# Règles métier — REF-7b.2 …`) ni le backlog : il les **ordonne** et en donne la **lecture d’ensemble**.
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 40 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 42 (Europe/Paris)
 
 ---
 
@@ -54,10 +54,10 @@ Les **rôles métier** sont portés par la table `users.role` et la matrice docu
 | Rôle app | Qui c’est dans le récit |
 |----------|-------------------------|
 | **codir** | Membre du comité. Il **possède sa roadmap** et les **chantiers** qui y sont rattachés. Il lance la **revue** vers ses N-1. Il **lit** les roadmaps des autres CODIR du même espace. Sur un projet qui traverse plusieurs directions, il **contribue pour sa part, sur sa roadmap**. |
-| **pilote** | Chef de projet. Il **voit et peut modifier toutes les roadmaps** de l’entreprise, et il peut **ouvrir une revue**. Quand il consulte une revue, il **garde le menu complet**. L’arbitrage des retours reste au CODIR. |
+| **pilote** | Chef de projet. Il **voit et peut modifier toutes les roadmaps** de l’entreprise, et il peut **ouvrir une revue**. Quand il consulte une revue, il **garde le menu complet**. L’arbitrage des retours reste au CODIR dans la méthodologie normale ; il conserve le droit technique d’arbitrer en soutien. |
 | **contributeur** | Personne invitée à commenter **cette** revue, en général le N-1 du comité, après la réunion de partage de la V1. Pendant cette revue, **son écran se resserre** : elle reste sur la revue, sans le reste du produit. |
 | **consultant** | Accompagne le client ; droits selon owner / collaborateur sur le workspace. Il conserve le droit d’arbitrer les retours de revue en soutien du client ou d’un membre CODIR ; la méthodologie normale laisse l’arbitrage au CODIR. |
-| **admin** | Administrateur de **l’espace entreprise** (invitations, paramètres). Il **voit et peut modifier toutes les roadmaps**, comme le chef de projet. Il peut **ouvrir une revue**. Il **n’arbitre pas** les retours : cela reste au comité. |
+| **admin** | Administrateur de **l’espace entreprise** (invitations, paramètres). Il **voit et peut modifier toutes les roadmaps**, comme le chef de projet. Il peut **ouvrir une revue**. L’arbitrage des retours reste au comité dans la méthodologie normale ; il conserve le droit technique d’arbitrer en soutien. |
 | **superadmin** | Plateforme ; exceptionnel, traçable. |
 
 **Invitations** : consultants (sur le dossier), admins client et **CODIR** peuvent inviter selon les règles *(voir `docs/regles-metier-perimetre-droits-revue.md` Partie I).*
@@ -132,7 +132,7 @@ Traitement dédié **Vue décideur** : pas un clic anodin ; **traçabilité** vi
 
 ## 8. Cycle de revue roadmap (REF-7b)
 
-**But** : une réunion réelle partage la **V1**. Ensuite seulement, le **CODIR** ouvre la revue sur la roadmap figée et invite ses **N-1** comme **contributeurs**. Ils commentent. Le **CODIR** arbitre. La roadmap évolue vers **V2**. Le chef de projet et l’administrateur de l’espace peuvent ouvrir une revue ; ils n’arbitrent pas les retours. Le consultant du dossier conserve le droit d’arbitrer, en soutien du client ou d’un membre CODIR ; la méthodologie normale laisse l’arbitrage au CODIR. Quand le chef de projet consulte la revue, il garde le menu complet. L’écran se resserre seulement pour les personnes invitées à commenter **cette** revue.
+**But** : une réunion réelle partage la **V1**. Ensuite seulement, le **CODIR** ouvre la revue sur la roadmap figée et invite ses **N-1** comme **contributeurs**. Ils commentent. Le **CODIR** arbitre. La roadmap évolue vers **V2**. Le chef de projet et l’administrateur de l’espace peuvent ouvrir une revue. Le chef de projet, l’administrateur de l’espace et le consultant du dossier conservent le droit technique d’arbitrer en soutien du client ou d’un membre CODIR ; la méthodologie normale laisse l’arbitrage au CODIR. Quand le chef de projet consulte la revue, il garde le menu complet. L’écran se resserre seulement pour les personnes invitées à commenter **cette** revue.
 
 Points **structurels** *(détail exhaustif dans `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md`)* :
 

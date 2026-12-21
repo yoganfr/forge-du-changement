@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 40 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 42 (Europe/Paris)
 
 ---
 
@@ -129,7 +129,7 @@ Puis, selon la demande :
    - Un projet transverse est porté **sur la roadmap de chaque direction**, chacun pour sa part (fin de « les BUILD sont disjoints sauf roadmap transverse » et « le voisin modifie les lignes du projet sur la roadmap de l'autre »).
    - Le **dirigeant** = membre CODIR désigné sur l'espace (`workspaces.dirigeant_user_id`) ; il ouvre la Vue décideur en plus de son rôle. L'écran de revue ne se resserre que pour les personnes invitées à commenter **cette** revue ; `pilote` garde le menu complet. `pilote` et `admin` peuvent ouvrir une revue mais **n'arbitrent pas** les retours.
    - **Fusion effectuée le 21 déc. 2026** : les trois pages détaillées (`docs/# Règles métier — Maturity Roadmap.md`, `docs/maturity-roadmap-synthese-evolutions-produit.md`, `docs/proposition-regles-matrice-permissions.md`) sont désormais de simples renvois vers **`docs/regles-metier-perimetre-droits-revue.md`**, référence unique qui intègre la décision du 1er nov. 2026. **Citer la doxa, ne pas recopier.**
-   - **Tranché le 21 déc. 2026** : le **consultant** conserve le droit d'arbitrer en soutien du client / d'un membre CODIR ; la méthodologie normale laisse l'arbitrage au CODIR. Droits RLS/écran actuels conservés (`pilote` et `admin` n'arbitrent pas — décision du 1er nov. 2026).
+   - **Tranché le 21 déc. 2026** : `pilote`, `admin` et le **consultant** conservent le droit technique d'arbitrer les retours de revue en soutien du client / d'un membre CODIR ; la méthodologie normale laisse l'arbitrage au CODIR. Droits RLS/écran actuels conservés pour ces trois rôles.
 2. **Trailer de commit — divergence traitée le 21 déc. 2026.** Chaque agent garde son trailer historique ; Pi est ajouté partout : `Made-with: Pi`, `Made-with: Claude Code`, `Made-with: Cursor AI` (`docs/git-commit-conventions.md`, `docs/ai-agent-shared-context-rules.md`, `web/AGENTS.md`, `CLAUDE.md`, `.cursor/rules`).
 3. **Doublons / archives** (archivage traité le 21 déc. 2026 : déplacés dans `docs/history/archives/` avec renvoi) : `docs/history/archives/regles-metier-maturity-roadmap.md`, `docs/history/archives/roadmap-section-target.md`, `Claude/# Backlog — La Forge du Changement.md` (archive), `docs/copywriting.md` (index), `.cursor/plans/*` (legacy), `docs/PLAN — Architecture Production-Ready by Claude.md` (snippets historiques). Les 3 documents métier fusionnés (`docs/# Règles métier — Maturity Roadmap.md`, `docs/maturity-roadmap-synthese-evolutions-produit.md`, `docs/proposition-regles-matrice-permissions.md`) sont devenus de simples renvois vers la référence unique.
 4. **La longueur d'un fichier n'est jamais un motif de refactor** (`docs/refactor_rules.md` v2).
