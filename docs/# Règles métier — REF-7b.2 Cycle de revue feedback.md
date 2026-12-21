@@ -370,6 +370,8 @@ Si on invite par email quelqu'un sans compte :
 
 ## 11. Configuration par workspace
 
+> **Décision PO du 21 décembre 2026** : la table `roadmap_snapshot_review_config` n'est pas implémentée maintenant. On retient l'isolation stricte par défaut et 2 niveaux de réponse ; les options de partage (propositions, réponses CODIR) et la hiérarchie profonde sont reportées. La convention de trigramme est déjà réglée dans la fiche entreprise (`workspaces.trigram_convention`).
+
 | Config | Scope | Défaut | Impact |
 |--------|-------|--------|--------|
 | **Propositions partagées** | Workspace | OFF (isolation totale) | Si ON : propositions_chantier visibles tous reviewers |

@@ -18,7 +18,7 @@ Il applique la **décision du 1er novembre 2026 (16 h 19)** et **fusionne** les 
 
 Les règles de détail du cycle de revue (lifecycle reviewer, feedbacks, arbitrage, isolation, notifications, audit) restent dans `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ; ce document-ci en fixe la lecture alignée avec la doxa. Les statuts et priorités restent dans `docs/backlog.md`.
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 45 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 47 (Europe/Paris)
 
 ---
 
@@ -651,7 +651,7 @@ Règles reprises de `docs/# Règles métier — REF-7b.2 Cycle de revue feedback
 - **Suppression (tranché le 21 déc. 2026)** : le reviewer peut supprimer ses **propres retours en brouillon** (avant soumission de sa revue) ; après soumission, il ne peut plus les supprimer lui-même. Superadmin et consultant conservent leur droit de suppression.
 - **Réouverture** : les décisions/propositions arbitrées ou en attente restent figées ; le reviewer peut créer de **nouvelles** propositions.
 - **Retrait d'un reviewer** : seulement tant que `status ≠ submitted` (pending ou draft).
-- **Isolation par défaut** : chaque reviewer ne voit que ses propres feedbacks et les réponses du CODIR à ses feedbacks. Options **workspace** (désactivées par défaut) : « partage des propositions entre reviewers » (`proposition_chantier` uniquement) et « réponses CODIR visibles à tous les reviewers ». Le CODIR voit tous les feedbacks du snapshot.
+- **Isolation par défaut** : chaque reviewer ne voit que ses propres feedbacks et les réponses du CODIR à ses feedbacks. Le CODIR voit tous les feedbacks du snapshot. **Décision du 21 décembre 2026** : les options workspace de partage (propositions entre reviewers, réponses CODIR visibles à tous) et la hiérarchie profonde au-delà de 2 niveaux **ne sont pas implémentées maintenant** et sont reportées (à rouvrir plus tard). Fonctionnement actuel retenu : isolation stricte et 2 niveaux de réponse. La convention de trigramme reste réglée dans la fiche entreprise.
 - **Notifications** : dédupliquées par timestamps (`invitation_sent_at`, `reviewer_notified_contributions_arbitrated_at`). Audit minimaliste : `snapshot_review_opened`, `reviewer_submitted`, `feedback_arbitrated`, `snapshot_review_closed`, `snapshot_review_reopened`.
 
 ---
@@ -686,7 +686,7 @@ Constat Supabase + code du 21 décembre 2026, source : entrée **EPIC 3 « à at
 2. Policy UPDATE `roadmap_snapshot_reviewers` laisse le reviewer modifier sa propre ligne, dont `status` → **tranché le 21 déc. 2026** : le reviewer peut seulement démarrer et soumettre sa revue ; le CODIR owner seul ferme, rouvre ou retire (cf. § 24). Base à resserrer en conséquence.
 3. Réaction éditable seulement tant que `reaction_acknowledged_at IS NULL` (base + `canEditFeedback`) → **tranché le 21 déc. 2026** : une réaction reste éditable tant que la revue est ouverte, même après lecture CODIR ; la modifier remet le « lu » à zéro (cf. § 24). Base et écran à aligner.
 4. `DELETE` feedbacks réservé superadmin / consultant → **tranché le 21 déc. 2026** : le reviewer peut supprimer ses propres retours en brouillon (avant soumission) ; superadmin et consultant conservent leur droit (cf. § 24). Base à aligner.
-5. Table `roadmap_snapshot_review_config` absente : partage des propositions, réponses CODIR, hiérarchie profonde, convention trigramme non implémentés.
+5. Table `roadmap_snapshot_review_config` absente : partage des propositions, réponses CODIR et hiérarchie profonde → **tranché le 21 déc. 2026** : non implémentés maintenant, reportés (isolation stricte et 2 niveaux retenus ; la convention de trigramme existe déjà dans la fiche entreprise) (cf. § 24).
 6. Pas de timestamps de déduplication des notifications (`invitation_sent_at`, `reviewer_notified_contributions_arbitrated_at`), pas de champ `version` (verrou optimiste).
 7. Audit : `snapshot_review_closed` absent ; `audit_reviewer_reopened` limité à `submitted → draft`.
 8. Contrainte `codir_status` accepte aussi `noted`.
