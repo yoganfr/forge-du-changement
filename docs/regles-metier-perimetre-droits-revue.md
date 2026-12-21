@@ -18,7 +18,7 @@ Il applique la **décision du 1er novembre 2026 (16 h 19)** et **fusionne** les 
 
 Les règles de détail du cycle de revue (lifecycle reviewer, feedbacks, arbitrage, isolation, notifications, audit) restent dans `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ; ce document-ci en fixe la lecture alignée avec la doxa. Les statuts et priorités restent dans `docs/backlog.md`.
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 47 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 48 (Europe/Paris)
 
 ---
 
@@ -687,7 +687,7 @@ Constat Supabase + code du 21 décembre 2026, source : entrée **EPIC 3 « à at
 3. Réaction éditable seulement tant que `reaction_acknowledged_at IS NULL` (base + `canEditFeedback`) → **tranché le 21 déc. 2026** : une réaction reste éditable tant que la revue est ouverte, même après lecture CODIR ; la modifier remet le « lu » à zéro (cf. § 24). Base et écran à aligner.
 4. `DELETE` feedbacks réservé superadmin / consultant → **tranché le 21 déc. 2026** : le reviewer peut supprimer ses propres retours en brouillon (avant soumission) ; superadmin et consultant conservent leur droit (cf. § 24). Base à aligner.
 5. Table `roadmap_snapshot_review_config` absente : partage des propositions, réponses CODIR et hiérarchie profonde → **tranché le 21 déc. 2026** : non implémentés maintenant, reportés (isolation stricte et 2 niveaux retenus ; la convention de trigramme existe déjà dans la fiche entreprise) (cf. § 24).
-6. Pas de timestamps de déduplication des notifications (`invitation_sent_at`, `reviewer_notified_contributions_arbitrated_at`), pas de champ `version` (verrou optimiste).
+6. Pas de timestamps de déduplication des notifications (`invitation_sent_at`, `reviewer_notified_contributions_arbitrated_at`), pas de champ `version` (verrou optimiste) → **tranché le 21 déc. 2026** : implémentation complète **avec plan** avant code — deux notifications (revue soumise au comité, contributions arbitrées au reviewer) avec déduplication par timestamps, plus verrou anti-écrasement (version).
 7. Audit : `snapshot_review_closed` absent ; `audit_reviewer_reopened` limité à `submitted → draft`.
 8. Contrainte `codir_status` accepte aussi `noted`.
 
