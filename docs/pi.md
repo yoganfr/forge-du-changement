@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 04 h 28 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 04 h 38 (Europe/Paris)
 
 ---
 
@@ -197,6 +197,32 @@ Garde-fous :
 | Quels mots-clés / prompts ? | `docs/GUIDE-UTILISATEUR-IA-CURSOR.md` §3 + `.cursor/commands/*.md` |
 | Comment écrire l'historique de session ? | `docs/history/_template-session.md` + `docs/history/README.md` |
 | Quelles règles pour écrire dans `/web` ? | `web/AGENTS.md` |
+
+---
+
+## 7. Conventions actées et état au 21 décembre 2026
+
+**Conventions Pi** :
+
+- Commits : trailer `Made-with: Pi` ; **push systématique** après chaque commit (sauf demande contraire).
+- `docs/pi.md` est commité et **maintenu** à chaque nouveau doc ou renommage.
+- Fichier non suivi laissé de côté : `docs/history/2026-10-19-masquage-nav-revue.md` (ne pas y toucher sans accord).
+- Référentiel aligné `docs/regles-metier-perimetre-droits-revue.md` **prime** sur les passages anciens des 3 pages (bandeau de renvoi posé dans chacune).
+- **Vérité = code + base Supabase (MCP) + `docs/backlog.md`** > `README_ref7b` / plans anciens.
+- Mises à jour doc **en attente d'accord** : `docs/README_ref7b-reviewerpage.md`, `docs/plan-ref-7b.5-reviewerpage-frontend.md` (todos 1-3 faits), section « Écarts constatés » du référentiel aligné.
+
+**Constats du 21 déc. 2026 (base + code)** :
+
+- Entrée backlog **EPIC 3 « à attribuer »** 🔴 « Arbitrer les écarts base ↔ règles du cycle de revue » (8 points, dont RLS `pilote`/`admin` arbitrent en base contre la décision du 1er nov. 2026). **À arbitrer avant de poursuivre le fil revue** ; sujet droits → revue sensible requise.
+- **REF-95 🚧** : gestion V1/V2 + impression PDF livrées ; **comparaison V1/V2 côte à côte (diff par bloc) non livrée**.
+- `roadmap_snapshot_review_config` **absente** de la base ; pas de `invitation_sent_at` / `reviewer_notified_contributions_arbitrated_at` / `version`.
+
+**Questions ouvertes pour le PO (à reposer en début de session)** :
+
+1. Prochain sujet : (a) arbitrer les écarts de revue [entrée à attribuer], (b) REF-7b.5ter, (c) sécurité « preuve entre deux entreprises », (d) comparaison V1/V2 du Discours.
+2. Placement de REF-7b.7, 7c, 7d dans Maintenant / Après.
+3. Confirmation du workflow strict pour Pi (`docs/plan-ref-XXXX.md`, revues, phrases citées) et des mots-clés en début de message (mêmes que Cursor).
+4. Droit d'arbitrage du **consultant** : spec REF-7b.2 §6.3/§12 dit oui ; la doxa ne cite que le CODIR comme arbitre → trancher (cf. référentiel aligné §9).
 
 ---
 
