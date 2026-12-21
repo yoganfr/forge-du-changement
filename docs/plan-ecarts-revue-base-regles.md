@@ -1,6 +1,6 @@
 # Story & plan — Écarts base ↔ règles du cycle de revue (REF à attribuer)
 
-Dernière mise à jour : **21 décembre 2026**, 06 h 15 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 06 h 17 (Europe/Paris)
 
 Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
@@ -9,8 +9,8 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 | Ligne | État |
 |---|---|
 | Story | révision 1, **non approuvée**. |
-| Revue critique | **pas de résultat disponible** — blocage pour planifier. |
-| Revue sensible | **requise** (droits, RLS, transitions de statut) — **pas de résultat disponible** (conversation distincte à tenir) — blocage pour planifier. |
+| Revue critique | **écrite pour la révision 1** — aucun blocage ouvert. Elle n'est pas l'approbation. |
+| Revue sensible | **requise** (droits, RLS, transitions) — **écrite pour la révision 1**, réalisée par Pi sur demande explicite du PO du 21 décembre 2026 (« je n'utilise plus cursor, tu es ma référence, fais le »). Aucun blocage ouvert. Elle n'est pas l'approbation. |
 | Autorisation de planifier | **non donnée**. |
 | Plan technique | révision 1, ci-dessous. |
 | Autorisation de coder | **non donnée**. |
@@ -66,9 +66,35 @@ Le comité garde la maîtrise du cycle de revue, le participant peut corriger un
 
 ### Questions ouvertes et blocages
 
-- **Revue critique** : pas de résultat disponible — blocage pour planifier.
-- **Revue sensible** : requise (droits, RLS, transitions) — pas de résultat disponible (conversation distincte à tenir) — blocage pour planifier.
+- **Aucun blocage ouvert** après les revues critique et sensible de la révision 1.
 - Adresse d'expédition exacte et ajout du secret `RESEND_API_KEY` : hypothèses d'exploitation à confirmer au moment du code, pas de changement de comportement.
+
+### Revue critique — révision 1
+
+Résultat : **aucun blocage**. La story révision 1 peut être soumise à approbation. Cette revue ne l'approuve pas.
+
+Contrôle :
+- Les 8 écarts et les 6 réponses du PO sont tracés, sans accord implicite.
+- Les critères sont vérifiables à l'écran, en base ou par test.
+- Corrections intégrées avant résultat : les retours déjà soumis restent figés après réouverture (`submitted_at` conservé comme borne) ; `openSnapshotReview` ne doit plus réinitialiser un participant existant ; la déduplication de l'email « revue soumise » dispose de sa propre trace (`submission_notified_at`) ; le nettoyage des 2 réactions existantes (`codir_status = NULL`) est prévu.
+- Limites hors périmètre : in-app reporté `7b.8` ; partage/hiérarchie profonde reportés ; pas d'action écran de clôture individuelle.
+
+### Revue sensible — révision 1
+
+Résultat : **aucun blocage** de droits, d'isolation entre entreprises ou de règle transverse, après intégration des garde-fous ci-dessous. Cette revue ne vaut pas approbation.
+
+Exception de forme : la règle demande une conversation distincte ; le PO a désigné Pi comme référence unique le 21 décembre 2026 et demandé explicitement cette revue (« je n'utilise plus cursor, tu es ma référence, fais le »). Cette revue est réalisée par Pi dans cette conversation, sans second agent disponible.
+
+Points contrôlés et garde-fous intégrés :
+- **Propriété des revues** : helper `is_snapshot_owner` = créateur du snapshot (`created_by`) avec rôle `codir` + superadmin ; policies INSERT/UPDATE/DELETE des participants et changements de statut de campagne (`in_review → draft`, `draft → in_review`) resserrés sur ces acteurs. Les `pilote` / `admin` / `consultant` perdent la gestion des reviewers et l'ouverture/fermeture de campagne ; ils gardent l'arbitrage en soutien (écart 1). Les autres membres `codir` ne gèrent pas les revues qu'ils n'ont pas lancées.
+- **Participants** : trigger de transition limitant le reviewer à `draft → submitted` (et `pending → draft` en compatibilité) ; `submitReviewerReview` conditionné à `status = 'draft'` ; `openSnapshotReview` insert-only pour ne pas réécrire un participant soumis ; champs protégés non modifiables par le reviewer.
+- **Feedbacks** : le reviewer ne peut modifier que les champs de contenu ; les champs CODIR (`codir_status`, `codir_motivation`, `codir_user_id`, `codir_at`) et le « lu » (`reaction_acknowledged_at`) sont protégés par garde-fou serveur, en plus des policies ; réaction modifiable uniquement quand le snapshot est `in_review` ; reset serveur du « lu » à l'édition ; suppression limitée aux brouillons non déjà soumis.
+- **Réouverture** : les retours créés avant `submitted_at` restent figés et non supprimables ; seuls les nouveaux retours sont éditables/supprimables ; `submission_notified_at` remis à NULL ; trace d'audit conservée.
+- **Statut `noted`** : contrainte resserrée ; les 2 réactions existantes avec `codir_status = 'pending'` sont nettoyées à `NULL` avant d'imposer `codir_status IS NULL` pour une réaction.
+- **Notifications** : Edge Function avec vérification JWT serveur, contrôle d'accès workspace/snapshot, revérification de l'état en base, destinataires jamais fournis par le client, échappement HTML, réclamation atomique des timestamps avant envoi avec libération en cas d'échec Resend ; service role uniquement côté serveur ; CORS restreint.
+- **Audit et helpers** : `SECURITY DEFINER` avec `search_path` verrouillé, pas d'exécution `PUBLIC`/`anon` ; `snapshot_review_closed` tracé sur `in_review → draft` avec `closed_at` ; `snapshot_review_reopened` couvre `submitted`/`closed → draft`.
+- **Données** : aucune donnée `noted` ; 2 réactions seulement à nettoyer ; colonnes ajoutées avec valeurs par défaut sûres (`version = 1`, timestamps NULL).
+- **Isolation entre entreprises** : aucune fuite entre workspaces introduite ; toutes les nouvelles colonnes et fonctions restent scopées au snapshot/workspace.
 
 ---
 
@@ -93,7 +119,8 @@ Ce plan couvre la story révision 1. Il n'est pas autorisé. Il commence par le 
 
 ### 2. Périmètre et fichiers pressentis
 
-- **Base / sécurité** : nouvelle migration SQL dans `supabase/migrations/` (à appliquer via MCP Supabase après revue sensible) — policies RLS, triggers d'audit, contrainte `codir_status`, colonnes de déduplication et `version`.
+- **Base / sécurité** : nouvelle migration SQL dans `supabase/migrations/` (à appliquer via MCP Supabase après revue sensible) — helper `is_snapshot_owner(uuid)` en `SECURITY DEFINER` avec `search_path` verrouillé, policies RLS (reviewers, snapshots, feedbacks), triggers de transition/audit/version, contrainte `codir_status` et garde-fous de champs, colonnes de déduplication et `version`. Les triggers et helpers suivent le modèle existant (`docs/regles-securite-codage.md`, migration `20261018180000_harden_tenant_isolation_grants.sql`) et n'ont pas d'exécution `PUBLIC`/`anon`.
+- **Fichiers code précis** : `src/lib/api/roadmapReviews.ts`, `src/pages/ReviewerSnapshotPage.tsx`, `src/MaturityRoadmap.tsx` ; `openSnapshotReview` à rendre insert-only (ne doit pas réinitialiser un participant déjà soumis), `submitReviewerReview` à conditionner à `status = 'draft'`.
 - **API / écrans** :
   - `src/lib/api/roadmapReviews.ts` (types, transitions, mise à jour avec verrou de version, suppression brouillon, notifications).
   - `src/pages/ReviewerSnapshotPage.tsx` (`canEditFeedback`, `canDeleteFeedback`, édition réaction, soumission).
@@ -111,26 +138,31 @@ Ce plan couvre la story révision 1. Il n'est pas autorisé. Il commence par le 
 **Règle retenue** : le reviewer peut seulement démarrer et soumettre sa propre revue ; le CODIR owner ferme, rouvre ou retire.
 
 - **Base** :
+  - Créer le helper `public.is_snapshot_owner(snapshot_id uuid)` : vrai si l'appelant est le créateur du snapshot (`roadmap_snapshots.created_by`) avec le rôle `codir` dans le workspace du snapshot. Le réutiliser dans toutes les policies concernées, avec le superadmin en exception.
   - Remplacer/compléter la policy UPDATE `roadmap_snapshot_reviewers` par des transitions autorisées vérifiées par un trigger `BEFORE UPDATE` (fonction `enforce_reviewer_transition`) :
     - Reviewer (`user_id = current_app_user_id()`) : uniquement `draft → submitted` (avec `submitted_at`), et éventuellement `pending → draft` si ce chemin est utilisé ; refuser toute autre transition ou modification de champs protégés (`snapshot_id`, `user_id`, `invited_at`, `invited_by`, `invited_by_email`, `closed_at`).
     - CODIR owner du snapshot — **défini comme l'auteur du snapshot (`roadmap_snapshots.created_by`) ayant le rôle `codir` (tranché le 21 déc. 2026)** : `submitted → draft` (réouverture), et retrait possible seulement si `status ≠ submitted` (policy DELETE). **Le statut `closed` d'un participant n'est pas utilisé dans le cycle actuel** (choix PO du 21 déc. 2026) ; la matrice l'accepte seulement en compatibilité sans action écran.
     - Superadmin : accès total conservé (tracé).
     - `pilote` / `admin` / `consultant` : ne gèrent pas les reviewers (seul le CODIR owner le fait selon la spec § 6.2/§ 6.3) — confirmé le 21 déc. 2026 ; les autres membres `codir` du workspace ne gèrent pas non plus les revues qu'ils n'ont pas lancées. Le consultant garde par ailleurs ses droits techniques d'arbitrage en soutien (écart 1).
-  - Vérifier la policy DELETE `roadmap_snapshot_reviewers` : retrait par CODIR owner si `status ∈ pending|draft` + superadmin ; aligner avec la décision « CODIR owner seul retire ». (La policy actuelle autorise aussi le consultant.)
-- **API / UI** : `submitReviewerReview` continue de passer `draft → submitted` ; ajouter les actions CODIR owner « rouvrir / retirer » si absentes de l'écran actuel ; retirer tout contrôle de statut côté reviewer ; pas de bouton « clôturer la revue d'un participant » (choix PO).
-- **Vérification** : un reviewer ne peut pas se remettre `draft` après soumission ni se fermer ; le CODIR owner peut fermer, rouvrir (soumis ou fermé) et retirer avant soumission ; un autre rôle ne peut pas modifier la ligne.
+  - Aligner les policies INSERT / UPDATE / DELETE `roadmap_snapshot_reviewers` : seul le CODIR owner (+ superadmin) gère les participants. DELETE seulement si `status ∉ ('submitted', 'closed')`.
+  - Restreindre les changements de statut de campagne (`roadmap_snapshots` : `draft → in_review` et `in_review → draft`) au CODIR owner + superadmin via la policy UPDATE ; les autres rôles ne peuvent plus ouvrir/fermer une campagne.
+  - `openSnapshotReview` : ne plus faire d'`upsert` qui réécrit `status` à `draft` pour un participant existant ; insérer seulement les nouveaux participants (ou mettre à jour uniquement deadline/invitation) pour ne jamais réinitialiser un participant déjà soumis.
+- **API / UI** : `submitReviewerReview` passe `draft → submitted` avec condition `.eq('status', 'draft')` et vérifie qu'une ligne a été modifiée ; ajouter les actions CODIR owner « rouvrir / retirer » si absentes de l'écran actuel ; retirer tout contrôle de statut côté reviewer ; pas de bouton « clôturer la revue d'un participant » (choix PO).
+- **Vérification** : un reviewer ne peut pas se remettre `draft` après soumission ni se fermer ; le CODIR owner peut rouvrir un participant soumis et retirer un participant non soumis ; un autre rôle ne peut ni modifier la ligne, ni ouvrir/fermer la campagne ; rouvrir la campagne ne réinitialise pas les participants déjà soumis.
 
 #### Écart 3 — Réaction modifiable après lecture
 
 - **Base** :
-  - Policy UPDATE `roadmap_review_feedbacks` : branche reviewer réaction → autorisée **tant que la revue est ouverte** (snapshot non fermé / reviewer non `closed`), sans condition sur `reaction_acknowledged_at`.
+  - Policy UPDATE `roadmap_review_feedbacks` : branche reviewer réaction → autorisée **tant que la revue est ouverte** (`roadmap_snapshots.status = 'in_review'`), sans condition sur `reaction_acknowledged_at`.
   - Trigger `BEFORE UPDATE` sur `roadmap_review_feedbacks` : si `kind = 'reaction'` et que `comment` change, forcer `NEW.reaction_acknowledged_at = NULL` (remise à zéro du « lu »).
-- **API / UI** : `canEditFeedback` ne dépend plus de `reaction_acknowledged_at` ; une réaction reste éditable tant que la revue est ouverte. Après édition, le « lu » disparaît côté écran.
+  - Garde-fous de champs : un reviewer ne peut modifier que le contenu éditable (`comment`, `constat`, `proposition`, `benefice`, `titre_chantier`, `projet_pere_id`, `axe`), pas `reaction_acknowledged_at` ni les champs CODIR (`codir_status`, `codir_motivation`, `codir_user_id`, `codir_at`) ; ces derniers restent réservés aux rôles autorisés à arbitrer (écart 1). À vérifier par trigger pour couvrir aussi les appels API directs.
+- **API / UI** : `canEditFeedback` ne dépend plus de `reaction_acknowledged_at` ; une réaction reste éditable tant que la revue est ouverte (snapshot `in_review`). Après édition, le « lu » disparaît côté écran.
 - **Vérification** : réaction lue → modifiée par son auteur → `reaction_acknowledged_at` redevient null et le CODIR la revoit comme non lue ; réaction non modifiable quand la revue est fermée.
 
 #### Écart 4 — Suppression de ses propres brouillons
 
-- **Base** : ajouter à la policy DELETE `roadmap_review_feedbacks` la condition reviewer : `reviewer_user_id = current_app_user_id()` **et** ligne `roadmap_snapshot_reviewers` du reviewer au statut `draft`. Conserver superadmin et consultant.
+- **Base** : ajouter à la policy DELETE `roadmap_review_feedbacks` la condition reviewer : `reviewer_user_id = current_app_user_id()` **et** ligne `roadmap_snapshot_reviewers` du reviewer au statut `draft` **et** (`submitted_at IS NULL` ou `created_at > submitted_at` pour ne pas supprimer les retours déjà soumis après une réouverture). Conserver superadmin et consultant.
+- **Note réouverture** : les décisions/propositions déjà soumises restent figées après réouverture ; on garde `submitted_at` comme borne et seuls les retours créés après cette date sont éditables/supprimables en `draft` (voir écart 7).
 - **API / UI** : `deleteReviewFeedback` inchangé fonctionnellement ; bouton de suppression visible seulement en brouillon (déjà `canDeleteFeedback`).
 - **Vérification** : un reviewer supprime ses retours en brouillon ; après soumission la suppression est refusée ; un autre utilisateur ne peut pas supprimer.
 
@@ -139,18 +171,19 @@ Ce plan couvre la story révision 1. Il n'est pas autorisé. Il commence par le 
 **A. Colonnes et dédoublonnage**
 
 - Ajouter :
-  - `roadmap_snapshot_reviewers.invitation_sent_at timestamptz NULL` — date d'envoi de l'email d'invitation ; évite un renvoi automatique en double (le renvoi manuel reste possible et met à jour la date).
+  - `roadmap_snapshot_reviewers.invitation_sent_at timestamptz NULL` — date d'envoi de l'email d'invitation ; évite un renvoi automatique en double (le renvoi manuel reste possible et met à jour la date). Mise à jour par le CODIR owner/+ superadmin uniquement.
+  - `roadmap_snapshot_reviewers.submission_notified_at timestamptz NULL` — date d'envoi de l'email « revue soumise » au CODIR owner ; nécessaire pour rendre l'envoi idempotent même en cas de double appel. Remise à zéro lors d'une réouverture `submitted → draft`.
   - `roadmap_snapshot_reviewers.reviewer_notified_contributions_arbitrated_at timestamptz NULL` — date de la notification cumulative « vos contributions ont été examinées » ; garantit un seul envoi par reviewer/snapshot.
   - `roadmap_review_feedbacks.version integer NOT NULL DEFAULT 1` — verrou optimiste.
 
 **B. Deux notifications email (une seule fois chacune)**
 
-1. **Revue soumise → CODIR owner** : au passage `draft → submitted`, envoyer au CODIR owner un email avec synthèse (nombre de réactions, décisions, propositions) et lien vers la page d'arbitrage. Dédupliquer par une trace dédiée (ou par transition de statut unique + `submitted_at`).
+1. **Revue soumise → CODIR owner** : au passage `draft → submitted`, envoyer au CODIR owner un email avec synthèse (nombre de réactions, décisions, propositions) et lien vers la page d'arbitrage. Dédupliquer par `submission_notified_at` (réclamation atomique avant envoi, remise à zéro si l'envoi échoue).
 2. **Contributions arbitrées → reviewer** : quand tous les retours structurés (`decision` / `proposition_chantier`) d'un reviewer sur ce snapshot ne sont plus `pending` (tous `ok` / `nok` / `sous_condition`), envoyer **un seul** email au reviewer avec le nom de la revue et l'auteur du dernier arbitrage. Écrire `reviewer_notified_contributions_arbitrated_at` après succès. **Tranché le 21 déc. 2026** : un participant qui n'a fait que des réactions ne reçoit pas cet email ; aucun email spécifique « réactions lues » n'est envoyé.
 
 **C. Canal d'envoi**
 
-- Créer une Edge Function `review-notifications` (Deno, CORS restreint aux origines du projet, vérification JWT + contrôle d'accès workspace/snapshot). Elle lit les destinataires et envoie l'email via **Resend** (`https://api.resend.com/emails`, secret projet `RESEND_API_KEY`), avec une adresse d'expédition sur le domaine `laforgeduchangement.com` (adresse exacte à confirmer). Elle renseigne les timestamps après envoi réussi (idempotence).
+- Créer une Edge Function `review-notifications` (Deno, CORS restreint aux origines du projet). **Sécurité** : vérifier le JWT côté serveur (`auth.getUser`) et identifier l'appelant ; n'accepter que les événements autorisés (`reviewer_submitted`, `feedback_arbitrated`) ; revérifier l'état en base (transition/statut réel, reviewer et snapshot) avant tout envoi ; ne jamais faire confiance aux destinataires fournis par le client ; utiliser le service role uniquement côté serveur. Elle lit les destinataires et envoie l'email via **Resend** (`https://api.resend.com/emails`, secret projet `RESEND_API_KEY`), avec une adresse d'expédition sur le domaine `laforgeduchangement.com` (adresse exacte à confirmer). Échapper les noms/libellés injectés dans le HTML. Réclamer le timestamp de façon atomique avant l'envoi, puis le libérer en cas d'échec Resend.
 - Ne jamais exposer `SUPABASE_SERVICE_ROLE_KEY` côté client ; l'Edge Function utilise le service role côté serveur uniquement.
 - **Ce lot : emails uniquement.** La notification interne dans l'application (cloche/liste) est notée au backlog (`7b.8`) pour plus tard, hors lot actuel (décision PO du 21 déc. 2026 — pas cœur pour le moment).
 - Mettre à jour `invitation_sent_at` lors de l'envoi effectif de l'email de revue (flux `completeOpenReview` / `sendReviewAccessEmail`).
@@ -167,14 +200,14 @@ Ce plan couvre la story révision 1. Il n'est pas autorisé. Il commence par le 
 #### Écart 7 — Journal : fermeture et réouverture
 
 - **Base** :
-  - Trigger sur `roadmap_snapshots` : au passage de `in_review → draft` (comportement actuel conservé, choix PO du 21 déc. 2026), renseigner `closed_at` et insérer `audit_events` avec `action = 'snapshot_review_closed'` (payload `snapshot_id`, date, acteur).
+  - Trigger sur `roadmap_snapshots` : au passage de `in_review → draft` (comportement actuel conservé, choix PO du 21 déc. 2026), renseigner `closed_at` et insérer `audit_events` avec `action = 'snapshot_review_closed'` (payload `snapshot_id`, date, acteur). La policy UPDATE `roadmap_snapshots` est restreinte au CODIR owner + superadmin pour ce changement de statut (écart 2).
   - Mettre à jour le trigger `audit_reviewer_reopened` : déclencher sur `OLD.status IN ('submitted','closed') AND NEW.status = 'draft'` et tracer l'acteur (le chemin `closed → draft` reste accepté en compatibilité ; le statut `closed` n'est pas produit par le cycle actuel).
-  - La matrice de transitions (écart 2) autorise le CODIR owner à rouvrir un participant `submitted` (ou `closed` en compatibilité) vers `draft`.
-- **API / UI** : exposer l'action « rouvrir » pour un participant soumis si elle n'existe pas encore ; le bouton « Fermer la revue » garde son comportement actuel (`in_review → draft`) et déclenche la trace.
+  - La matrice de transitions (écart 2) autorise le CODIR owner à rouvrir un participant `submitted` (ou `closed` en compatibilité) vers `draft`. **Conserver `submitted_at` comme borne de gel** : les décisions/propositions créées avant la réouverture restent figées ; seules les nouvelles créées après sont éditables. Remettre `submission_notified_at` à NULL pour permettre la notification au prochain envoi. Les triggers d'audit gardent le modèle `SECURITY DEFINER`, `search_path` verrouillé, pas d'exécution `PUBLIC`/`anon`.
+- **API / UI** : exposer l'action « rouvrir » pour un participant soumis si elle n'existe pas encore ; le bouton « Fermer la revue » garde son comportement actuel (`in_review → draft`) et déclenche la trace ; l'écran et l'API s'appuient sur `submitted_at` pour refuser l'édition/suppression des retours gelés après réouverture.
 
 #### Écart 8 — Suppression du statut `noted`
 
-- **Base** : remplacer la contrainte `roadmap_review_feedbacks_codir_status_check` par la liste `pending` / `ok` / `nok` / `sous_condition`. Aucune donnée `noted` existante (vérifié : 2 réactions, `pending`).
+- **Base** : remplacer la contrainte `roadmap_review_feedbacks_codir_status_check` par la liste `pending` / `ok` / `nok` / `sous_condition`, et imposer qu'une `reaction` ait `codir_status IS NULL` (aucun statut d'arbitrage). **Nettoyage préalable** : les 2 réactions existantes ont aujourd'hui `codir_status = 'pending'` — les passer à `NULL` avant d'ajouter la contrainte (vérifié le 21 déc. 2026 : aucune autre donnée, aucun `noted`).
 - **Code / UI** : retirer `noted` de `CodirDecisionStatus`, du prompt d'arbitrage et des libellés ; les réactions restent sans statut d'arbitrage (« lu » uniquement, `reaction_acknowledged_at`).
 - **Vérification** : l'écran ne propose plus « noté » ; une valeur `noted` est refusée par la base.
 
@@ -196,7 +229,10 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 - Scénarios base/RLS (via SQL/API) pour chaque transition et suppression.
 - Scénarios écran : reviewer soumet, ne peut plus gérer son statut ; CODIR owner ferme/rouvre/retire ; réaction lue puis modifiée redevient non lue ; brouillon supprimé ; statut `noted` impossible.
 - Notification : 1 seul email par événement malgré double clic/relance ; aucun email si déjà notifié.
-- Concurrence : deux modifications simultanées d'un feedback → seconde refusée proprement.
+- Concurrence : deux modifications simultanées d'un feedback → seconde refusée proprement ; deux participants peuvent créer en même temps sur le même jalon/chantier.
+- Droits : un reviewer ne peut pas modifier `codir_status`, `codir_motivation`, `codir_user_id`, `codir_at` ni `reaction_acknowledged_at` par appel API direct ; seuls les rôles d'arbitrage modifient les champs CODIR.
+- Réouverture : les retours soumis avant réouverture restent figés et non supprimables ; les nouveaux retours sont éditables ; rouvrir la campagne ne réinitialise pas les participants déjà soumis.
+- Notifications : vérifier qu'un appel non autorisé à l'Edge Function (sans JWT, mauvais workspace/snapshot, état non conforme) n'envoie rien.
 
 ---
 

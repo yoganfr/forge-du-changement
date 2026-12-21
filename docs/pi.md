@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 06 h 15 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 06 h 17 (Europe/Paris)
 
 ---
 
@@ -213,7 +213,7 @@ Garde-fous :
 
 **Constats du 21 déc. 2026 (base + code)** :
 
-- Entrée backlog **EPIC 3 « à attribuer »** 🔴 « Écarts base ↔ règles du cycle de revue » : **8 points arbitrés par le PO le 21 déc. 2026** (décisions dans `docs/regles-metier-perimetre-droits-revue.md` § 27). Story révision 1 + plan révision 1 dans `docs/plan-ecarts-revue-base-regles.md` (non approuvés ; revues critique et sensible **pas de résultat disponible** = blocage pour planifier) — **6 points de cadrage confirmés le 21 décembre 2026** : emails via Resend (domaine `laforgeduchangement.com`, adresse d'expédition exacte et secret `RESEND_API_KEY` à ajouter au moment du code) ; in-app reporté au backlog `7b.8` (emails seuls dans ce lot) ; owner CODIR = auteur du snapshot (`created_by`, rôle `codir`) + superadmin ; fermeture de campagne conservée (`in_review → draft`) + trace `snapshot_review_closed`, statut participant `closed` non utilisé ; verrou sur les contributions seules (plusieurs participants peuvent contribuer simultanément au même jalon/chantier, lignes distinctes) ; notification cumulative uniquement sur `decision` / `proposition_chantier` (réactions seules = pas d'email). **Prochaine étape : revue critique + revue sensible, puis `approuve:` et `planifie:` avant tout code.** Sujet droits → **revue sensible requise** avant plan/code.
+- Entrée backlog **EPIC 3 « à attribuer »** 🔴 « Écarts base ↔ règles du cycle de revue » : **8 points arbitrés par le PO le 21 déc. 2026** (décisions dans `docs/regles-metier-perimetre-droits-revue.md` § 27). Pi est la référence de l'utilisateur depuis le 21 décembre 2026 (« je n'utilise plus cursor, tu es ma référence ») ; Cursor n'est plus utilisé. Story révision 1 + plan révision 1 dans `docs/plan-ecarts-revue-base-regles.md` (non approuvés ; **revues critique et sensible écrites pour la révision 1, aucun blocage** ; revue sensible réalisée par Pi sur demande explicite du PO, sans second agent) — **6 points de cadrage confirmés le 21 décembre 2026** : emails via Resend (domaine `laforgeduchangement.com`, adresse d'expédition exacte et secret `RESEND_API_KEY` à ajouter au moment du code) ; in-app reporté au backlog `7b.8` (emails seuls dans ce lot) ; owner CODIR = auteur du snapshot (`created_by`, rôle `codir`) + superadmin ; fermeture de campagne conservée (`in_review → draft`) + trace `snapshot_review_closed`, statut participant `closed` non utilisé ; verrou sur les contributions seules (plusieurs participants peuvent contribuer simultanément au même jalon/chantier, lignes distinctes) ; notification cumulative uniquement sur `decision` / `proposition_chantier` (réactions seules = pas d'email). **Prochaine étape : revue critique + revue sensible, puis `approuve:` et `planifie:` avant tout code.** Sujet droits → **revue sensible requise** avant plan/code.
 - **REF-95 🚧** : gestion V1/V2 + impression PDF livrées ; **comparaison V1/V2 côte à côte (diff par bloc) non livrée**.
 - `roadmap_snapshot_review_config` **absente** de la base ; pas de `invitation_sent_at` / `reviewer_notified_contributions_arbitrated_at` / `version`.
 
