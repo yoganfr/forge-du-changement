@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 06 h 03 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 06 h 06 (Europe/Paris)
 
 ---
 
@@ -213,7 +213,7 @@ Garde-fous :
 
 **Constats du 21 déc. 2026 (base + code)** :
 
-- Entrée backlog **EPIC 3 « à attribuer »** 🔴 « Écarts base ↔ règles du cycle de revue » : **8 points arbitrés par le PO le 21 déc. 2026** (décisions dans `docs/regles-metier-perimetre-droits-revue.md` § 27). Plan proposé : `docs/plan-ecarts-revue-base-regles.md` (6 points à confirmer : réutilisation du fournisseur email existant côté Supabase Auth, owner CODIR, sémantique fermeture, périmètre verrou, notification cumulative, in-app). Sujet droits → **revue sensible requise** avant plan/code.
+- Entrée backlog **EPIC 3 « à attribuer »** 🔴 « Écarts base ↔ règles du cycle de revue » : **8 points arbitrés par le PO le 21 déc. 2026** (décisions dans `docs/regles-metier-perimetre-droits-revue.md` § 27). Plan proposé : `docs/plan-ecarts-revue-base-regles.md` (fournisseur email tranché : Resend, domaine `laforgeduchangement.com` ; 5 points à confirmer : adresse d'expédition/secret Resend, owner CODIR, sémantique fermeture, périmètre verrou, notification cumulative, in-app). Sujet droits → **revue sensible requise** avant plan/code.
 - **REF-95 🚧** : gestion V1/V2 + impression PDF livrées ; **comparaison V1/V2 côte à côte (diff par bloc) non livrée**.
 - `roadmap_snapshot_review_config` **absente** de la base ; pas de `invitation_sent_at` / `reviewer_notified_contributions_arbitrated_at` / `version`.
 

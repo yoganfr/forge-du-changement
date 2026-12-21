@@ -1,6 +1,6 @@
 # Plan — Écarts base ↔ règles du cycle de revue
 
-**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 03). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
+**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 06). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
 
 Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
@@ -31,7 +31,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
   - `src/pages/ReviewerSnapshotPage.tsx` (`canEditFeedback`, `canDeleteFeedback`, édition réaction, soumission).
   - `src/MaturityRoadmap.tsx` (arbitrage : retrait de `noted`, suppression des prompts manuels au profit de l'écran si présent, actions CODIR de fermeture/réouverture, appel notifications).
   - `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` déjà annoté des décisions.
-- **Notifications** : nouvelle Edge Function `supabase/functions/review-notifications/index.ts` (ou nom voisin) + réutilisation du fournisseur d'email déjà en place côté Supabase Auth (voir points à confirmer). Jamais de service role côté client.
+- **Notifications** : nouvelle Edge Function `supabase/functions/review-notifications/index.ts` (ou nom voisin) + **Resend** (fournisseur déjà en place, domaine `laforgeduchangement.com` vérifié) via l'API HTTP Resend et le secret `RESEND_API_KEY` placé dans les secrets Supabase de l'Edge Function. Jamais de service role côté client.
 - **Documentation** : `docs/regles-metier-perimetre-droits-revue.md` § 27 et `docs/backlog.md` à mettre à jour après livraison.
 
 ---
@@ -82,7 +82,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 
 **C. Canal d'envoi**
 
-- Créer une Edge Function `review-notifications` (Deno, CORS restreint aux origines du projet, vérification JWT + contrôle d'accès workspace/snapshot). Elle lit les destinataires et envoie l'email via un fournisseur à secret projet (à confirmer, voir § 6). Elle renseigne les timestamps après envoi réussi (idempotence).
+- Créer une Edge Function `review-notifications` (Deno, CORS restreint aux origines du projet, vérification JWT + contrôle d'accès workspace/snapshot). Elle lit les destinataires et envoie l'email via **Resend** (`https://api.resend.com/emails`, secret projet `RESEND_API_KEY`), avec une adresse d'expédition sur le domaine `laforgeduchangement.com` (adresse exacte à confirmer). Elle renseigne les timestamps après envoi réussi (idempotence).
 - Ne jamais exposer `SUPABASE_SERVICE_ROLE_KEY` côté client ; l'Edge Function utilise le service role côté serveur uniquement.
 - Mettre à jour `invitation_sent_at` lors de l'envoi effectif de l'email de revue (flux `completeOpenReview` / `sendReviewAccessEmail`).
 
@@ -133,7 +133,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 
 ## 6. Points à confirmer avant plan/code (revue sensible)
 
-1. **Fournisseur d'email existant** : les invitations passent aujourd'hui par Supabase Auth (`signInWithOtp`, liens de connexion). Le fournisseur/SMTP configuré côté Supabase Auth (dashboard) n'est pas lisible via le MCP Supabase (pas d'accès aux réglages Auth). Confirmer son nom/hôte et comment réutiliser ses identifiants dans les secrets de l'Edge Function (sans les exposer côté client) ; confirmer le contenu et l'expéditeur des deux emails.
+1. **Fournisseur d'email** : **tranché** — Resend, domaine `laforgeduchangement.com` vérifié (configuré aujourd'hui côté Supabase Auth pour les liens de connexion). Reste à confirmer : l'adresse d'expédition exacte (ex. `contact@laforgeduchangement.com`), et l'ajout de `RESEND_API_KEY` dans les secrets Supabase accessibles à l'Edge Function (les réglages SMTP/Auth ne sont pas lisibles via le MCP).
 2. **Définition exacte du « CODIR owner »** d'un snapshot pour la gestion des reviewers (rôle `codir` du workspace ? `created_by` du snapshot ? les deux) et confirmer que `pilote` / `admin` / `consultant` ne gèrent pas les reviewers (règle « CODIR owner seul »).
 3. **Sémantique de fermeture d'une revue** : le code actuel passe le snapshot `in_review → draft` ; confirmer le statut cible (`draft` ou `closed`) et le moment d'écriture de `closed_at` / `snapshot_review_closed`.
 4. **Périmètre du verrou de version** : feedbacks seuls ou aussi les lignes reviewer/snapshot.
