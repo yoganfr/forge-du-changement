@@ -1,6 +1,6 @@
 # Story & plan REF-7b.9 — Écarts base ↔ règles du cycle de revue
 
-Dernière mise à jour : **21 décembre 2026**, 06 h 18 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 06 h 20 (Europe/Paris)
 
 Contexte : entrée **EPIC 3 REF-7b.9** (ex-« à attribuer ») de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
@@ -11,7 +11,7 @@ Contexte : entrée **EPIC 3 REF-7b.9** (ex-« à attribuer ») de `docs/backlog.
 | Story | révision 1, **approuvée**. Phrase du 21 décembre 2026 : « J'approuve la story REF-7b.9, révision de story 1. » |
 | Revue critique | **écrite pour la révision 1** — aucun blocage ouvert. Elle n'est pas l'approbation. |
 | Revue sensible | **requise** (droits, RLS, transitions) — **écrite pour la révision 1**, réalisée par Pi sur demande explicite du PO du 21 décembre 2026 (« je n'utilise plus cursor, tu es ma référence, fais le »). Aucun blocage ouvert. Elle n'est pas l'approbation. |
-| Autorisation de planifier | **non donnée**. |
+| Autorisation de planifier | **donnée** pour la story révision 1. Phrase du 21 décembre 2026 : « J'autorise la planification de REF-7b.9, révision de story 1. » |
 | Plan technique | révision 1, ci-dessous. |
 | Autorisation de coder | **non donnée**. |
 
