@@ -1,5 +1,5 @@
 # Backlog — La Forge du Changement
-Dernière mise à jour : **3 novembre 2026**, 02 h 32 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 04 h 35 (Europe/Paris)
 
 Les **dates et heures** de mise à jour dans ce fichier sont exprimées en **heure de France** (fuseau **Europe/Paris**), sauf mention contraire.
 
@@ -169,6 +169,7 @@ Implémenté le 17/04/2026. Gantt 24 mois, scoring, onboarding, logos Storage, c
 | 7d | Arbitrage responsable roadmap : OK / NOK / Sous condition (propositions + demandes de décision) + Accusé réception (réactions) + clôture cycle feedback + notif cumulative reviewer | 🔴 | ⬜ |
 | 7e | Workflow de relance automatique (email avant/après deadline reviewer, rappels dégradés) | 🟡 | ⬜ |
 | 7f | Vue consolidée cross-direction (CODIR peut consulter roadmaps V1/V2 des autres directions, voire devenir reviewer cross-direction) | 🟡 | ⬜ |
+| à attribuer | **Arbitrer les écarts base ↔ règles du cycle de revue** (constat 21 décembre 2026, Supabase + code) : 1) RLS `roadmap_review_feedbacks` UPDATE autorise `pilote` et `admin` (et `consultant`) à modifier `codir_status`/`codir_motivation` → contraire à la décision du 1er nov. 2026 (« `pilote` et `admin` n'arbitrent pas ») ; 2) policy UPDATE `roadmap_snapshot_reviewers` laisse le reviewer modifier sa propre ligne, dont `status` → transitions réservées au CODIR owner selon la spec ; 3) réaction éditable seulement tant que `reaction_acknowledged_at IS NULL` (base + `canEditFeedback`) → la spec §1.2 la dit éditable même après lecture CODIR ; 4) `DELETE` feedbacks réservé superadmin/consultant → la spec §6.1/§10.5 autorise le reviewer à supprimer ses brouillons ; 5) `roadmap_snapshot_review_config` absente : partage propositions, réponses CODIR, hiérarchie profonde, convention trigramme non implémentés ; 6) pas de timestamps de dédup des notifications (`invitation_sent_at`, `reviewer_notified_contributions_arbitrated_at`), pas de champ `version` (verrou optimiste) ; 7) audit : `snapshot_review_closed` absent, `audit_reviewer_reopened` limité à `submitted → draft` ; 8) contrainte `codir_status` accepte aussi `noted`. **But** : trancher la règle de chaque point (doxa/spec ou base), puis corriger. Sujet touchant les droits → **revue sensible requise** avant plan. Ne pas corriger « au passage » | 🔴 | ⬜ |
 | 8 | Vue matrice complète (grille temps × 4 axes, chantiers typés par axe) | 🟠 | ✅ |
 | 9 | Dépendances inter-jalons (séquence ligne + `jalon_dependance_id` conservée, **UI masquée**) | 🟡 | ✅ |
 
@@ -724,6 +725,8 @@ La trajectoire de référence est désormais la section **Priorisation produit �
 9. EPIC 2 · **REF-3** — Gantt macro consolidé.
 
 **REF-7b.6** reste le panneau flottant `react-rnd`, après 7b.5ter.
+
+**À ARBITRER AVANT DE POURSUIVRE LE FIL REVUE** : entrée EPIC 3 « à attribuer » — écarts base ↔ règles du cycle de revue constatés le 21 décembre 2026 (RLS `pilote`/`admin` arbitrent en base, statut reviewer modifiable par le reviewer, réaction après lecture, suppression brouillon, config workspace, dédup notifs, audit). Le point 1 est un droit : décider la règle qui fait foi avant tout correctif.
 
 ### Après
 
