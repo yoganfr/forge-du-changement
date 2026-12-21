@@ -1,14 +1,82 @@
-# Plan — Écarts base ↔ règles du cycle de revue
+# Story & plan — Écarts base ↔ règles du cycle de revue (REF à attribuer)
 
-**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 14). Les 6 points de cadrage sont confirmés ; revue critique et revue sensible à faire avant tout code.**
+Dernière mise à jour : **21 décembre 2026**, 06 h 15 (Europe/Paris)
 
 Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
-> **Revue sensible requise avant plan/code** : le lot touche des droits, des transitions de statut et la sécurité RLS. Conformément à `docs/AI-AGENT-FEATURE-PLANNING-WORKFLOW.md`, une revue critique et une revue sensible sont nécessaires, puis l'approbation et l'autorisation de planifier/coder.
+## Story — révision 1
+
+| Ligne | État |
+|---|---|
+| Story | révision 1, **non approuvée**. |
+| Revue critique | **pas de résultat disponible** — blocage pour planifier. |
+| Revue sensible | **requise** (droits, RLS, transitions de statut) — **pas de résultat disponible** (conversation distincte à tenir) — blocage pour planifier. |
+| Autorisation de planifier | **non donnée**. |
+| Plan technique | révision 1, ci-dessous. |
+| Autorisation de coder | **non donnée**. |
+
+### Problème
+
+La base Supabase et le code de l'écran de revue ne respectent pas encore les règles du cycle de revue arrêtées le 21 décembre 2026 : un participant peut modifier lui-même son statut, une réaction devient non modifiable après lecture, il ne peut pas supprimer ses brouillons, la fermeture de campagne n'est pas tracée, le statut `noted` est encore accepté, les notifications n'ont ni dédoublonnage ni verrou anti-écrasement.
+
+### Valeur
+
+Le comité garde la maîtrise du cycle de revue, le participant peut corriger une réaction tant que la revue est ouverte et retirer ses brouillons, les décisions sont tracées, et deux personnes ne peuvent pas écraser silencieusement la même contribution — tout en permettant à plusieurs participants de contribuer en même temps sur la même partie de la roadmap.
+
+### Faits sourcés
+
+- Backlog, EPIC 3 · entrée « à attribuer » : 8 écarts constatés le 21 décembre 2026 ; décisions PO dans `docs/regles-metier-perimetre-droits-revue.md` § 27.
+- Règles du cycle : `docs/regles-metier-perimetre-droits-revue.md` § 24-25 et `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md`.
+- Code lu le 21 décembre 2026 : `src/lib/api/roadmapReviews.ts`, `src/pages/ReviewerSnapshotPage.tsx` (`canEditFeedback`, `canDeleteFeedback`), `src/MaturityRoadmap.tsx` (fermeture de campagne, arbitrage).
+- Base inspectée le 21 décembre 2026 : policies RLS actuelles sur `roadmap_snapshot_reviewers` et `roadmap_review_feedbacks`, contrainte `codir_status` incluant `noted`, absence de `snapshot_review_closed` dans les triggers d'audit, aucune donnée `noted` existante (2 réactions `pending`).
+- Emails d'invitation actuels : `supabase.auth.signInWithOtp` (liens de connexion via Supabase Auth) ; fournisseur Resend avec domaine `laforgeduchangement.com` (déclaré par le PO le 21 décembre 2026).
+
+### Hypothèses
+
+- Les écarts 1 et 5 ne demandent aucun développement : le droit technique d'arbitrer des `pilote` / `admin` / `consultant` est conservé ; les réglages de partage et la hiérarchie profonde restent reportés.
+- L'adresse d'expédition exacte des nouveaux emails sera sur le domaine vérifié `laforgeduchangement.com` ; le secret `RESEND_API_KEY` sera ajouté aux secrets Supabase de l'Edge Function au moment du code.
+- Le statut participant `closed` reste dans le modèle pour compatibilité mais n'est jamais posé par le cycle actuel.
+- Les lots touchant les droits et RLS ne seront pas codés avant les revues requises et les accords explicites.
+
+### Réponses consignées (ne sont pas des approbations)
+
+1. **Fournisseur email.** Phrase du 21 décembre 2026 : « c'est bien resend avec mon nom de domaine créé pour l'occasion @laforgeduchangement.com ».
+2. **CODIR owner.** Choix « a » à la question du 21 décembre 2026 : la personne qui a lancé la revue (créateur du snapshot, rôle CODIR), plus le superadmin.
+3. **Fin de campagne.** Choix « c » : comportement actuel conservé (`in_review → draft`), le statut participant `closed` n'est pas utilisé ; seule la trace de fermeture est ajoutée.
+4. **Verrou.** Phrase du 21 décembre 2026 : « pour moi on doit pouvoir en simultané contribuer au même jalon, ça ne doit pas être un problème » ; choix « a » : verrou sur chaque contribution uniquement, pas sur les actions de campagne. Plusieurs participants peuvent contribuer simultanément sur la même partie (lignes distinctes).
+5. **Notification « contributions arbitrées ».** Choix « a » : email seulement quand toutes les demandes de décision et propositions du participant sont arbitrées ; un participant n'ayant fait que des réactions ne reçoit pas cet email ; pas d'email « réactions lues ».
+6. **Notification dans l'application.** Phrase du 21 décembre 2026 : « b à mettre au backlog mais pour plus tard, c'est pas core pour le moment » — emails seuls dans ce lot ; in-app au backlog `7b.8`.
+
+### Incréments
+
+1. **Droits, transitions, réactions, suppression, journal, statut** (écarts 2, 3, 4, 7, 8) : resserrer la policy des participants, permettre au CODIR owner de rouvrir/retirer, rendre la réaction modifiable tant que la revue est ouverte avec remise à zéro du « lu », autoriser la suppression de ses brouillons, tracer la fermeture de campagne, retirer `noted`.
+2. **Notifications email et dédoublonnage** (écart 6 A/B/C) : colonnes de déduplication, deux emails via Resend (revue soumise au comité ; contributions arbitrées au participant), envoi unique par événement.
+3. **Verrou anti-écrasement** (écart 6 D) : version sur chaque contribution, refus clair d'une modification concurrente ; contributions simultanées sur la même partie restent possibles.
+
+### Critères
+
+- Un participant ne peut que démarrer ou soumettre sa propre revue ; il ne peut pas se remettre en brouillon ni se fermer. Vérifiable en base et à l'écran.
+- Le CODIR owner (créateur du snapshot avec rôle CODIR) ou le superadmin peut rouvrir un participant soumis et retirer un participant non soumis ; les autres rôles ne le peuvent pas. Vérifiable en base.
+- Une réaction reste modifiable tant que la revue est ouverte, même après lecture ; la modifier remet le « lu » à zéro. Vérifiable à l'écran et dans les données.
+- Un participant supprime ses propres retours en brouillon ; après soumission, la suppression est refusée. Vérifiable à l'écran et en base.
+- La fermeture de campagne (`in_review → draft`) écrit une trace `snapshot_review_closed` ; la réouverture d'un participant soumis écrit sa trace. Vérifiable dans le journal.
+- La valeur `noted` est refusée par la base et n'est plus proposée à l'écran ; seuls `pending`, `ok`, `nok`, `sous_condition` restent. Vérifiable en base et à l'écran.
+- Un seul email par événement malgré un double clic ou une relance ; le participant ne recevant que des réactions ne reçoit pas l'email « contributions arbitrées ». Vérifiable dans les données et par test d'envoi.
+- Deux modifications simultanées de la même contribution : la seconde est refusée avec un message clair, sans écrasement. Deux participants différents peuvent contribuer en même temps sur le même jalon/chantier. Vérifiable par test.
+
+### Questions ouvertes et blocages
+
+- **Revue critique** : pas de résultat disponible — blocage pour planifier.
+- **Revue sensible** : requise (droits, RLS, transitions) — pas de résultat disponible (conversation distincte à tenir) — blocage pour planifier.
+- Adresse d'expédition exacte et ajout du secret `RESEND_API_KEY` : hypothèses d'exploitation à confirmer au moment du code, pas de changement de comportement.
 
 ---
 
-## 1. Décisions PO du 21 décembre 2026
+## Plan technique — révision 1
+
+Ce plan couvre la story révision 1. Il n'est pas autorisé. Il commence par le rappel des décisions PO, puis le détail par écart.
+
+### 1. Décisions PO du 21 décembre 2026
 
 | # | Écart | Décision | Action |
 |---|-------|----------|--------|
@@ -23,7 +91,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 
 ---
 
-## 2. Périmètre et fichiers pressentis
+### 2. Périmètre et fichiers pressentis
 
 - **Base / sécurité** : nouvelle migration SQL dans `supabase/migrations/` (à appliquer via MCP Supabase après revue sensible) — policies RLS, triggers d'audit, contrainte `codir_status`, colonnes de déduplication et `version`.
 - **API / écrans** :
@@ -36,9 +104,9 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 
 ---
 
-## 3. Plan technique par écart
+### 3. Plan technique par écart
 
-### Écart 2 — Transitions `roadmap_snapshot_reviewers`
+#### Écart 2 — Transitions `roadmap_snapshot_reviewers`
 
 **Règle retenue** : le reviewer peut seulement démarrer et soumettre sa propre revue ; le CODIR owner ferme, rouvre ou retire.
 
@@ -52,7 +120,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 - **API / UI** : `submitReviewerReview` continue de passer `draft → submitted` ; ajouter les actions CODIR owner « rouvrir / retirer » si absentes de l'écran actuel ; retirer tout contrôle de statut côté reviewer ; pas de bouton « clôturer la revue d'un participant » (choix PO).
 - **Vérification** : un reviewer ne peut pas se remettre `draft` après soumission ni se fermer ; le CODIR owner peut fermer, rouvrir (soumis ou fermé) et retirer avant soumission ; un autre rôle ne peut pas modifier la ligne.
 
-### Écart 3 — Réaction modifiable après lecture
+#### Écart 3 — Réaction modifiable après lecture
 
 - **Base** :
   - Policy UPDATE `roadmap_review_feedbacks` : branche reviewer réaction → autorisée **tant que la revue est ouverte** (snapshot non fermé / reviewer non `closed`), sans condition sur `reaction_acknowledged_at`.
@@ -60,13 +128,13 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 - **API / UI** : `canEditFeedback` ne dépend plus de `reaction_acknowledged_at` ; une réaction reste éditable tant que la revue est ouverte. Après édition, le « lu » disparaît côté écran.
 - **Vérification** : réaction lue → modifiée par son auteur → `reaction_acknowledged_at` redevient null et le CODIR la revoit comme non lue ; réaction non modifiable quand la revue est fermée.
 
-### Écart 4 — Suppression de ses propres brouillons
+#### Écart 4 — Suppression de ses propres brouillons
 
 - **Base** : ajouter à la policy DELETE `roadmap_review_feedbacks` la condition reviewer : `reviewer_user_id = current_app_user_id()` **et** ligne `roadmap_snapshot_reviewers` du reviewer au statut `draft`. Conserver superadmin et consultant.
 - **API / UI** : `deleteReviewFeedback` inchangé fonctionnellement ; bouton de suppression visible seulement en brouillon (déjà `canDeleteFeedback`).
 - **Vérification** : un reviewer supprime ses retours en brouillon ; après soumission la suppression est refusée ; un autre utilisateur ne peut pas supprimer.
 
-### Écart 6 — Notifications, dédoublonnage et verrou de version
+#### Écart 6 — Notifications, dédoublonnage et verrou de version
 
 **A. Colonnes et dédoublonnage**
 
@@ -96,7 +164,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 
 **Vérification** : un premier envoi crée le timestamp ; un second appel ne renvoie pas d'email ; tous les retours arbitrés → un seul email au reviewer ; deux modifications concurrentes → la seconde est refusée avec message, pas d'écrasement silencieux.
 
-### Écart 7 — Journal : fermeture et réouverture
+#### Écart 7 — Journal : fermeture et réouverture
 
 - **Base** :
   - Trigger sur `roadmap_snapshots` : au passage de `in_review → draft` (comportement actuel conservé, choix PO du 21 déc. 2026), renseigner `closed_at` et insérer `audit_events` avec `action = 'snapshot_review_closed'` (payload `snapshot_id`, date, acteur).
@@ -104,7 +172,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
   - La matrice de transitions (écart 2) autorise le CODIR owner à rouvrir un participant `submitted` (ou `closed` en compatibilité) vers `draft`.
 - **API / UI** : exposer l'action « rouvrir » pour un participant soumis si elle n'existe pas encore ; le bouton « Fermer la revue » garde son comportement actuel (`in_review → draft`) et déclenche la trace.
 
-### Écart 8 — Suppression du statut `noted`
+#### Écart 8 — Suppression du statut `noted`
 
 - **Base** : remplacer la contrainte `roadmap_review_feedbacks_codir_status_check` par la liste `pending` / `ok` / `nok` / `sous_condition`. Aucune donnée `noted` existante (vérifié : 2 réactions, `pending`).
 - **Code / UI** : retirer `noted` de `CodirDecisionStatus`, du prompt d'arbitrage et des libellés ; les réactions restent sans statut d'arbitrage (« lu » uniquement, `reaction_acknowledged_at`).
@@ -112,7 +180,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 
 ---
 
-## 4. Ordre de mise en œuvre proposé
+### 4. Ordre de mise en œuvre proposé
 
 1. **Lot 1 — Droits, transitions, réactions, suppression, audit, statut** (points 2, 3, 4, 7, 8) : une ou plusieurs migrations SQL + ajustements API/UI + vérifications. Revue sensible obligatoire avant tout code.
 2. **Lot 2 — Notifications et dédoublonnage** (point 6 A/B/C) : migration colonnes + Edge Function + branchement UI/API + test d'envoi.
@@ -122,7 +190,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 
 ---
 
-## 5. Tests et vérifications attendus
+### 5. Tests et vérifications attendus
 
 - Tests ciblés Vitest pour les helpers modifiés (libellés/statuts, `canEditFeedback`, gestion conflit de version).
 - Scénarios base/RLS (via SQL/API) pour chaque transition et suppression.
@@ -132,7 +200,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 
 ---
 
-## 6. Points à confirmer avant plan/code (revue sensible)
+### 6. Points de cadrage — confirmés le 21 décembre 2026
 
 1. **Fournisseur d'email** : **tranché** — Resend, domaine `laforgeduchangement.com` vérifié (configuré aujourd'hui côté Supabase Auth pour les liens de connexion). Reste à confirmer : l'adresse d'expédition exacte (ex. `contact@laforgeduchangement.com`), et l'ajout de `RESEND_API_KEY` dans les secrets Supabase accessibles à l'Edge Function (les réglages SMTP/Auth ne sont pas lisibles via le MCP).
 2. **CODIR owner** : **tranché** — auteur du snapshot (`created_by`) ayant le rôle `codir`, + superadmin. Les `pilote` / `admin` / `consultant` et les autres membres `codir` ne gèrent pas les reviewers.
@@ -143,7 +211,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 
 ---
 
-## 7. Références
+### 7. Références
 
 - Décisions PO : `docs/regles-metier-perimetre-droits-revue.md` § 24, § 25, § 27.
 - Spec cycle de revue : `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` § 1, § 6, § 7, § 8, § 11.
