@@ -1,6 +1,6 @@
 # Plan — Écarts base ↔ règles du cycle de revue
 
-**Statut : proposition de plan (21 décembre 2026). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
+**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 03). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
 
 Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
@@ -31,7 +31,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
   - `src/pages/ReviewerSnapshotPage.tsx` (`canEditFeedback`, `canDeleteFeedback`, édition réaction, soumission).
   - `src/MaturityRoadmap.tsx` (arbitrage : retrait de `noted`, suppression des prompts manuels au profit de l'écran si présent, actions CODIR de fermeture/réouverture, appel notifications).
   - `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` déjà annoté des décisions.
-- **Notifications** : nouvelle Edge Function `supabase/functions/review-notifications/index.ts` (ou nom voisin) + secret fournisseur d'email à définir (voir points à confirmer). Jamais de service role côté client.
+- **Notifications** : nouvelle Edge Function `supabase/functions/review-notifications/index.ts` (ou nom voisin) + réutilisation du fournisseur d'email déjà en place côté Supabase Auth (voir points à confirmer). Jamais de service role côté client.
 - **Documentation** : `docs/regles-metier-perimetre-droits-revue.md` § 27 et `docs/backlog.md` à mettre à jour après livraison.
 
 ---
@@ -133,7 +133,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 
 ## 6. Points à confirmer avant plan/code (revue sensible)
 
-1. **Fournisseur d'email** : aucun service d'email transactionnel n'est configuré aujourd'hui (Supabase Auth sert uniquement les liens de connexion). Choisir le fournisseur + nom du secret projet (ex. Resend) ; confirmer le contenu et l'expéditeur des deux emails.
+1. **Fournisseur d'email existant** : les invitations passent aujourd'hui par Supabase Auth (`signInWithOtp`, liens de connexion). Le fournisseur/SMTP configuré côté Supabase Auth (dashboard) n'est pas lisible via le MCP Supabase (pas d'accès aux réglages Auth). Confirmer son nom/hôte et comment réutiliser ses identifiants dans les secrets de l'Edge Function (sans les exposer côté client) ; confirmer le contenu et l'expéditeur des deux emails.
 2. **Définition exacte du « CODIR owner »** d'un snapshot pour la gestion des reviewers (rôle `codir` du workspace ? `created_by` du snapshot ? les deux) et confirmer que `pilote` / `admin` / `consultant` ne gèrent pas les reviewers (règle « CODIR owner seul »).
 3. **Sémantique de fermeture d'une revue** : le code actuel passe le snapshot `in_review → draft` ; confirmer le statut cible (`draft` ou `closed`) et le moment d'écriture de `closed_at` / `snapshot_review_closed`.
 4. **Périmètre du verrou de version** : feedbacks seuls ou aussi les lignes reviewer/snapshot.
