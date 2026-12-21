@@ -18,7 +18,7 @@ Il applique la **décision du 1er novembre 2026 (16 h 19)** et **fusionne** les 
 
 Les règles de détail du cycle de revue (lifecycle reviewer, feedbacks, arbitrage, isolation, notifications, audit) restent dans `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ; ce document-ci en fixe la lecture alignée avec la doxa. Les statuts et priorités restent dans `docs/backlog.md`.
 
-Dernière mise à jour : **21 décembre 2026**, 05 h 44 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 45 (Europe/Paris)
 
 ---
 
@@ -648,6 +648,7 @@ Règles reprises de `docs/# Règles métier — REF-7b.2 Cycle de revue feedback
   - `proposition_chantier` : idem + projet père (parmi les projets de la V1), axe, titre du chantier ; **immuable après soumission**.
 - **Targets commentables** : `chantier`, `jalon`, `raci_chantier`.
 - **Après « Soumettre ma revue »** : aucun nouveau feedback ; décisions/propositions immuables ; réactions encore éditables tant que le snapshot est ouvert.
+- **Suppression (tranché le 21 déc. 2026)** : le reviewer peut supprimer ses **propres retours en brouillon** (avant soumission de sa revue) ; après soumission, il ne peut plus les supprimer lui-même. Superadmin et consultant conservent leur droit de suppression.
 - **Réouverture** : les décisions/propositions arbitrées ou en attente restent figées ; le reviewer peut créer de **nouvelles** propositions.
 - **Retrait d'un reviewer** : seulement tant que `status ≠ submitted` (pending ou draft).
 - **Isolation par défaut** : chaque reviewer ne voit que ses propres feedbacks et les réponses du CODIR à ses feedbacks. Options **workspace** (désactivées par défaut) : « partage des propositions entre reviewers » (`proposition_chantier` uniquement) et « réponses CODIR visibles à tous les reviewers ». Le CODIR voit tous les feedbacks du snapshot.
@@ -684,7 +685,7 @@ Constat Supabase + code du 21 décembre 2026, source : entrée **EPIC 3 « à at
 1. RLS `roadmap_review_feedbacks` UPDATE autorise `pilote`, `admin` et `consultant` à modifier `codir_status` / `codir_motivation` : **tranché le 21 déc. 2026** — ces trois rôles conservent ce droit technique en soutien du client / d'un CODIR, la méthodologie normale laissant l'arbitrage au CODIR (cf. § 25) ; aucun changement base/écran.
 2. Policy UPDATE `roadmap_snapshot_reviewers` laisse le reviewer modifier sa propre ligne, dont `status` → **tranché le 21 déc. 2026** : le reviewer peut seulement démarrer et soumettre sa revue ; le CODIR owner seul ferme, rouvre ou retire (cf. § 24). Base à resserrer en conséquence.
 3. Réaction éditable seulement tant que `reaction_acknowledged_at IS NULL` (base + `canEditFeedback`) → **tranché le 21 déc. 2026** : une réaction reste éditable tant que la revue est ouverte, même après lecture CODIR ; la modifier remet le « lu » à zéro (cf. § 24). Base et écran à aligner.
-4. `DELETE` feedbacks réservé superadmin / consultant → la spec §6.1 / §10.5 autorise le reviewer à supprimer ses brouillons.
+4. `DELETE` feedbacks réservé superadmin / consultant → **tranché le 21 déc. 2026** : le reviewer peut supprimer ses propres retours en brouillon (avant soumission) ; superadmin et consultant conservent leur droit (cf. § 24). Base à aligner.
 5. Table `roadmap_snapshot_review_config` absente : partage des propositions, réponses CODIR, hiérarchie profonde, convention trigramme non implémentés.
 6. Pas de timestamps de déduplication des notifications (`invitation_sent_at`, `reviewer_notified_contributions_arbitrated_at`), pas de champ `version` (verrou optimiste).
 7. Audit : `snapshot_review_closed` absent ; `audit_reviewer_reopened` limité à `submitted → draft`.
