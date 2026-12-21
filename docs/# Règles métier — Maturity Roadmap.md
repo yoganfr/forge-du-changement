@@ -2,6 +2,8 @@
 
 *Document de référence pour la construction du module Maturity Roadmap de La Forge du Changement. À conserver pour toute évolution future.*
 
+> **Décision du 1er novembre 2026.** Pour le périmètre BUILD/CODIR/transverse, les droits, la Vue décideur et la revue, la référence alignée est [`docs/regles-metier-perimetre-droits-revue.md`](regles-metier-perimetre-droits-revue.md). Elle prime ici partout où ce fichier dit encore l'ancienne formule (notamment §1 bis).
+
 ---
 
 ## 1. Philosophie du module

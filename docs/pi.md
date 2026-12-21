@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 04 h 22 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 04 h 28 (Europe/Paris)
 
 ---
 
@@ -25,7 +25,7 @@ Puis, selon la demande :
 | touche le backlog / une REF / une priorité | `docs/backlog.md` (source unique des statuts) |
 | touche refactor / restructuration | `docs/refactor_rules.md` |
 | ajoute une fonction, un en-tête, un secret, un droit SQL | `docs/regles-securite-codage.md` (+ `docs/plan-suite-apres-owasp.md`) |
-| touche rôles, permissions, invitations, RLS | `docs/proposition-regles-matrice-permissions.md` (+ matrice en bas) |
+| touche rôles, permissions, invitations, retraits, Vue décideur, revue | `docs/regles-metier-perimetre-droits-revue.md` (référence alignée, prime) puis `docs/proposition-regles-matrice-permissions.md` |
 | touche UI / CSS / thème / design system | `docs/visual-coherence-theme-rules.md` (+ `src/themes.css` ET `web/app/themes.css`) |
 | touche la revue roadmap (REF-7b.*) | `docs/README_ref7b-reviewerpage.md` → `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ou `docs/architecture-ux-reviewerpage-ref7b5.md` |
 | touche `/web` (Next.js 16) / migration EPIC 15 | `web/AGENTS.md` + `docs/backlog.md` (EPIC 15 : critères de bascule, risques) |
@@ -63,7 +63,8 @@ Puis, selon la demande :
 | `docs/doxa-metier-la-forge-du-changement.md` | Narrative unique : promesse, continuum (Discours → BUILD → Roadmap → Revue → PAE), rôles, jalons, snapshots, cycle de revue, glossaire, cartographie des sources | **Lire en premier.** Prime sur 3 pages détaillées non alignées (§3) |
 | `docs/# Règles métier — Maturity Roadmap.md` | Règles détaillées : 4 axes, définition du jalon, RACI 3 niveaux, Responsable/Décideur/Pilote, validation décideur, maille mois+année, KPI miroir, exemples | Référence roadmap |
 | `docs/maturity-roadmap-synthese-evolutions-produit.md` | Évolutions : paramètres échéances, fenêtre glissante, versionnement major.minor, partage figé, transverse/co-owners, phases A→G, état technique dépôt (mai 2026) | Pour toute évolution de modèle roadmap |
-| `docs/proposition-regles-matrice-permissions.md` | Droits en langage clair : rôles (superadmin, admin espace, consultant owner/collaborateur, codir, pilote, contributeur), invitations, retraits, Vue décideur (matrice de recette en bas) | Dès qu'un droit/écran est en jeu |
+| `docs/proposition-regles-matrice-permissions.md` | Droits en langage clair : rôles (superadmin, admin espace, consultant owner/collaborateur, codir, pilote, contributeur), invitations, retraits, Vue décideur (matrice de recette en bas) | Dès qu'un droit/écran est en jeu ; **renvoi vers le référentiel aligné** |
+| `docs/regles-metier-perimetre-droits-revue.md` | **Référentiel aligné (décision 1er nov. 2026)** : périmètre BUILD/CODIR/transverse, rôles, invitations, retraits, Vue décideur + dirigeant désigné, cycle de revue, arbitrage, RLS. **Prime** sur les passages anciens des 3 pages | Dès qu'un droit, un périmètre ou la revue est en jeu |
 | `docs/perimetre-codir-projets-transformants-et-transverse.md` | Récap mai 2026 : périmètre CODIR dans ProjectSelector, RLS `projets`, transverse, dettes | Contexte historique du transverse |
 | `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` | Spec complète du cycle de revue : lifecycle reviewer `pending→draft→submitted→closed`, 3 kinds feedbacks, arbitrage `ok/nok/sous_condition`, réouverture, isolation reviewers, RLS, notifications | Tout sujet revue |
 | `docs/README_ref7b-reviewerpage.md` | Point d'entrée REF-7b.2/7b.5 : état au 3 nov. 2026, tables, fichiers clés, décisions cristallisées, raccourcis | Démarrage sur REF-7b.* |
@@ -130,7 +131,8 @@ Puis, selon la demande :
    - Chaque CODIR possède sa roadmap et ses chantiers ; il lit celle du voisin sans la réécrire.
    - Un projet transverse est porté **sur la roadmap de chaque direction**, chacun pour sa part (fin de « les BUILD sont disjoints sauf roadmap transverse » et « le voisin modifie les lignes du projet sur la roadmap de l'autre »).
    - Le **dirigeant** = membre CODIR désigné sur l'espace (`workspaces.dirigeant_user_id`) ; il ouvre la Vue décideur en plus de son rôle. L'écran de revue ne se resserre que pour les personnes invitées à commenter **cette** revue ; `pilote` garde le menu complet. `pilote` et `admin` peuvent ouvrir une revue mais **n'arbitrent pas** les retours.
-   - **Pages détaillées encore sur l'ancienne formule** (ne pas les traiter comme source) : `docs/# Règles métier — Maturity Roadmap.md` §1 bis, `docs/maturity-roadmap-synthese-evolutions-produit.md` §6, `docs/proposition-regles-matrice-permissions.md`. C'est déjà acté dans la doxa (en-tête + « Ambiguïtés restantes » du guide). **Citer la doxa, ne pas recopier.**
+   - **Pages détaillées encore sur l'ancienne formule** : `docs/# Règles métier — Maturity Roadmap.md` §1 bis, `docs/maturity-roadmap-synthese-evolutions-produit.md` §6, `docs/proposition-regles-matrice-permissions.md`. Chacune porte désormais un bandeau de renvoi vers **`docs/regles-metier-perimetre-droits-revue.md`** (créé le 21 décembre 2026), qui prime sur ces passages. **Citer la doxa, ne pas recopier.**
+   - **Point encore à trancher** : le droit d'arbitrage du **consultant** (REF-7b.2 §6.3/§12 dit oui, la doxa ne cite que le CODIR comme arbitre ; `pilote` et `admin` n'arbitrent pas — décision du 1er nov. 2026).
 2. **Trailer de commit — divergence.** `CLAUDE.md` §7 dit `Made-with: Claude Code` ; `docs/git-commit-conventions.md`, `docs/ai-agent-shared-context-rules.md` et `web/AGENTS.md` disent `Made-with: Cursor AI`. Divergence historique ; pour Pi, cohérence = adapter au nom de l'agent (`Made-with: Pi` ou selon confirmation utilisateur) — **signaler si un commit est demandé**.
 3. **Doublons / archives** : `regles-metier-maturity-roadmap.md` (racine, ancien), `docs/roadmap-section-target.md` (doublon), `Claude/# Backlog — La Forge du Changement.md` (archive), `docs/copywriting.md` (index), `.cursor/plans/*` (legacy), `docs/PLAN — Architecture Production-Ready by Claude.md` (snippets historiques).
 4. **La longueur d'un fichier n'est jamais un motif de refactor** (`docs/refactor_rules.md` v2).
@@ -180,7 +182,8 @@ Garde-fous :
 |----------|---------|
 | Que fait le produit, pour qui, quels rôles ? | `docs/doxa-metier-la-forge-du-changement.md` |
 | Comment écrire un jalon, RACI, Responsable vs Décideur vs Pilote ? | `docs/# Règles métier — Maturity Roadmap.md` |
-| Qui voit la Vue décideur / qui invite / qui retire ? | `docs/proposition-regles-matrice-permissions.md` |
+| Qui voit la Vue décideur / qui invite / qui retire ? | `docs/regles-metier-perimetre-droits-revue.md` (aligné) + `docs/proposition-regles-matrice-permissions.md` |
+| Qui arbitre une revue, qui garde le menu complet ? | `docs/regles-metier-perimetre-droits-revue.md` §7, §9 |
 | Comment fonctionne la revue (reviewer, feedback, arbitrage, réouverture) ? | `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` |
 | Où en est REF-7b.5 / que reste-t-il ? | `docs/backlog.md` (Priorisation Maintenant) + `docs/plan-ref-7b.5-reviewerpage-frontend.md` |
 | Quel est le prochain sujet prioritaire ? | `docs/backlog.md` § Priorisation Maintenant (fil revue : REF-7b.5ter puis 7b.6 ; puis EPIC 2 · REF-3 ; EPIC 15 · REF-76/77 en « Après ») |

@@ -2,6 +2,8 @@
 
 *Document de synthèse pour aligner implémentations futures. Complète le document principal `docs/# Règles métier — Maturity Roadmap.md` (règles détaillées) sans le remplacer.*
 
+> **Décision du 1er novembre 2026.** Pour le périmètre BUILD/CODIR/transverse, les droits, la Vue décideur et la revue, la référence alignée est [`docs/regles-metier-perimetre-droits-revue.md`](regles-metier-perimetre-droits-revue.md). Elle prime ici partout où ce fichier dit encore l'ancienne formule (notamment §6).
+
 Dernière mise à jour : **6 mai 2026**, 23 h 43 (Europe/Paris)
 
 ---

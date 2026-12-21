@@ -2,6 +2,8 @@
 
 *Les règles de gestion expliquées avec des mots d’humain. À partager avec produit, métier ou clients sans jargon technique.*
 
+> **Décision du 1er novembre 2026.** Pour le périmètre BUILD/CODIR/transverse, les droits, la Vue décideur (dont le **dirigeant CODIR désigné**) et la revue, la référence alignée est [`docs/regles-metier-perimetre-droits-revue.md`](regles-metier-perimetre-droits-revue.md). Elle prime ici partout où ce fichier dit encore l'ancienne formule.
+
 ---
 
 ## L’idée centrale
