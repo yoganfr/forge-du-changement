@@ -820,6 +820,11 @@ export default function MaturityRoadmap({
 
   async function handleArbitrateFeedback(feedbackId: string, expectedVersion: number) {
     if (readOnly) return
+    const feedback = snapshotFeedbacks.find((item) => item.id === feedbackId)
+    if (feedback?.kind === 'reaction') {
+      setSnapshotFeedback('Une réaction ne s’arbitre pas : seul « lu / non lu » s’applique.')
+      return
+    }
     const status = window.prompt('Décision CODIR : ok | nok | sous_condition', 'ok')?.trim()
     if (!status) return
     const allowed = new Set(['ok', 'nok', 'sous_condition'])
@@ -1263,11 +1268,11 @@ export default function MaturityRoadmap({
           </ul>
         </div>
       )}
-      {!readOnly && snapshotFeedbacks.length > 0 && (
+      {!readOnly && snapshotFeedbacks.some((f) => f.kind !== 'reaction') && (
         <div className="mr-panel" style={{ marginBottom: 16 }}>
-          <h3 style={{ margin: '0 0 8px' }}>Arbitrage CODIR (feedbacks en revue)</h3>
+          <h3 style={{ margin: '0 0 8px' }}>Arbitrage CODIR (décisions et propositions)</h3>
           <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8 }}>
-            {snapshotFeedbacks.slice(0, 8).map((f) => (
+            {snapshotFeedbacks.filter((f) => f.kind !== 'reaction').slice(0, 8).map((f) => (
               <li key={f.id}>
                 <strong>{f.kind}</strong> · statut: {f.codir_status ?? 'pending'} · {f.comment ?? f.constat ?? f.proposition ?? '—'}
                 {f.codir_status ? null : (
