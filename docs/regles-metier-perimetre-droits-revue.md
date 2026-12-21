@@ -658,7 +658,7 @@ Règles reprises de `docs/# Règles métier — REF-7b.2 Cycle de revue feedback
 
 ## 25. Arbitrage des retours
 
-- **Arbitrage (décisions/propositions)** : `ok` / `nok` / `sous_condition`. Motivation obligatoire si `nok` ou `sous_condition` ; optionnelle si `ok`.
+- **Arbitrage (décisions/propositions)** : `pending` (en attente), `ok` / `nok` / `sous_condition`. Motivation obligatoire si `nok` ou `sous_condition` ; optionnelle si `ok`. Le statut `noted` est retiré (décision du 21 déc. 2026).
 - **Réactions** : pas d'arbitrage ; « lu » + réponse optionnelle.
 - **Qui arbitre** :
   - le **CODIR propriétaire** de la roadmap (et, sur une roadmap transverse, chaque CODIR owner arbitre les feedbacks de ses reviewers) ;
@@ -689,7 +689,7 @@ Constat Supabase + code du 21 décembre 2026, source : entrée **EPIC 3 « à at
 5. Table `roadmap_snapshot_review_config` absente : partage des propositions, réponses CODIR et hiérarchie profonde → **tranché le 21 déc. 2026** : non implémentés maintenant, reportés (isolation stricte et 2 niveaux retenus ; la convention de trigramme existe déjà dans la fiche entreprise) (cf. § 24).
 6. Pas de timestamps de déduplication des notifications (`invitation_sent_at`, `reviewer_notified_contributions_arbitrated_at`), pas de champ `version` (verrou optimiste) → **tranché le 21 déc. 2026** : implémentation complète **avec plan** avant code — deux notifications (revue soumise au comité, contributions arbitrées au reviewer) avec déduplication par timestamps, plus verrou anti-écrasement (version).
 7. Audit : `snapshot_review_closed` absent ; `audit_reviewer_reopened` limité à `submitted → draft` → **tranché le 21 déc. 2026** : ajouter la trace de fermeture et permettre la réouverture d'un reviewer `submitted` ou `closed` (avec trace) (cf. § 24). Base à aligner.
-8. Contrainte `codir_status` accepte aussi `noted`.
+8. Contrainte `codir_status` accepte aussi `noted` → **tranché le 21 déc. 2026** : retirer `noted` ; garder `pending` / `ok` / `nok` / `sous_condition` ; les réactions n'ont pas de statut d'arbitrage (seulement lu / non lu) (cf. § 25). Base et écran à aligner (aucune donnée `noted` existante).
 
 ---
 

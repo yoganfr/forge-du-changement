@@ -212,7 +212,7 @@ Garde-fous :
 
 **Constats du 21 déc. 2026 (base + code)** :
 
-- Entrée backlog **EPIC 3 « à attribuer »** 🔴 « Arbitrer les écarts base ↔ règles du cycle de revue » (8 points, dont RLS `pilote`/`admin` arbitrent en base contre la décision du 1er nov. 2026). **À arbitrer avant de poursuivre le fil revue** ; sujet droits → revue sensible requise.
+- Entrée backlog **EPIC 3 « à attribuer »** 🔴 « Écarts base ↔ règles du cycle de revue » : **8 points arbitrés par le PO le 21 déc. 2026** (décisions dans `docs/regles-metier-perimetre-droits-revue.md` § 27). Reste la **mise en œuvre avec plan** (points 2, 3, 4, 6, 7, 8 : RLS/transitions/audit/statut/notifications + verrou) ; sujet droits → **revue sensible requise** avant plan/code.
 - **REF-95 🚧** : gestion V1/V2 + impression PDF livrées ; **comparaison V1/V2 côte à côte (diff par bloc) non livrée**.
 - `roadmap_snapshot_review_config` **absente** de la base ; pas de `invitation_sent_at` / `reviewer_notified_contributions_arbitrated_at` / `version`.
 
