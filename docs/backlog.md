@@ -1,5 +1,5 @@
 # Backlog — La Forge du Changement
-Dernière mise à jour : **21 décembre 2026**, 04 h 35 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 04 h 36 (Europe/Paris)
 
 Les **dates et heures** de mise à jour dans ce fichier sont exprimées en **heure de France** (fuseau **Europe/Paris**), sauf mention contraire.
 
@@ -587,7 +587,7 @@ Module performatif porté par le **dirigeant CODIR** pour cadrer la narration de
 | 91 | Backend proxy IA : Edge Function Deno Supabase (auth JWT + accès workspace + consultant via `workspace_consultants`) — OpenRouter **`openai/gpt-oss-120b`**, `response_format: json_object`, Zod, secret `OPENROUTER_API_KEY` | 🔴 | ✅ |
 | 92 | Scoring **IA** (enrichit l’analyse règles) + diagnostic LLM, aligné `DiscoursScoreSnapshot` (`source: 'ai'`) — bouton « Analyser avec l’IA et enregistrer », feedback ciblé par bloc, synthèse courte et détection de feedback périmé | 🔴 | ✅ |
 | 94 | Diagnostic jargon (compte + alertes) sans surlignage inline pendant l’édition | 🟡 | ✅ |
-| 95 | Comparaison de versions (V1 / V2 côte à côte, diff par bloc) + gestion V1/V2 (enregistrer, figer V2, supprimer) + impression PDF sans UI | 🟡 | ✅ |
+| 95 | Comparaison de versions (V1 / V2 côte à côte, diff par bloc) + gestion V1/V2 (enregistrer, figer V2, supprimer) + impression PDF sans UI. **Constat du 21 décembre 2026 (code)** : gestion V1/V2 et impression PDF livrées ; **comparaison V1/V2 côte à côte (diff par bloc) non livrée** (seul un commentaire API la mentionne ; aucun écran comparatif) | 🟡 | 🚧 |
 
 **Granularité produit** : 1 Discours vivant par workspace (pas de multi-discours). Versions stockées pour traçabilité et comparaison V1→V2 (REF-95).
 
