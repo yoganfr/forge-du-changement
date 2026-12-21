@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
   const resendKey = Deno.env.get("RESEND_API_KEY")
   const resendFrom =
     Deno.env.get("RESEND_FROM_EMAIL")?.trim() ||
-    "La Forge du Changement <contact@laforgeduchangement.com>"
+    "La Forge du Changement <noreply@laforgeduchangement.com>"
   const appUrl = (Deno.env.get("APP_URL")?.trim() || "https://forge-du-changement.vercel.app").replace(/\/+$/, "")
 
   if (!supabaseUrl || !supabaseAnon || !serviceRole) {
