@@ -78,7 +78,7 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 **B. Deux notifications email (une seule fois chacune)**
 
 1. **Revue soumise → CODIR owner** : au passage `draft → submitted`, envoyer au CODIR owner un email avec synthèse (nombre de réactions, décisions, propositions) et lien vers la page d'arbitrage. Dédupliquer par une trace dédiée (ou par transition de statut unique + `submitted_at`).
-2. **Contributions arbitrées → reviewer** : quand tous les retours structurés (`decision` / `proposition_chantier`) d'un reviewer sur ce snapshot ne sont plus `pending` (tous `ok` / `nok` / `sous_condition`), envoyer **un seul** email au reviewer avec le nom de la revue et l'auteur du dernier arbitrage. Écrire `reviewer_notified_contributions_arbitrated_at` après succès.
+2. **Contributions arbitrées → reviewer** : quand tous les retours structurés (`decision` / `proposition_chantier`) d'un reviewer sur ce snapshot ne sont plus `pending` (tous `ok` / `nok` / `sous_condition`), envoyer **un seul** email au reviewer avec le nom de la revue et l'auteur du dernier arbitrage. Écrire `reviewer_notified_contributions_arbitrated_at` après succès. **Tranché le 21 déc. 2026** : un participant qui n'a fait que des réactions ne reçoit pas cet email ; aucun email spécifique « réactions lues » n'est envoyé.
 
 **C. Canal d'envoi**
 
@@ -137,7 +137,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 2. **CODIR owner** : **tranché** — auteur du snapshot (`created_by`) ayant le rôle `codir`, + superadmin. Les `pilote` / `admin` / `consultant` et les autres membres `codir` ne gèrent pas les reviewers.
 3. **Sémantique de fermeture d'une revue** : **tranché** — comportement actuel conservé (`in_review → draft`), trace `snapshot_review_closed` ajoutée ; le statut `closed` d'un participant n'est pas utilisé.
 4. **Périmètre du verrou de version** : **tranché** — contributions seules ; la contribution simultanée de plusieurs participants sur un même jalon/chantier reste libre (lignes distinctes).
-5. **Notification cumulative** : déclenchement uniquement sur `decision` / `proposition_chantier` (les réactions n'ont pas de statut d'arbitrage) — confirmer qu'un reviewer n'ayant que des réactions ne reçoit pas cette notification.
+5. **Notification cumulative** : **tranché** — déclenchement uniquement sur `decision` / `proposition_chantier` ; un reviewer n'ayant que des réactions ne reçoit pas cette notification ; pas d'email « réactions lues ».
 6. **In-app** : les décisions PO portent sur les **emails** ; confirmer qu'aucun centre de notifications in-app n'est attendu dans ce lot (la spec mentionne « email + in-app »).
 
 ---
