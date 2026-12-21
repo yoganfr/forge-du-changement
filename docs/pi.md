@@ -4,7 +4,7 @@
 > Il **ne remplace aucune source** : il dit quoi lire, quand, et où sont les pièges.
 > En cas de doute ou de conflit entre docs : signaler et demander confirmation (voir §3).
 
-Dernière mise à jour : **21 décembre 2026**, 04 h 40 (Europe/Paris)
+Dernière mise à jour : **21 décembre 2026**, 05 h 28 (Europe/Paris)
 
 ---
 
@@ -204,6 +204,7 @@ Garde-fous :
 
 **Conventions Pi** :
 
+- **Mode de travail privilégié (demande utilisateur du 21 déc. 2026)** : questions-réponses en boîtes de dialogue — Pi présente chaque décision en question numérotée avec options claires, puis attend la réponse avant de poursuivre.
 - Commits : trailer `Made-with: Pi` ; **push systématique** après chaque commit (sauf demande contraire).
 - `docs/pi.md` est commité et **maintenu** à chaque nouveau doc ou renommage.
 - Fichier non suivi laissé de côté : `docs/history/2026-10-19-masquage-nav-revue.md` (ne pas y toucher sans accord).
