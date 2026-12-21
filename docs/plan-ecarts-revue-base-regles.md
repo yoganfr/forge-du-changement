@@ -1,6 +1,6 @@
 # Plan — Écarts base ↔ règles du cycle de revue
 
-**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 08). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
+**Statut : proposition de plan (21 décembre 2026, mise à jour 06 h 12). Aucun code ni migration appliquée tant que les revues et accords requis ne sont pas donnés.**
 
 Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 écarts constatés le 21 décembre 2026 entre la base/code et les règles du cycle de revue. Les 8 décisions PO sont consignées dans `docs/regles-metier-perimetre-droits-revue.md` § 27 (et rappelées ci-dessous).
 
@@ -88,9 +88,10 @@ Contexte : entrée **EPIC 3 « à attribuer »** de `docs/backlog.md` — 8 éca
 
 **D. Verrou anti-écrasement**
 
+- **Périmètre tranché le 21 déc. 2026 : les contributions uniquement** (lignes `roadmap_review_feedbacks`), pas les statuts de participants ni la fermeture de campagne. **Plusieurs participants peuvent contribuer simultanément sur le même jalon ou chantier** : chaque contribution est une ligne distincte et le verrou ne s'applique qu'à une même contribution modifiée en même temps.
 - `roadmap_review_feedbacks.version` incrémenté à chaque mise à jour (trigger `BEFORE UPDATE` ou condition SQL).
 - `updateReviewFeedback` et `arbitrateFeedback` envoient la `version` connue ; si la mise à jour ne touche aucune ligne (version dépassée), renvoyer un message clair « ce retour a été modifié par quelqu'un d'autre, rechargez la page ».
-- Optionnel : même mécanisme sur les transitions reviewer/snapshot si nécessaire (à confirmer).
+- Pas de verrou sur les transitions reviewer/snapshot (hors périmètre tranché).
 
 **Vérification** : un premier envoi crée le timestamp ; un second appel ne renvoie pas d'email ; tous les retours arbitrés → un seul email au reviewer ; deux modifications concurrentes → la seconde est refusée avec message, pas d'écrasement silencieux.
 
@@ -135,7 +136,7 @@ Chaque lot doit être vérifié à l'écran, par test, API ou données (règle d
 1. **Fournisseur d'email** : **tranché** — Resend, domaine `laforgeduchangement.com` vérifié (configuré aujourd'hui côté Supabase Auth pour les liens de connexion). Reste à confirmer : l'adresse d'expédition exacte (ex. `contact@laforgeduchangement.com`), et l'ajout de `RESEND_API_KEY` dans les secrets Supabase accessibles à l'Edge Function (les réglages SMTP/Auth ne sont pas lisibles via le MCP).
 2. **CODIR owner** : **tranché** — auteur du snapshot (`created_by`) ayant le rôle `codir`, + superadmin. Les `pilote` / `admin` / `consultant` et les autres membres `codir` ne gèrent pas les reviewers.
 3. **Sémantique de fermeture d'une revue** : **tranché** — comportement actuel conservé (`in_review → draft`), trace `snapshot_review_closed` ajoutée ; le statut `closed` d'un participant n'est pas utilisé.
-4. **Périmètre du verrou de version** : feedbacks seuls ou aussi les lignes reviewer/snapshot.
+4. **Périmètre du verrou de version** : **tranché** — contributions seules ; la contribution simultanée de plusieurs participants sur un même jalon/chantier reste libre (lignes distinctes).
 5. **Notification cumulative** : déclenchement uniquement sur `decision` / `proposition_chantier` (les réactions n'ont pas de statut d'arbitrage) — confirmer qu'un reviewer n'ayant que des réactions ne reçoit pas cette notification.
 6. **In-app** : les décisions PO portent sur les **emails** ; confirmer qu'aucun centre de notifications in-app n'est attendu dans ce lot (la spec mentionne « email + in-app »).
 
