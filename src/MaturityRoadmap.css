@@ -2305,6 +2305,71 @@
   font-size: var(--text-sm);
 }
 
+.mr-modal__field textarea {
+  padding: 10px 12px;
+  border-radius: var(--ui-radius-control);
+  border: 1px solid var(--glass-border);
+  background: var(--theme-bg-page);
+  color: var(--theme-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  min-height: 96px;
+  resize: vertical;
+}
+
+.mr-arbitrate-status {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.mr-arbitrate-status legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.mr-arbitrate-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  border: 1px solid var(--theme-border, var(--glass-border));
+  border-radius: var(--ui-radius-control);
+  background: var(--theme-bg-page);
+  color: var(--theme-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.mr-arbitrate-option:hover {
+  border-color: var(--theme-accent, var(--caramel-candy-600));
+}
+
+.mr-arbitrate-option--selected {
+  border-color: var(--theme-accent, var(--caramel-candy-600));
+  background: color-mix(in srgb, var(--theme-accent, var(--caramel-candy-600)) 12%, transparent);
+}
+
+.mr-arbitrate-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.mr-arbitrate-option:focus-within {
+  outline: 2px solid var(--theme-focus-ring, #0066cc);
+  outline-offset: 2px;
+}
+
 .mr-modal__row {
   display: grid;
   grid-template-columns: 1fr 1fr;

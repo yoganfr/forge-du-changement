@@ -45,6 +45,7 @@ import OpenReviewDialog from './OpenReviewDialog'
 import { buildReviewAudience, type ReviewAudience } from './lib/openReviewAudience'
 import { formatReviewOpenResult, reviewEmailFailureReason } from './lib/reviewOpenNotice'
 import FreezeRoadmapDialog from './FreezeRoadmapDialog'
+import ArbitrateFeedbackDialog, { type ArbitrableStatus } from './ArbitrateFeedbackDialog'
 import ChantierLineModal from './ChantierLineModal'
 import JalonQuickAddModal from './JalonQuickAddModal'
 import RoadmapTimelineGrid from './RoadmapTimelineGrid'
@@ -242,6 +243,9 @@ export default function MaturityRoadmap({
     }
   } | null>(null)
   const [freezeRoadmapDialog, setFreezeRoadmapDialog] = useState<{ suggestedLabel: string } | null>(null)
+  const [arbitrateTarget, setArbitrateTarget] = useState<{ feedbackId: string; version: number } | null>(
+    null,
+  )
   /** `live` = grille éditable ; sinon id de snapshot (revue, arbitrage, cohérence métier). */
   const [snapshotFocusId, setSnapshotFocusId] = useState<'live' | string>('live')
   const [roadmapToast, setRoadmapToast] = useState<{
@@ -818,35 +822,28 @@ export default function MaturityRoadmap({
     }
   }
 
-  async function handleArbitrateFeedback(feedbackId: string, expectedVersion: number) {
-    if (readOnly) return
-    const feedback = snapshotFeedbacks.find((item) => item.id === feedbackId)
-    if (feedback?.kind === 'reaction') {
-      setSnapshotFeedback('Une réaction ne s’arbitre pas : seul « lu / non lu » s’applique.')
-      return
+  async function handleArbitrateFeedback(status: ArbitrableStatus, motivation: string) {
+    if (readOnly || !arbitrateTarget) return
+    const feedback = snapshotFeedbacks.find((item) => item.id === arbitrateTarget.feedbackId)
+    if (!feedback) throw new Error('Retour introuvable : rechargez la page et réessayez.')
+    if (feedback.kind === 'reaction') {
+      throw new Error('Une réaction ne s’arbitre pas : seul « lu / non lu » s’applique.')
     }
-    const status = window.prompt('Décision CODIR : ok | nok | sous_condition', 'ok')?.trim()
-    if (!status) return
-    const allowed = new Set(['ok', 'nok', 'sous_condition'])
-    if (!allowed.has(status)) {
-      window.alert('Statut invalide.')
-      return
+    const me = await getCurrentUser()
+    await arbitrateFeedback(
+      feedback.id,
+      status,
+      motivation,
+      me?.id ?? null,
+      arbitrateTarget.version,
+    )
+    if (snapshots.length > 0) {
+      const targetSnapshot = snapshots.find((s) => s.status === 'in_review') ?? snapshots[0]
+      const feedbacks = await listSnapshotFeedbacks(targetSnapshot.id)
+      setSnapshotFeedbacks(feedbacks)
     }
-    const motivation = window.prompt('Motivation CODIR (obligatoire)', '')?.trim()
-    if (!motivation) return
-    try {
-      const me = await getCurrentUser()
-      await arbitrateFeedback(feedbackId, status as 'ok' | 'nok' | 'sous_condition', motivation, me?.id ?? null, expectedVersion)
-      if (snapshots.length > 0) {
-        const targetSnapshot = snapshots.find((s) => s.status === 'in_review') ?? snapshots[0]
-        const feedbacks = await listSnapshotFeedbacks(targetSnapshot.id)
-        setSnapshotFeedbacks(feedbacks)
-      }
-      setSnapshotFeedback('Arbitrage enregistré.')
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erreur arbitrage'
-      setSnapshotFeedback(msg)
-    }
+    setSnapshotFeedback('Arbitrage enregistré.')
+    setArbitrateTarget(null)
   }
 
   async function openDrawer(jalon: Jalon, chantierId: string) {
@@ -1280,7 +1277,7 @@ export default function MaturityRoadmap({
                     type="button"
                     className="mr-toolbar__link"
                     style={{ marginLeft: 8 }}
-                    onClick={() => { void handleArbitrateFeedback(f.id, f.version) }}
+                    onClick={() => setArbitrateTarget({ feedbackId: f.id, version: f.version })}
                   >
                     Arbitrer
                   </button>
@@ -1494,6 +1491,17 @@ export default function MaturityRoadmap({
           setFreezeRoadmapDialog(null)
           void persistFreezeRoadmapSnapshot(label)
         }}
+      />
+
+      <ArbitrateFeedbackDialog
+        open={arbitrateTarget !== null}
+        feedback={
+          arbitrateTarget
+            ? snapshotFeedbacks.find((f) => f.id === arbitrateTarget.feedbackId) ?? null
+            : null
+        }
+        onCancel={() => setArbitrateTarget(null)}
+        onSubmit={handleArbitrateFeedback}
       />
 
       <OpenReviewDialog
