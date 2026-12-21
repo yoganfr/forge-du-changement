@@ -20,22 +20,11 @@ import type { Axe, Chantier, Jalon, RaciChantier } from '../lib/types'
 import { AXES, AXE_META } from '../lib/axeMeta'
 import { buildCanonicalFromRow, sortCanonical, stakeholderKey } from '../pciMatrixTypes'
 import { getCurrentUser, isPlatformSuperadmin } from '../lib/auth'
+import { canDeleteReviewFeedback, canEditReviewFeedback } from '../lib/reviewFeedbackRules'
 import '../MaturityRoadmap.css'
 
 const REVIEWER_ROUTE_UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
-function canEditFeedback(fb: RoadmapReviewFeedback, reviewerStatus: string | null): boolean {
-  if (reviewerStatus === 'closed') return false
-  if (fb.kind === 'reaction') {
-    return !fb.reaction_acknowledged_at
-  }
-  return reviewerStatus === 'draft'
-}
-
-function canDeleteFeedback(reviewerStatus: string | null): boolean {
-  return reviewerStatus === 'draft'
-}
 
 type EncartEdit = {
   id: string
@@ -44,6 +33,7 @@ type EncartEdit = {
   constat: string
   proposition: string
   benefice: string
+  createdAt: string
 }
 
 function feedbackKindLabel(kind: RoadmapReviewFeedback['kind']): string {
@@ -188,6 +178,7 @@ export default function ReviewerSnapshotPage({
   const [label, setLabel] = useState('')
   const [frozenAt, setFrozenAt] = useState<string>('')
   const [deadline, setDeadline] = useState<string | null>(null)
+  const [snapshotStatus, setSnapshotStatus] = useState<string | null>(null)
   const [reviewerRow, setReviewerRow] = useState<RoadmapSnapshotReviewer | null>(null)
   const [reviewerUserId, setReviewerUserId] = useState<string | null>(null)
   const [chantiers, setChantiers] = useState<Chantier[]>([])
@@ -225,6 +216,7 @@ export default function ReviewerSnapshotPage({
   const propositionDraftIdRef = useRef<string | null>(null)
   const propositionCreateRef = useRef<Promise<string | null> | null>(null)
   const encartDirtyRef = useRef(false)
+  const feedbackVersionsRef = useRef<Record<string, number>>({})
   const narrow = useMaxWidth768()
   const activeSelectionKey = selectionKey(selection)
 
@@ -241,8 +233,18 @@ export default function ReviewerSnapshotPage({
   const [observerReadOnly, setObserverReadOnly] = useState(false)
 
   const reviewerStatus = reviewerRow?.status ?? null
+  const reviewerSubmittedAt = reviewerRow?.submitted_at ?? null
   const reviewLocked = reviewerStatus === 'submitted' || reviewerStatus === 'closed'
-  const editsDisabled = reviewLocked || observerReadOnly
+  const canCreateStructured = reviewerStatus === 'draft' && snapshotStatus === 'in_review' && !observerReadOnly
+  const editsDisabled = !canCreateStructured
+  const sidebarCanWrite = Boolean(
+    observerReadOnly === false &&
+      reviewerUserId &&
+      snapshotStatus === 'in_review' &&
+      (editingFeedback
+        ? canEditReviewFeedback(editingFeedback, reviewerStatus, snapshotStatus, reviewerSubmittedAt, observerReadOnly)
+        : reviewerStatus === 'draft'),
+  )
 
   const urgency = useMemo(() => deadlineUrgency(deadline, nowTs, frozenAt || null), [deadline, nowTs, frozenAt])
 
@@ -275,8 +277,30 @@ export default function ReviewerSnapshotPage({
   const reloadFeedbacks = useCallback(async () => {
     if (!reviewerUserId) return
     const rows = await listReviewerFeedbacks(snapshotId, reviewerUserId)
+    for (const row of rows) feedbackVersionsRef.current[row.id] = row.version
     setFeedbacks(rows)
   }, [snapshotId, reviewerUserId])
+
+  const saveFeedbackUpdate = useCallback(
+    async (
+      feedbackId: string,
+      updates: Partial<
+        Pick<
+          RoadmapReviewFeedback,
+          'comment' | 'constat' | 'proposition' | 'benefice' | 'titre_chantier' | 'projet_pere_id' | 'axe'
+        >
+      >,
+    ) => {
+      const expectedVersion = feedbackVersionsRef.current[feedbackId]
+      if (typeof expectedVersion !== 'number') {
+        throw new Error('Version du retour inconnue. Rechargez la page et réessayez.')
+      }
+      const updated = await updateReviewFeedback(feedbackId, updates, expectedVersion)
+      feedbackVersionsRef.current[updated.id] = updated.version
+      return updated
+    },
+    [],
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -345,7 +369,11 @@ export default function ReviewerSnapshotPage({
         setProjetNomById(noms)
 
         const myFb = await listReviewerFeedbacks(snapshotId, targetReviewerId)
-        if (!cancelled) setFeedbacks(myFb)
+        for (const row of myFb) feedbackVersionsRef.current[row.id] = row.version
+        if (!cancelled) {
+          setSnapshotStatus(snapshot.status)
+          setFeedbacks(myFb)
+        }
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Erreur chargement revue'
         if (!cancelled) setError(msg)
@@ -443,8 +471,9 @@ export default function ReviewerSnapshotPage({
       : fbConstat.trim().length > 0 && fbProposition.trim().length > 0 && fbBenefice.trim().length > 0
 
   async function persistSidebarDraft() {
-    if (!reviewerUserId || !selection || editsDisabled || !sidebarFieldsReady) return
+    if (!reviewerUserId || !selection || !sidebarCanWrite || !sidebarFieldsReady) return
     if (editingFeedback?.kind === 'proposition_chantier') return
+    if (editingFeedback && !canEditReviewFeedback(editingFeedback, reviewerStatus, snapshotStatus, reviewerSubmittedAt, observerReadOnly)) return
     const genAtStart = sidebarGenRef.current
     const updates =
       fbKind === 'reaction'
@@ -456,13 +485,13 @@ export default function ReviewerSnapshotPage({
           }
     const editedId = editingFeedback?.id
     if (editedId) {
-      await updateReviewFeedback(editedId, updates)
+      await saveFeedbackUpdate(editedId, updates)
       if (sidebarGenRef.current !== genAtStart) return
       await reloadFeedbacks()
       return
     }
     if (sidebarDraftIdRef.current) {
-      await updateReviewFeedback(sidebarDraftIdRef.current, updates)
+      await saveFeedbackUpdate(sidebarDraftIdRef.current, updates)
       if (sidebarGenRef.current !== genAtStart) return
       await reloadFeedbacks()
       return
@@ -471,7 +500,7 @@ export default function ReviewerSnapshotPage({
       await sidebarCreateRef.current
       if (sidebarGenRef.current !== genAtStart) return
       const id = sidebarDraftIdRef.current
-      if (id) await updateReviewFeedback(id, updates)
+      if (id) await saveFeedbackUpdate(id, updates)
       await reloadFeedbacks()
       return
     }
@@ -489,10 +518,11 @@ export default function ReviewerSnapshotPage({
       projet_pere_id: null,
       axe: null,
       titre_chantier: null,
-      codir_status: 'pending',
+      codir_status: fbKind === 'reaction' ? null : 'pending',
       codir_motivation: null,
       parent_id: null,
     }).then((row) => {
+      feedbackVersionsRef.current[row.id] = row.version
       if (sidebarGenRef.current === genAtStart) assignComposerDraft(row.id)
       return row.id
     })
@@ -506,7 +536,7 @@ export default function ReviewerSnapshotPage({
   }
 
   async function handleSaveSidebarFeedback() {
-    if (!reviewerUserId || !selection || editsDisabled || !sidebarFieldsReady) return
+    if (!reviewerUserId || !selection || !sidebarCanWrite || !sidebarFieldsReady) return
     setFbSaving(true)
     setSidebarAutosaveNote('Enregistrement…')
     try {
@@ -527,7 +557,7 @@ export default function ReviewerSnapshotPage({
 
   function beginEncartEdit(fb: RoadmapReviewFeedback) {
     if (fb.kind !== 'reaction' && fb.kind !== 'decision') return
-    if (!canEditFeedback(fb, reviewerStatus)) return
+    if (!canEditReviewFeedback(fb, reviewerStatus, snapshotStatus, reviewerSubmittedAt, observerReadOnly)) return
     encartDirtyRef.current = false
     setEncartEdit({
       id: fb.id,
@@ -536,12 +566,13 @@ export default function ReviewerSnapshotPage({
       constat: fb.constat ?? '',
       proposition: fb.proposition ?? '',
       benefice: fb.benefice ?? '',
+      createdAt: fb.created_at,
     })
     setEncartNote(null)
   }
 
   function handleEditFeedback(fb: RoadmapReviewFeedback) {
-    if (!canEditFeedback(fb, reviewerStatus)) return
+    if (!canEditReviewFeedback(fb, reviewerStatus, snapshotStatus, reviewerSubmittedAt, observerReadOnly)) return
     if (fb.target_type === 'raci_chantier' && fb.target_id) {
       const sameParty = selection?.kind === 'raci' && selection.party.id === fb.target_id
       for (const [cId, rows] of Object.entries(partiesByChantier)) {
@@ -610,7 +641,8 @@ export default function ReviewerSnapshotPage({
               proposition: fbProposition.trim() || null,
               benefice: fbBenefice.trim() || null,
             }
-      await updateReviewFeedback(editingFeedback.id, updates)
+      if (!canEditReviewFeedback(editingFeedback, reviewerStatus, snapshotStatus, reviewerSubmittedAt, observerReadOnly)) return
+      await saveFeedbackUpdate(editingFeedback.id, updates)
       await reloadFeedbacks()
       cancelEdit()
     } catch (e) {
@@ -658,14 +690,14 @@ export default function ReviewerSnapshotPage({
       axe: propAxe,
     }
     if (propositionDraftIdRef.current) {
-      await updateReviewFeedback(propositionDraftIdRef.current, updates)
+      await saveFeedbackUpdate(propositionDraftIdRef.current, updates)
       await reloadFeedbacks()
       return
     }
     if (propositionCreateRef.current) {
       await propositionCreateRef.current
       const id = propositionDraftIdRef.current
-      if (id) await updateReviewFeedback(id, updates)
+      if (id) await saveFeedbackUpdate(id, updates)
       await reloadFeedbacks()
       return
     }
@@ -686,6 +718,7 @@ export default function ReviewerSnapshotPage({
       codir_motivation: null,
       parent_id: null,
     }).then((row) => {
+      feedbackVersionsRef.current[row.id] = row.version
       propositionDraftIdRef.current = row.id
       return row.id
     })
@@ -725,7 +758,7 @@ export default function ReviewerSnapshotPage({
   }, [activeSelectionKey, fbKind])
 
   useEffect(() => {
-    if (editsDisabled || !reviewerUserId || !selection || !sidebarFieldsReady) return
+    if (!sidebarCanWrite || !reviewerUserId || !selection || !sidebarFieldsReady) return
     if (editingFeedback?.kind === 'proposition_chantier') return
     let cancelled = false
     const timer = window.setTimeout(() => {
@@ -746,7 +779,7 @@ export default function ReviewerSnapshotPage({
       window.clearTimeout(timer)
     }
   }, [
-    editsDisabled,
+    sidebarCanWrite,
     reviewerUserId,
     activeSelectionKey,
     fbKind,
@@ -757,17 +790,21 @@ export default function ReviewerSnapshotPage({
     sidebarFieldsReady,
     editingFeedback?.id,
     editingFeedback?.kind,
+    saveFeedbackUpdate,
   ])
 
   useEffect(() => {
-    if (editsDisabled || !encartEdit || !encartDirtyRef.current) return
+    if (!encartEdit || !encartDirtyRef.current) return
+    if (snapshotStatus !== 'in_review' || observerReadOnly || reviewerStatus === 'closed') return
+    if (encartEdit.kind !== 'reaction' && reviewerStatus !== 'draft') return
+    if (encartEdit.kind !== 'reaction' && reviewerSubmittedAt && encartEdit.createdAt <= reviewerSubmittedAt) return
     const draft = encartEdit
     let cancelled = false
     const timer = window.setTimeout(() => {
       void (async () => {
         setEncartNote('Enregistrement…')
         try {
-          await updateReviewFeedback(
+          await saveFeedbackUpdate(
             draft.id,
             draft.kind === 'reaction'
               ? { comment: draft.comment.trim() }
@@ -790,7 +827,7 @@ export default function ReviewerSnapshotPage({
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [encartEdit, editsDisabled, reloadFeedbacks])
+  }, [encartEdit, snapshotStatus, observerReadOnly, reviewerStatus, reviewerSubmittedAt, reloadFeedbacks, saveFeedbackUpdate])
 
   useEffect(() => {
     if (editsDisabled || !reviewerUserId || !propositionFieldsReady) return
@@ -1042,7 +1079,7 @@ export default function ReviewerSnapshotPage({
                 <ul className="reviewer-encarts">
                   {partyEncarts.map((fb) => {
                     const editing = encartEdit?.id === fb.id ? encartEdit : null
-                    const editable = canEditFeedback(fb, reviewerStatus)
+                    const editable = canEditReviewFeedback(fb, reviewerStatus, snapshotStatus, reviewerSubmittedAt, observerReadOnly)
                     return (
                       <li key={fb.id} className="reviewer-encart">
                         <div className="reviewer-encart__head">
@@ -1146,7 +1183,7 @@ export default function ReviewerSnapshotPage({
                 <select
                   id="fb-kind"
                   value={fbKind}
-                  disabled={editsDisabled}
+                  disabled={!sidebarCanWrite}
                   onChange={(e) => setFbKind(e.target.value as 'reaction' | 'decision')}
                 >
                   <option value="reaction">Réaction</option>
@@ -1159,7 +1196,7 @@ export default function ReviewerSnapshotPage({
                   <textarea
                     id="fb-react"
                     value={fbReactionText}
-                    disabled={editsDisabled}
+                    disabled={!sidebarCanWrite}
                     onChange={(e) => setFbReactionText(e.target.value)}
                     rows={4}
                   />
@@ -1171,7 +1208,7 @@ export default function ReviewerSnapshotPage({
                     <textarea
                       id="fb-constat"
                       value={fbConstat}
-                      disabled={editsDisabled}
+                      disabled={!sidebarCanWrite}
                       onChange={(e) => setFbConstat(e.target.value)}
                       rows={3}
                     />
@@ -1181,7 +1218,7 @@ export default function ReviewerSnapshotPage({
                     <textarea
                       id="fb-prop"
                       value={fbProposition}
-                      disabled={editsDisabled}
+                      disabled={!sidebarCanWrite}
                       onChange={(e) => setFbProposition(e.target.value)}
                       rows={3}
                     />
@@ -1191,7 +1228,7 @@ export default function ReviewerSnapshotPage({
                     <textarea
                       id="fb-ben"
                       value={fbBenefice}
-                      disabled={editsDisabled}
+                      disabled={!sidebarCanWrite}
                       onChange={(e) => setFbBenefice(e.target.value)}
                       rows={3}
                     />
@@ -1211,7 +1248,7 @@ export default function ReviewerSnapshotPage({
                   <button type="button" className="mr-back" onClick={cancelEdit}>
                     Annuler
                   </button>
-                  {canDeleteFeedback(reviewerStatus) && (
+                  {canDeleteReviewFeedback(editingFeedback, reviewerStatus, reviewerSubmittedAt) && (
                     <button
                       type="button"
                       className="mr-btn-danger"
@@ -1226,7 +1263,7 @@ export default function ReviewerSnapshotPage({
                 <button
                   type="button"
                   className="mr-btn-primary"
-                  disabled={editsDisabled || fbSaving}
+                  disabled={!sidebarCanWrite || fbSaving}
                   onClick={() => void handleSaveSidebarFeedback()}
                 >
                   {fbSaving ? 'Enregistrement…' : 'Enregistrer le feedback'}
@@ -1352,7 +1389,7 @@ export default function ReviewerSnapshotPage({
                 : f.kind === 'proposition_chantier'
                   ? `${f.titre_chantier ?? 'Proposition'} — ${f.constat ?? ''}`
                   : [f.constat, f.proposition, f.benefice].filter(Boolean).join(' · ')
-            const editable = canEditFeedback(f, reviewerStatus)
+            const editable = canEditReviewFeedback(f, reviewerStatus, snapshotStatus, reviewerSubmittedAt, observerReadOnly)
             return (
               <li
                 key={f.id}
@@ -1378,9 +1415,7 @@ export default function ReviewerSnapshotPage({
                         ? 'Validé'
                         : f.codir_status === 'nok'
                           ? 'Refusé'
-                          : f.codir_status === 'noted'
-                            ? 'Noté'
-                            : 'Sous condition'}
+                          : 'Sous condition'}
                     </span>
                     {f.codir_motivation && (
                       <p className="reviewer-fb-motivation">{f.codir_motivation}</p>

@@ -3,7 +3,7 @@ import { supabase } from '../supabase'
 export type ReviewKind = 'reaction' | 'decision' | 'proposition_chantier'
 export type ReviewTargetType = 'projet' | 'chantier' | 'jalon' | 'raci_chantier' | 'proposition'
 export type ReviewerStatus = 'pending' | 'draft' | 'submitted' | 'closed'
-export type CodirDecisionStatus = 'pending' | 'noted' | 'ok' | 'nok' | 'sous_condition'
+export type CodirDecisionStatus = 'pending' | 'ok' | 'nok' | 'sous_condition'
 
 export type RoadmapSnapshotReviewer = {
   id: string
@@ -15,6 +15,9 @@ export type RoadmapSnapshotReviewer = {
   closed_at: string | null
   invited_by: string | null
   invited_by_email: string | null
+  invitation_sent_at?: string | null
+  submission_notified_at?: string | null
+  reviewer_notified_contributions_arbitrated_at?: string | null
 }
 
 export type RoadmapReviewFeedback = {
@@ -38,8 +41,10 @@ export type RoadmapReviewFeedback = {
   parent_id: string | null
   created_at: string
   updated_at: string
-  /** REF-7b.2: Date à laquelle le CODIR a lu la réaction. Une fois lue, le reviewer ne peut plus la modifier. */
-  reaction_acknowledged_at?: string | null
+  /** Date à laquelle le CODIR a lu la réaction ; remise à zéro si le texte est modifié. */
+  reaction_acknowledged_at: string | null
+  /** Verrou optimiste (REF-7b.9). */
+  version: number
 }
 
 export async function listSnapshotReviewers(snapshotId: string): Promise<RoadmapSnapshotReviewer[]> {
@@ -175,29 +180,39 @@ export async function openSnapshotReview(params: {
   invitedByEmail?: string | null
   reviewDeadline?: string | null
 }): Promise<void> {
-  const reviewerRows = params.reviewerUserIds.map((userId) => ({
-    snapshot_id: params.snapshotId,
-    user_id: userId,
-    status: 'draft',
-    invited_by: params.invitedBy ?? null,
-    invited_by_email: params.invitedByEmail ?? null,
-  }))
+  const existing = await listSnapshotReviewers(params.snapshotId)
+  const existingIds = new Set(existing.map((row) => row.user_id))
+  const reviewerRows = params.reviewerUserIds
+    .filter((userId) => !existingIds.has(userId))
+    .map((userId) => ({
+      snapshot_id: params.snapshotId,
+      user_id: userId,
+      status: 'draft',
+      invited_by: params.invitedBy ?? null,
+      invited_by_email: params.invitedByEmail ?? null,
+    }))
 
   if (reviewerRows.length > 0) {
     const { error: reviewersError } = await supabase
       .from('roadmap_snapshot_reviewers')
-      .upsert(reviewerRows, { onConflict: 'snapshot_id,user_id' })
+      .insert(reviewerRows)
     if (reviewersError) throw reviewersError
   }
 
-  const { error: snapshotError } = await supabase
+  const { data, error: snapshotError } = await supabase
     .from('roadmap_snapshots')
     .update({
       status: 'in_review',
       review_deadline: params.reviewDeadline ?? null,
     })
     .eq('id', params.snapshotId)
+    .select('id')
   if (snapshotError) throw snapshotError
+  if (!data?.length) {
+    throw new Error(
+      'Impossible d’ouvrir la revue : aucun droit de gestion sur cette version. Seuls le CODIR propriétaire, le consultant du dossier, un admin de l’espace ou le superadmin peuvent le faire.',
+    )
+  }
 }
 
 /** Repasse le snapshot en brouillon : fin de la campagne « revue ouverte » (statut `in_review`). */
@@ -211,7 +226,7 @@ export async function closeSnapshotReview(snapshotId: string): Promise<void> {
   if (error) throw error
   if (!data?.length) {
     throw new Error(
-      'Impossible de fermer la revue : aucune mise à jour effectuée. Cause fréquente : politique RLS UPDATE sur roadmap_snapshots absente en base — appliquer la migration REF-7b.2 (`roadmap_snapshots_update`). Sinon rafraîchir la page ou vérifier vos droits (CODIR / pilote / consultant du dossier).',
+      'Impossible de fermer la revue : aucune mise à jour effectuée. Vérifiez vos droits (CODIR propriétaire, consultant du dossier, admin de l’espace ou superadmin) ou rechargez la page.',
     )
   }
 }
@@ -241,7 +256,10 @@ export async function listReviewerFeedbacks(
 }
 
 export async function createReviewFeedback(
-  payload: Omit<RoadmapReviewFeedback, 'id' | 'created_at' | 'updated_at' | 'codir_at' | 'codir_user_id'>,
+  payload: Omit<
+    RoadmapReviewFeedback,
+    'id' | 'created_at' | 'updated_at' | 'codir_at' | 'codir_user_id' | 'version' | 'reaction_acknowledged_at'
+  >,
 ): Promise<RoadmapReviewFeedback> {
   const { data, error } = await supabase
     .from('roadmap_review_feedbacks')
@@ -252,8 +270,55 @@ export async function createReviewFeedback(
   return data as RoadmapReviewFeedback
 }
 
+async function invokeReviewNotification(body: Record<string, unknown>): Promise<void> {
+  try {
+    const { error } = await supabase.functions.invoke('review-notifications', { body })
+    if (error) console.warn('review-notifications', error.message)
+  } catch (err) {
+    console.warn('review-notifications', err)
+  }
+}
+
+export async function markReviewerInvitationSent(snapshotId: string, userId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('roadmap_snapshot_reviewers')
+    .update({ invitation_sent_at: new Date().toISOString() })
+    .eq('snapshot_id', snapshotId)
+    .eq('user_id', userId)
+    .select('id')
+  if (error) throw error
+  if (!data?.length) throw new Error('Impossible d’enregistrer la date d’envoi de l’invitation.')
+}
+
+export async function reopenSnapshotReviewer(snapshotId: string, userId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('roadmap_snapshot_reviewers')
+    .update({ status: 'draft', submission_notified_at: null })
+    .eq('snapshot_id', snapshotId)
+    .eq('user_id', userId)
+    .in('status', ['submitted', 'closed'])
+    .select('id')
+  if (error) throw error
+  if (!data?.length) {
+    throw new Error('Impossible de rouvrir cette revue : participant introuvable, déjà en brouillon, ou droit de gestion manquant.')
+  }
+}
+
+export async function removeSnapshotReviewer(snapshotId: string, userId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('roadmap_snapshot_reviewers')
+    .delete()
+    .eq('snapshot_id', snapshotId)
+    .eq('user_id', userId)
+    .select('id')
+  if (error) throw error
+  if (!data?.length) {
+    throw new Error('Impossible de retirer ce participant : une revue soumise ne peut pas être retirée, ou droit de gestion manquant.')
+  }
+}
+
 export async function submitReviewerReview(snapshotId: string, reviewerUserId: string): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('roadmap_snapshot_reviewers')
     .update({
       status: 'submitted',
@@ -261,7 +326,17 @@ export async function submitReviewerReview(snapshotId: string, reviewerUserId: s
     })
     .eq('snapshot_id', snapshotId)
     .eq('user_id', reviewerUserId)
+    .eq('status', 'draft')
+    .select('id')
   if (error) throw error
+  if (!data?.length) {
+    throw new Error('Cette revue n’est plus en brouillon : elle a déjà été soumise ou fermée.')
+  }
+  await invokeReviewNotification({
+    event: 'review_submitted',
+    snapshot_id: snapshotId,
+    reviewer_user_id: reviewerUserId,
+  })
 }
 
 export async function arbitrateFeedback(
@@ -269,8 +344,9 @@ export async function arbitrateFeedback(
   codirStatus: CodirDecisionStatus,
   codirMotivation: string,
   codirUserId?: string | null,
+  expectedVersion?: number,
 ): Promise<void> {
-  const { error } = await supabase
+  let q = supabase
     .from('roadmap_review_feedbacks')
     .update({
       codir_status: codirStatus,
@@ -279,7 +355,15 @@ export async function arbitrateFeedback(
       codir_at: new Date().toISOString(),
     })
     .eq('id', feedbackId)
+  if (typeof expectedVersion === 'number') {
+    q = q.eq('version', expectedVersion)
+  }
+  const { data, error } = await q.select('id')
   if (error) throw error
+  if (!data?.length) {
+    throw new Error('Ce retour a été modifié par quelqu’un d’autre. Rechargez la page et réessayez.')
+  }
+  await invokeReviewNotification({ event: 'feedback_arbitrated', feedback_id: feedbackId })
 }
 
 /**
@@ -295,15 +379,19 @@ export async function updateReviewFeedback(
       'comment' | 'constat' | 'proposition' | 'benefice' | 'titre_chantier' | 'projet_pere_id' | 'axe'
     >
   >,
+  expectedVersion: number,
 ): Promise<RoadmapReviewFeedback> {
   const { data, error } = await supabase
     .from('roadmap_review_feedbacks')
     .update(updates)
     .eq('id', feedbackId)
+    .eq('version', expectedVersion)
     .select('*')
-    .single()
+    .maybeSingle()
   if (error) throw error
-  if (!data) throw new Error('Feedback introuvable ou modification non autorisée')
+  if (!data) {
+    throw new Error('Ce retour a été modifié par quelqu’un d’autre. Rechargez la page et réessayez.')
+  }
   return data as RoadmapReviewFeedback
 }
 

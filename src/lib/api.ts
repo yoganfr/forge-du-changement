@@ -93,7 +93,10 @@ export {
   listSnapshotFeedbacks,
   closeSnapshotReview,
   listSnapshotReviewers,
+  markReviewerInvitationSent,
   openSnapshotReview,
+  removeSnapshotReviewer,
+  reopenSnapshotReviewer,
   submitReviewerReview,
   updateReviewFeedback,
 } from './api/roadmapReviews'

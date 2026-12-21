@@ -20,11 +20,14 @@ import {
   insertAuditEvent,
   listSnapshotFeedbacks,
   listSnapshotReviewers,
+  markReviewerInvitationSent,
   closeSnapshotReview,
   listRoadmapSnapshots,
   listRoadmapSnapshotItems,
   monthToQuarter,
   openSnapshotReview,
+  removeSnapshotReviewer,
+  reopenSnapshotReviewer,
   recalculateOrdreSequentielForChantierAxe,
   removeRaci,
   setRaci,
@@ -35,6 +38,7 @@ import {
 } from './lib/api'
 import { directionDisplayNamesMatch } from './lib/directionLabels'
 import { getCurrentUser, sendReviewAccessEmail } from './lib/auth'
+import type { RoadmapSnapshotReviewer } from './lib/api/roadmapReviews'
 import CreateDirectionDialog from './CreateDirectionDialog'
 import ReviewDeadlineDialog, { formatDeadlinePreview } from './ReviewDeadlineDialog'
 import OpenReviewDialog from './OpenReviewDialog'
@@ -202,8 +206,23 @@ export default function MaturityRoadmap({
   const [snapshotFeedback, setSnapshotFeedback] = useState<string | null>(null)
   const [snapshots, setSnapshots] = useState<RoadmapSnapshot[]>([])
   const [workspaceUsers, setWorkspaceUsers] = useState<User[]>([])
+  const [currentAppUser, setCurrentAppUser] = useState<User | null>(null)
+  const [reviewersDetail, setReviewersDetail] = useState<{
+    snapshotId: string
+    rows: RoadmapSnapshotReviewer[]
+  } | null>(null)
   const [snapshotFeedbacks, setSnapshotFeedbacks] = useState<
-    Array<{ id: string; kind: string; codir_status: string | null; reviewer_user_id: string; comment: string | null; constat: string | null; proposition: string | null; benefice: string | null }>
+    Array<{
+      id: string
+      kind: string
+      codir_status: string | null
+      reviewer_user_id: string
+      comment: string | null
+      constat: string | null
+      proposition: string | null
+      benefice: string | null
+      version: number
+    }>
   >([])
   const [reviewersBySnapshot, setReviewersBySnapshot] = useState<Record<string, number>>({})
   const [openingReview, setOpeningReview] = useState(false)
@@ -253,6 +272,7 @@ export default function MaturityRoadmap({
       ])
       const users = await getWorkspaceUsers(workspaceId)
       setWorkspaceUsers(users)
+      setCurrentAppUser(appUser ?? null)
       setDirections(dirs)
       const memberDirId = resolveMemberDirectionId(dirs, appUser)
       const dirLabel = memberDirId ? dirs.find((d) => d.id === memberDirId)?.nom ?? null : null
@@ -744,6 +764,11 @@ export default function MaturityRoadmap({
         }
         try {
           await sendReviewAccessEmail(email, snapshotId)
+          try {
+            await markReviewerInvitationSent(snapshotId, reviewerId)
+          } catch {
+            /* la date d'envoi ne doit pas bloquer l'invitation */
+          }
           sent.push(name)
         } catch (error) {
           failed.push({ name, reason: reviewEmailFailureReason(error) })
@@ -781,6 +806,7 @@ export default function MaturityRoadmap({
         }
       }
       setReviewersBySnapshot((prev) => ({ ...prev, ...merged }))
+      await refreshReviewersDetail(snapshotId)
       const targetSnapshot = list.find((s) => s.status === 'in_review') ?? list[0]
       if (targetSnapshot) {
         const feedbacks = await listSnapshotFeedbacks(targetSnapshot.id)
@@ -792,11 +818,11 @@ export default function MaturityRoadmap({
     }
   }
 
-  async function handleArbitrateFeedback(feedbackId: string) {
+  async function handleArbitrateFeedback(feedbackId: string, expectedVersion: number) {
     if (readOnly) return
-    const status = window.prompt('Décision CODIR: noted | ok | nok | sous_condition', 'ok')?.trim()
+    const status = window.prompt('Décision CODIR : ok | nok | sous_condition', 'ok')?.trim()
     if (!status) return
-    const allowed = new Set(['noted', 'ok', 'nok', 'sous_condition'])
+    const allowed = new Set(['ok', 'nok', 'sous_condition'])
     if (!allowed.has(status)) {
       window.alert('Statut invalide.')
       return
@@ -805,7 +831,7 @@ export default function MaturityRoadmap({
     if (!motivation) return
     try {
       const me = await getCurrentUser()
-      await arbitrateFeedback(feedbackId, status as 'noted' | 'ok' | 'nok' | 'sous_condition', motivation, me?.id ?? null)
+      await arbitrateFeedback(feedbackId, status as 'ok' | 'nok' | 'sous_condition', motivation, me?.id ?? null, expectedVersion)
       if (snapshots.length > 0) {
         const targetSnapshot = snapshots.find((s) => s.status === 'in_review') ?? snapshots[0]
         const feedbacks = await listSnapshotFeedbacks(targetSnapshot.id)
@@ -845,6 +871,52 @@ export default function MaturityRoadmap({
 
   /** Référence principale pour le bandeau : le plus récent en revue (liste déjà triée du plus récent au plus ancien). */
   const activeReviewSnapshot = snapshotsInReview[0] ?? null
+
+  const refreshReviewersDetail = useCallback(async (snapshotId: string) => {
+    const rows = await listSnapshotReviewers(snapshotId)
+    setReviewersDetail({ snapshotId, rows })
+    setReviewersBySnapshot((prev) => ({ ...prev, [snapshotId]: rows.length }))
+    return rows
+  }, [])
+
+  useEffect(() => {
+    const sid = activeReviewSnapshot?.id
+    if (!sid) {
+      setReviewersDetail(null)
+      return
+    }
+    void refreshReviewersDetail(sid).catch(() => {
+      setReviewersDetail({ snapshotId: sid, rows: [] })
+    })
+  }, [activeReviewSnapshot?.id, refreshReviewersDetail])
+
+  function canManageSnapshotReview(snapshot: (typeof snapshots)[number] | null): boolean {
+    if (!snapshot || !currentAppUser) return false
+    if (currentAppUser.is_platform_superadmin) return true
+    if (currentAppUser.role === 'admin' || currentAppUser.role === 'consultant') return true
+    return currentAppUser.role === 'codir' && snapshot.created_by === currentAppUser.id
+  }
+
+  async function handleReopenReviewer(snapshotId: string, userId: string) {
+    try {
+      await reopenSnapshotReviewer(snapshotId, userId)
+      await refreshReviewersDetail(snapshotId)
+      setSnapshotFeedback('La revue du participant a été rouverte.')
+    } catch (err) {
+      setSnapshotFeedback(err instanceof Error ? err.message : 'Impossible de rouvrir la revue du participant')
+    }
+  }
+
+  async function handleRemoveReviewer(snapshotId: string, userId: string) {
+    if (!window.confirm('Retirer ce participant de la revue ? Ses retours restent supprimés avec son assignation.')) return
+    try {
+      await removeSnapshotReviewer(snapshotId, userId)
+      await refreshReviewersDetail(snapshotId)
+      setSnapshotFeedback('Participant retiré de la revue.')
+    } catch (err) {
+      setSnapshotFeedback(err instanceof Error ? err.message : 'Impossible de retirer le participant')
+    }
+  }
 
   async function handleCloseReview() {
     if (readOnly) return
@@ -1143,6 +1215,54 @@ export default function MaturityRoadmap({
           </li>
         </ul>
       </div>
+      {activeReviewSnapshot && reviewersDetail?.snapshotId === activeReviewSnapshot.id && reviewersDetail.rows.length > 0 && (
+        <div className="mr-panel" style={{ marginBottom: 16 }}>
+          <h3 style={{ margin: '0 0 8px' }}>Participants de la revue ouverte</h3>
+          <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8 }}>
+            {reviewersDetail.rows.map((r) => {
+              const member = workspaceUsers.find((u) => u.id === r.user_id)
+              const name =
+                [member?.prenom, member?.nom].filter(Boolean).join(' ').trim() ||
+                member?.email ||
+                r.user_id
+              const statusLabel =
+                r.status === 'submitted'
+                  ? 'Revue soumise'
+                  : r.status === 'closed'
+                    ? 'Revue close'
+                    : r.status === 'pending'
+                      ? 'Invitation envoyée'
+                      : 'En cours'
+              const canManage = canManageSnapshotReview(activeReviewSnapshot)
+              return (
+                <li key={r.id}>
+                  <strong>{name}</strong> · {statusLabel}
+                  {canManage && (r.status === 'submitted' || r.status === 'closed') ? (
+                    <button
+                      type="button"
+                      className="mr-toolbar__link"
+                      style={{ marginLeft: 8 }}
+                      onClick={() => { void handleReopenReviewer(activeReviewSnapshot.id, r.user_id) }}
+                    >
+                      Rouvrir
+                    </button>
+                  ) : null}
+                  {canManage && (r.status === 'pending' || r.status === 'draft') ? (
+                    <button
+                      type="button"
+                      className="mr-toolbar__link"
+                      style={{ marginLeft: 8 }}
+                      onClick={() => { void handleRemoveReviewer(activeReviewSnapshot.id, r.user_id) }}
+                    >
+                      Retirer
+                    </button>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
       {!readOnly && snapshotFeedbacks.length > 0 && (
         <div className="mr-panel" style={{ marginBottom: 16 }}>
           <h3 style={{ margin: '0 0 8px' }}>Arbitrage CODIR (feedbacks en revue)</h3>
@@ -1155,7 +1275,7 @@ export default function MaturityRoadmap({
                     type="button"
                     className="mr-toolbar__link"
                     style={{ marginLeft: 8 }}
-                    onClick={() => { void handleArbitrateFeedback(f.id) }}
+                    onClick={() => { void handleArbitrateFeedback(f.id, f.version) }}
                   >
                     Arbitrer
                   </button>
