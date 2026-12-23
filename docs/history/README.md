@@ -32,6 +32,7 @@ Exemples:
 ## Index des sessions
 
 - [Template session](./_template-session.md)
+- [2026-12-24 - REF-7b.10 recette écran](./2026-12-24-ref-7b.10-recette-ecran.md)
 - [2026-12-24 - REF-7b.10 code livré](./2026-12-24-ref-7b.10-code.md)
 - [2026-12-23 - Recette écran REF-7b.9](./2026-12-23-ref-7b.9-recette-ecran.md)
 - [2026-12-21 - REF-7b.9 écarts base ↔ règles de revue](./2026-12-21-ref-7b.9-ecarts-revue.md)

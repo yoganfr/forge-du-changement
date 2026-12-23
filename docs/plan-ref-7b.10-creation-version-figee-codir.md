@@ -1,6 +1,6 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR, validation transversale et directions contributrices par identifiants
 
-Dernière mise à jour : **24 décembre 2026**, 00 h 12 (Europe/Paris)
+Dernière mise à jour : **24 décembre 2026**, 00 h 44 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -14,7 +14,7 @@ Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet 
 | Autorisation de planifier | **donnée pour la révision 3**. Phrase du 24 décembre 2026 : « J'autorise la planification de REF-7b.10, révision de story 3. » (Les autorisations des révisions 1 et 2 restent suspendues.) |
 | Plan technique | **rédigé — révision 3**, ci-dessous. **Autorisé pour le code.** Phrase du 24 décembre 2026 : « J'autorise le code de REF-7b.10, révision de story 3, révision de plan 3. » Plans révisions 1 et 2 historiques et suspendus. |
 | Autorisation de coder | **donnée pour la révision 3**. Phrase du 24 décembre 2026 : « J'autorise le code de REF-7b.10, révision de story 3, révision de plan 3. » |
-| Livraison | **code livré le 24 décembre 2026** — lots 1 à 4 ; déploiement Vercel production READY (dashboard + web, commit `b44ff61`) puis **migration 2 appliquée** (`projets.directions_contributrices` supprimée, 2 liens conservés) ; `tsc`, 56 tests, build OK ; SQL/RLS vérifiés via MCP ; **recette écran à faire**. Détail : [`docs/history/2026-12-24-ref-7b.10-code.md`](history/2026-12-24-ref-7b.10-code.md). |
+| Livraison | **code livré le 24 décembre 2026** — lots 1 à 4 ; déploiement Vercel production READY (dashboard + web) puis **migration 2 appliquée** (`projets.directions_contributrices` supprimée, 2 liens conservés) ; `tsc`, 56 tests, build OK ; SQL/RLS vérifiés via MCP. **Recette écran terminée le 24 décembre 2026** (parcours CODIR, co-owner, pilote, dérogation, contributeur, immuabilité) avec refonte UX en popins livrée pendant la recette (`a84cf31`, `efe8413`, `f6a76c0`, `e9ef328`) ; **REF-7b.10 ✅**. Détails : [`docs/history/2026-12-24-ref-7b.10-code.md`](history/2026-12-24-ref-7b.10-code.md) et [`docs/history/2026-12-24-ref-7b.10-recette-ecran.md`](history/2026-12-24-ref-7b.10-recette-ecran.md). |
 
 ### Origine
 
@@ -138,7 +138,7 @@ Réponses 1 à 17 consignées : rôles = CODIR + pilote ; le CODIR fige sa propr
 
 ### Questions ouvertes et blocages
 
-- **Aucun blocage ouvert** : revues critique et sensible écrites pour la révision 3 ; story révision 3 **approuvée** (phrase citée) ; autorisation de planifier la révision 3 **donnée** (phrase citée) ; **plan révision 3 rédigé** ci-dessous ; **code autorisé** (phrase citée du 24 décembre 2026).
+- **Aucun blocage ouvert** : revues critique et sensible écrites pour la révision 3 ; story révision 3 **approuvée** (phrase citée) ; autorisation de planifier la révision 3 **donnée** (phrase citée) ; **plan révision 3 rédigé** ci-dessous ; **code autorisé** (phrase citée du 24 décembre 2026) ; **code livré, déployé, migrations appliquées et recette écran terminée le 24 décembre 2026**.
 - **Questions ouvertes** : aucune question métier ouverte. Les points de mise en œuvre sont traités par le plan révision 3 ci-dessous.
 
 ### Revue critique — révision 3
