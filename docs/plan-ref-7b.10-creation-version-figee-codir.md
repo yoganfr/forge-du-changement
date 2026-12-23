@@ -1,6 +1,6 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR, validation transversale et directions contributrices par identifiants
 
-Dernière mise à jour : **24 décembre 2026**, 00 h 02 (Europe/Paris)
+Dernière mise à jour : **24 décembre 2026**, 00 h 03 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -8,11 +8,11 @@ Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet 
 
 | Ligne | État |
 |---|---|
-| Story | révision 3, **en préparation** (corrections du 23 décembre 2026 : pilote responsable de sa campagne à chaque étape + corrections issues de la revue du plan). L'approbation de la révision 2 et son autorisation de planifier sont suspendues par ce changement de droit. |
+| Story | révision 3, **approuvée**. Phrase du 24 décembre 2026 : « J'approuve la story REF-7b.10, révision de story 3. » L'approbation de la révision 2 reste suspendue et ne couvre pas la révision 3. |
 | Revue critique | **écrite pour la révision 3** — aucun blocage ouvert. Les résultats des révisions 1 et 2 restent historiques. Elle n'est pas l'approbation. |
 | Revue sensible | **écrite pour la révision 3** — aucun blocage ouvert. Exception de forme : réalisée par Pi (référence unique du PO, sans autre agent). Elle n'est pas l'approbation. |
-| Autorisation de planifier | **suspendue** : donnée pour la révision 2, ne couvre pas la révision 3. |
-| Plan technique | **rédigé — révision 3** (corrections intégrées à la demande du PO du 23 décembre 2026 : « ok pour intégrer les corrections »). **Non autorisé pour le code.** Plans révisions 1 et 2 historiques et suspendus. |
+| Autorisation de planifier | **donnée pour la révision 3**. Phrase du 24 décembre 2026 : « J'autorise la planification de REF-7b.10, révision de story 3. » (Les autorisations des révisions 1 et 2 restent suspendues.) |
+| Plan technique | **rédigé — révision 3**, ci-dessous. **Non autorisé pour le code.** Plans révisions 1 et 2 historiques et suspendus. |
 | Autorisation de coder | non donnée |
 
 ### Origine
@@ -137,8 +137,8 @@ Réponses 1 à 17 consignées : rôles = CODIR + pilote ; le CODIR fige sa propr
 
 ### Questions ouvertes et blocages
 
-- **Aucun blocage de revue** : revues critique et sensible écrites pour la révision 3. **Blocage pour planifier la révision 3** : story révision 3 non approuvée (l'approbation de la révision 2 est suspendue) et autorisation de planifier la révision 3 à redonner (celle de la révision 2 ne la couvre pas). **Plan révision 3 rédigé** (corrections intégrées à la demande du PO), non autorisé pour le code ; plans révisions 1 et 2 historiques et suspendus.
-- **Questions ouvertes** : aucune question métier ouverte. Le modèle de roadmap transversale co-détenue est intégré (réponses 14 à 16) ; aucune limite de doctrine restante.
+- **Aucun blocage ouvert** : revues critique et sensible écrites pour la révision 3 ; story révision 3 **approuvée** (phrase citée) ; autorisation de planifier la révision 3 **donnée** (phrase citée) ; **plan révision 3 rédigé** ci-dessous. **Autorisation de coder non donnée.**
+- **Questions ouvertes** : aucune question métier ouverte. Les points de mise en œuvre sont traités par le plan révision 3 ci-dessous.
 
 ### Revue critique — révision 3
 
@@ -226,7 +226,7 @@ Contrôle :
 
 ## Plan technique — révision 3
 
-Ce plan couvre la **story révision 3**. Il intègre les corrections demandées par le PO le 23 décembre 2026 (« le pilote doit avoir le droit d'intervenir à chaque étape » ; « ok pour intégrer les corrections »). Il **complète et précise** le plan révision 2 (historique ci-dessous) : les volets et lots non cités restent valables tels quels. **Non autorisé pour le code** ; l'approbation de la story révision 3 et l'autorisation de planifier la révision 3 restent à donner.
+Ce plan couvre la **story révision 3**. Il intègre les corrections demandées par le PO le 23 décembre 2026 (« le pilote doit avoir le droit d'intervenir à chaque étape » ; « ok pour intégrer les corrections ») et les précisions des 23 et 24 décembre 2026 (roadmap transversale co-détenue, validation = figement, co-owners éditeurs). **La planification de la révision 3 est autorisée** (phrase du 24 décembre 2026 : « J'autorise la planification de REF-7b.10, révision de story 3. »). **Non autorisé pour le code.** Il **complète et précise** le plan révision 2 (historique ci-dessous) : les volets et lots non cités restent valables tels quels.
 
 ### A. Corrections intégrées (écarts relevés à la revue du plan)
 
