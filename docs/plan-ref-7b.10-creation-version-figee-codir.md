@@ -1,6 +1,6 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR et validation transversale
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 30 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 33 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -8,11 +8,11 @@ Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet 
 
 | Ligne | État |
 |---|---|
-| Story | révision 1, **en préparation** (revues critique et sensible écrites, ni approbation) |
+| Story | révision 1, **approuvée**. Phrase du 23 décembre 2026 : « J'approuve la story REF-7b.10, révision de story 1. » |
 | Revue critique | **écrite pour la révision 1** — aucun blocage ouvert. Elle n'est pas l'approbation. |
 | Revue sensible | **écrite pour la révision 1** — aucun blocage ouvert. Exception de forme : réalisée par Pi sur demande explicite du PO (« Ici, par Pi », 23 décembre 2026). Elle n'est pas l'approbation. |
-| Autorisation de planifier | non donnée |
-| Plan technique | non rédigé |
+| Autorisation de planifier | **donnée** pour la story révision 1. Phrase du 23 décembre 2026 (même message que l'approbation, nommant REF-7b.10 et la révision de story 1) : « on peut plan ». |
+| Plan technique | **rédigé — révision 1**, ci-dessous. Non autorisé pour le code. |
 | Autorisation de coder | non donnée |
 
 ### Origine
@@ -106,8 +106,8 @@ Réponses 1 à 7 consignées : rôles = CODIR + pilote ; le CODIR fige sa propre
 
 ### Questions ouvertes et blocages
 
-- **Blocage de planification restant** : story non approuvée (aucune phrase d'approbation) et aucune autorisation de planifier. Aucun blocage de revue ouvert.
-- **Questions ouvertes** : aucune question métier ouverte. Restent deux points de mise en œuvre à régler au plan : le stockage des validations transversales (et leur remise à zéro) et la garantie côté base/API que le CODIR ne fige que sa direction.
+- **Aucun blocage ouvert** : revues critique et sensible écrites, story révision 1 approuvée (phrase citée), plan révision 1 rédigé ci-dessous, autorisation de planifier citée. **Autorisation de coder non donnée.**
+- **Questions ouvertes** : aucune question métier ouverte. Les deux points de mise en œuvre (stockage des validations et remise à zéro ; garantie base/API que le CODIR ne fige que sa direction) sont traités par le plan ci-dessous.
 
 ### Revue critique — révision 1
 
@@ -134,3 +134,102 @@ Contrôle :
 - **Nouvelle donnée sensible** : le stockage des validations transversales (table ou colonnes) aura des policies RLS explicites (lister `pg_policy` avant, supprimer/recréer, retour arrière SQL dans la migration ; règles 2 à 4 de `docs/regles-securite-codage.md`), réutiliser les helpers existants, aucune clé de service côté client.
 - **Isolation et lecture** : les validations ne sont lisibles que dans le workspace concerné (au minimum CODIR du workspace et rôles de dépannage ; le détail se règle avec les policies au plan). Aucune donnée d'une autre entreprise.
 - **Contributeur** : aucun droit de création ni de validation (refus base).
+
+---
+
+## Plan technique — révision 1
+
+Ce plan couvre la story révision 1. Il n'est pas autorisé pour le code. Il suit les décisions PO consignées le 23 décembre 2026 et les deux revues (aucun blocage ouvert).
+
+### 1. Décisions PO (23 décembre 2026)
+
+| # | Sujet | Décision | Action |
+|---|-------|----------|--------|
+| 1 | Rôles autorisés à créer une version figée | CODIR + pilote, en plus de superadmin, admin de l'espace, consultant du dossier | Migration policies INSERT snapshots + items + API/UI |
+| 2 | « Sa propre roadmap » | Un CODIR fige sa direction ; le pilote la roadmap qu'il voit (workspace, écran restreint à sa direction aujourd'hui) | Colonne `roadmap_snapshots.direction_id` + policy + trigger |
+| 3 | Validation transversale | Incluse dans REF-7b.10 : un projet est transverse dès qu'il a au moins une direction co-pilote (`directions_contributrices` non vide) ; une roadmap est transversale dès qu'elle contient un tel projet | Nouvelle table + fonctions + garde-fou |
+| 4 | Moment | Validation de l'élaboration **avant figement**, donc avant la soumission aux N-1 (revue) | Garde-fou à l'INSERT des items + UI |
+| 5 | Valideurs | Tous les CODIR des directions contributrices (direction porteuse + directions nommées dans `directions_contributrices`) | Fonction serveur de calcul des valideurs |
+| 6 | Revalidation | Toute modification du contenu remet à zéro | Empreinte de contenu recalculée, comparée à l'enregistrement et au figement |
+
+### 2. Périmètre et fichiers pressentis
+
+- **Base** : nouvelle migration `supabase/migrations/` (nom horodaté au moment du code, ex. `..._ref_7b10_snapshot_codir_transverse.sql`), avec le SQL de retour arrière écrit dans le fichier à côté des changements (règle 4 de `docs/regles-securite-codage.md`). Policies listées avant remplacement (`pg_policy`), recréées sans doublon ; helpers et triggers `SECURITY DEFINER`, `search_path = ''`, exécution révoquée pour `PUBLIC`/`anon`, RPC autorisées aux personnes connectées seulement.
+- **Fichiers code** : `src/lib/api/roadmapSnapshots.ts` (type + `direction_id`), nouveau `src/lib/api/roadmapValidations.ts` (état des validations et enregistrement), `src/MaturityRoadmap.tsx` (statut de validation, accès aux roadmaps transverses à valider, blocage du bouton Figer).
+- **Vérifications** : `npx tsc --noEmit`, `npm test`, `npm run build`, tests SQL/RLS via MCP Supabase, recette écran.
+- **Docs** : référence unique déjà mise à jour (§2, 23 décembre 2026) ; `docs/backlog.md` et `docs/pi.md` à mettre à jour après livraison.
+
+### 3. Plan technique par volet
+
+#### Volet 1 — Droit de création et « sa propre roadmap »
+
+- **Colonne** : `roadmap_snapshots.direction_id uuid NULL REFERENCES public.directions(id) ON DELETE SET NULL` — direction de la roadmap figée. Les versions existantes (toutes créées par admin/consultant le 23 déc. 2026) restent `NULL` (aucune reprise de données nécessaire).
+- **Helpers** (SECURITY DEFINER, `search_path = ''`) :
+  - `is_workspace_codir(p_workspace_id uuid)` : `users.workspace_id = p_workspace_id AND role = 'codir' AND status = 'actif'` pour `current_app_user_id()` ;
+  - `is_workspace_pilote(p_workspace_id uuid)` : même chose avec `role = 'pilote'`.
+- **Policies INSERT `roadmap_snapshots`** (remplacent `roadmap_snapshots_insert`) : `is_platform_superadmin()` OU `is_workspace_org_admin(workspace_id)` OU `has_workspace_consultant_access(workspace_id)` OU `is_workspace_pilote(workspace_id)` OU (`is_workspace_codir(workspace_id)` ET `direction_id = (direction de l'utilisateur courant)`).
+- **Policies INSERT `roadmap_snapshot_items`** (remplacent `roadmap_snapshot_items_insert`) : vrai si le snapshot existe dans le même workspace et l'auteur est superadmin / admin de l'espace / consultant du dossier / pilote du workspace / CODIR du workspace propriétaire (`created_by = current_app_user_id()` et `direction_id = sa direction`).
+- **Trigger `BEFORE INSERT` sur `roadmap_snapshot_items`** (ligne) : identifier le projet réel de l'élément (`chantier` → `chantiers.projet_id` ; `jalon` → `jalons.projet_id` ou via `chantiers.projet_id`) ; refuser si source introuvable, projet hors du workspace du snapshot, ou snapshot créé par un CODIR avec `projet.direction_id ≠ snapshot.direction_id`. Ce contrôle couvre aussi les appels API directs.
+- **Policy DELETE `roadmap_snapshots`** : suppression autorisée uniquement pour une version **vide en brouillon** (`status = 'draft'`, aucun item) par son créateur ou un rôle autorisé à créer, pour que le nettoyage déjà présent dans `createRoadmapSnapshot` (suppression du snapshot vide après échec des items) fonctionne. Aucune suppression d'une version garnie.
+- **API/UI** : `createRoadmapSnapshot` reçoit `directionId` et l'insère ; `persistFreezeRoadmapSnapshot` passe `memberDirectionId` pour un CODIR et un pilote (direction affichée), `null` pour admin / consultant / superadmin (vue consolidée de l'espace). `RoadmapSnapshot` expose `direction_id`.
+
+#### Volet 2 — Validation CODIR transversale avant figement
+
+- **Définition serveur** : projet éligible à la roadmap = `type = 'BUILD' AND selected_for_transfo AND dg_validated_transfo` (même critère que `getRoadmapEligibleProjects`) ; projet transverse = éligible avec `jsonb_array_length(coalesce(directions_contributrices,'[]')) > 0`. Roadmap d'une direction = projets éligibles de la direction + leurs chantiers + leurs jalons.
+- **Nouvelle table `public.roadmap_elaboration_validations`** : `id uuid pk`, `workspace_id uuid not null` (FK workspaces), `direction_id uuid not null` (FK directions — la roadmap validée), `validator_user_id uuid not null` (FK users), `validator_direction_id uuid not null` (FK directions — direction du valideur), `content_fingerprint text not null`, `validated_at timestamptz not null default now()`, `UNIQUE (direction_id, validator_user_id)`. RLS activée.
+- **Fonctions serveur** :
+  - `roadmap_direction_is_transverse(p_direction_id uuid)` : vrai si la direction a au moins un projet transverse éligible.
+  - `roadmap_direction_fingerprint(p_workspace_id uuid, p_direction_id uuid)` : empreinte `md5` stable de l'état de la roadmap de la direction (projets éligibles + chantiers + jalons, lignes complètes `to_jsonb` triées par id). Toute modification change l'empreinte ; une validation enregistrée avec une autre empreinte ne compte plus (**remise à zéro sans suppression**).
+  - `roadmap_direction_required_validators(p_direction_id uuid)` : renvoie les comptes `users.id` des **CODIR actifs** du workspace de la direction : ceux de la direction porteuse + ceux des directions du workspace dont le **nom** correspond (comparaison normalisée, sans casse ni espaces) à une entrée de `directions_contributrices` des projets transverses éligibles de la direction. Note : `directions_contributrices` contient des **noms** de directions (ex. « Direction IT » constaté en base), pas des identifiants ; une entrée sans direction correspondante dans l'espace n'attend aucun valideur (cas limite consigné en revue sensible).
+  - `roadmap_validation_state(p_direction_id uuid)` : renvoie en `jsonb` la transversalité, l'empreinte courante et la liste des valideurs attendus avec `validated` (vrai seulement si une ligne existe avec l'empreinte courante), `validated_at`, nom/email. Lecture autorisée aux rôles du workspace (CODIR, pilote, admin), au consultant du dossier et au superadmin ; refus sinon.
+  - `register_roadmap_validation(p_direction_id uuid)` : vérifie que l'appelant est un CODIR actif du workspace et figure dans les valideurs attendus de la direction ; calcule l'empreinte courante côté serveur ; insère ou met à jour sa ligne (`ON CONFLICT (direction_id, validator_user_id)`) ; renvoie l'état. Aucune écriture directe sur la table (aucune policy INSERT/UPDATE/DELETE pour `authenticated`).
+- **Garde-fou de figement** : trigger `AFTER INSERT` **de niveau instruction** sur `roadmap_snapshot_items` (table de transition `NEW TABLE`) : pour chaque direction représentée par un projet des éléments insérés, si `roadmap_direction_is_transverse(direction)` est vrai, exiger pour **tous** les valideurs attendus une ligne de validation dont l'empreinte égale l'empreinte courante. Sinon lever une exception au message clair (« Figement impossible : la validation de l'élaboration de la roadmap transversale n'est pas complète »). Ce garde-fou s'applique **à tout rôle** qui fige (CODIR, pilote, admin, consultant, superadmin) et ne peut pas être contourné par un appel API direct. La suppression de la version vide (volet 1) assure le nettoyage en cas d'échec.
+- **Policies RLS** : SELECT sur `roadmap_elaboration_validations` limitée au workspace de la roadmap et aux rôles CODIR, pilote, admin de l'espace, consultant du dossier, superadmin ; contributeur exclu ; aucune policy d'écriture directe.
+- **Rollback** : bloc SQL de retour arrière dans la migration (drop trigger/fonctions/table/colonne, restauration des policies INSERT précédentes).
+
+#### Volet 3 — Écrans et API
+
+- **`src/lib/api/roadmapValidations.ts`** : `getRoadmapValidationState(directionId)` (RPC `roadmap_validation_state`), `validateRoadmapElaboration(directionId)` (RPC `register_roadmap_validation`), types associés.
+- **Écran roadmap — statut et figement** (`src/MaturityRoadmap.tsx`) :
+  - dans « Gestion des versions & revue », si la roadmap affichée est transversale, afficher l'état de validation : valideurs attendus, validés / en attente, avec message clair ;
+  - le bouton « Figer la roadmap en cours » est désactivé tant que tous les CODIR contributeurs n'ont pas validé (la base refuse de toute façon) ; pour admin / consultant / superadmin (vue consolidée), afficher l'état par direction concernée et bloquer tant qu'une direction transversale n'est pas complète ;
+  - l'état est rechargé après toute validation et avant de figer pour refléter la remise à zéro après modification.
+- **Écran roadmap — valider une roadmap transverse** : pour un membre CODIR dont la direction est listée dans `directions_contributrices` d'un projet transverse d'une autre direction, ajouter dans le panneau « Gestion des versions & revue » une section « Roadmaps transverses à valider » listant les directions concernées ; ouvrir la roadmap de la direction porteuse en lecture seule (mêmes composants, `readOnly`, données de la direction via `getRoadmapEligibleProjectsForDirection` + chantiers + jalons ; lecture autorisée par les policies workspace existantes) avec un bandeau et le bouton « Valider l'élaboration ». La validation n'ouvre aucun droit d'édition sur la roadmap du voisin.
+- **Erreurs** : le message d'échec de figement reste affiché dans le retour de la barre des versions (l'affichage en rouge clignotant relève des remarques d'affichage, hors REF-7b.10).
+
+### 4. Ordre de mise en œuvre proposé
+
+1. **Lot 1 — Droits de création et « sa propre roadmap »** (volet 1) : migration + API `direction_id` + tests SQL/RLS. Vérifie que le CODIR fige sa roadmap non transverse, que le pilote fige, que les rôles actuels continuent, que le hors-direction et le hors-workspace sont refusés, que le contributeur est refusé.
+2. **Lot 2 — Validation transversale** (volet 2) : migration (table, fonctions, RPC, trigger de figement, RLS) + tests SQL/RLS. Vérifie valideurs attendus, empreinte, remise à zéro, refus de figement incomplet pour tout rôle, contournement API refusé.
+3. **Lot 3 — Écrans** (volet 3) : API + MaturityRoadmap (statut, blocage du bouton, vue lecture seule pour valider) + `tsc` / tests / build + recette écran.
+4. **Lot 4 — Documentation et recette** : mise à jour `docs/backlog.md`, `docs/pi.md`, historique de session selon template ; recette écran des critères de la story.
+
+Chaque lot respecte les 8 règles de `docs/regles-securite-codage.md` ; pas de correctif « au passage » hors périmètre.
+
+### 5. Tests et vérifications attendus
+
+- **SQL / RLS (MCP Supabase)** :
+  - `codir` du workspace crée un snapshot avec `direction_id` = sa direction + ses items : accepté ; hors de sa direction : refusé ; autre workspace : refusé ;
+  - `pilote` du workspace : accepté ; autre workspace : refusé ; `contributeur` : refusé ;
+  - admin de l'espace / consultant du dossier / superadmin : comportement actuel conservé ;
+  - roadmap transversale : figement refusé tant que tous les CODIR valideurs attendus n'ont pas une validation à l'empreinte courante ; accepté quand tous ont validé ; refusé de nouveau après modification d'un chantier / jalon / projet (empreinte changée) ; refusé pour admin / pilote / consultant / superadmin aussi tant que ce n'est pas complet ;
+  - un CODIR non valideur (direction non contributrice) ne peut pas valider (RPC refusée) ; un contributeur ne peut pas valider ; lecture des validations limitée au workspace et aux rôles autorisés ;
+  - suppression d'une version vide en brouillon par son créateur : acceptée ; version garnie : refusée.
+- **Vitest / build** : tests ciblés sur les helpers ajoutés (fonction pure côté client pour les directions à valider, libellés d'état) ; `npx tsc --noEmit`, `npm test`, `npm run build`.
+- **Recette écran** : `recette-codir@yopmail.com` fige sa roadmap (« Ma direction », World Company) sans erreur ; statut de validation transversale affiché ; validation par un CODIR contributeur (ou par le CODIR porteur selon la donnée de test) ; bouton Figer bloqué puis débloqué ; modification d'un jalon → validations remises à zéro ; pilote peut figer ; contributeur ne voit aucune action.
+- **Non-régression** : ouverture de revue, gestion des participants et arbitrage (REF-7b.9) inchangés ; les snapshots existants restent lisibles.
+
+### 6. Points de vigilance et limites
+
+- `directions_contributrices` stocke des **noms** de directions : la correspondance valideur ↔ direction se fait sur le nom normalisé ; conséquence : renommer une direction contributrice peut faire perdre la correspondance (limite connue, pas de migration des noms en identifiants dans ce lot).
+- Une direction contributrice sans membre CODIR actif (ou un nom sans direction correspondante) n'a aucun valideur à attendre : le figement n'est pas bloqué par elle.
+- La validation transversale vise l'élaboration de la roadmap de la direction porteuse ; elle ne donne aucun droit d'édition sur la roadmap d'un voisin.
+- Hors périmètre : affichage des erreurs en rouge clignotant, déplacement du workflow CODIR dans « Feedbacks Roadmap », refonte graphique, notifications.
+
+### 7. Références
+
+- Décisions PO du 23 décembre 2026 : ce fichier (réponses 1 à 7) et `docs/regles-metier-perimetre-droits-revue.md` §2 (Validation CODIR d'une roadmap transversale avant figement).
+- Règles métier : référence unique §2, §18, §22, §24, §26 ; doxa §4.2, §4.3, §8.
+- Sécurité : `docs/regles-securite-codage.md` ; `docs/plan-suite-apres-owasp.md`.
+- Existant : `docs/supabase-roadmap-snapshots.sql`, migration `supabase/migrations/20261221062700_ref_7b9_review_cycle_rules.sql`.
+- Workflow : `docs/AI-AGENT-FEATURE-PLANNING-WORKFLOW.md`.
