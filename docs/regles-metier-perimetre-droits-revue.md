@@ -18,7 +18,7 @@ Il applique la **décision du 1er novembre 2026 (16 h 19)** et **fusionne** les 
 
 Les règles de détail du cycle de revue (lifecycle reviewer, feedbacks, arbitrage, isolation, notifications, audit) restent dans `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ; ce document-ci en fixe la lecture alignée avec la doxa. Les statuts et priorités restent dans `docs/backlog.md`.
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 51 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 59 (Europe/Paris)
 
 ---
 
@@ -96,14 +96,14 @@ Règle structurante (doxa § 4.3, décision du 1er novembre 2026, 16 h 19) :
 
 **Édition** : le **CODIR** titulaire porte sa roadmap ; le **consultant** peut intervenir **en renfort** du dossier si besoin. Les co-owners réservés aux seules roadmaps transverses en tant que seul cas de recoupement relèvent de l'ancienne formule et ne s'appliquent plus : la règle est celle des points 1 à 3 ci-dessus.
 
-### Validation CODIR d'une roadmap transversale avant figement (décision du 23 décembre 2026)
+### Validation et figement d'une roadmap transversale (décision du 23 décembre 2026)
 
 - Un **projet transverse** concerne au moins deux directions : il a au moins une **direction co-pilote** (référencée par identifiant dans la table de liaison des directions contributrices, jamais par son nom). « Projets transverses » dans le sélecteur est une mention de transversalité, pas une direction spéciale.
-- Une **roadmap transversale** est une roadmap qui contient au moins un projet transverse. Ses **directions co-porteuses** sont la direction porteuse et toutes ses directions co-pilotes.
-- La validation de l'élaboration d'une roadmap transversale est apportée par **tous les membres CODIR actifs des directions co-porteuses** (direction porteuse comprise). Elle intervient **avant le figement**, donc avant la soumission aux N-1 du CODIR (ouverture de la revue).
-- **Tant que tous les CODIR co-porteurs n'ont pas validé, le figement est impossible**, quel que soit le rôle qui fige. Toute modification du contenu (ajout, modification ou retrait d'un chantier, d'un jalon ou d'un projet) **remet les validations à zéro**.
-- Une direction co-porteuse **sans CODIR actif bloque le figement** ; l'admin de l'espace, le consultant du dossier ou le superadmin peut accorder une **dérogation exceptionnelle tracée** (qui, quand, direction).
-- Un membre **CODIR** fige **sa propre roadmap** ; le **pilote** voit et peut modifier toutes les roadmaps de son entreprise et peut les figer (vue consolidée) ; les rôles déjà autorisés (superadmin, admin de l'espace, consultant du dossier) conservent ce droit. Décision consignée dans la story **REF-7b.10** (`docs/plan-ref-7b.10-creation-version-figee-codir.md`, révision 2 en préparation ; ni approbation, ni plan).
+- Une **roadmap transversale** est **un seul et même objet** : la roadmap d'une direction qui contient au moins un projet transverse. Toutes les **directions contributrices** de ces projets en sont **co-owners** (mêmes chantiers et jalons dans une seule roadmap transversale ; les droits d'édition restent inchangés, chacun ne réécrit pas la part du voisin).
+- **Valider une version = la figer** (un seul geste). Roadmap propre à une direction : son CODIR valide la version, elle est figée, puis la revue s'ouvre aux N-1. Roadmap transversale : la version n'est figée qu'après validation de **tous les membres CODIR actifs des directions co-owners** (porteuse comprise) ; ensuite la revue s'ouvre. La validation porte sur la **version** (contenu immuable) ; toute nouvelle élaboration forme une nouvelle version qui repasse par toutes les validations.
+- **Tant que tous les CODIR co-owners n'ont pas validé la version, elle n'est pas figée** et ne peut pas être envoyée en revue, quel que soit le rôle qui l'a créée. Un rôle de dépannage (pilote, admin de l'espace, consultant du dossier, superadmin) qui crée une version transversale ne la fige pas seul.
+- Une direction co-owner **sans CODIR actif bloque le figement de la version** ; l'admin de l'espace, le consultant du dossier ou le superadmin peut accorder une **dérogation exceptionnelle tracée** (qui, quand, direction, version), qui ne contourne jamais un CODIR actif.
+- Un membre **CODIR** fige **sa propre roadmap** ; le **pilote** voit et peut modifier toutes les roadmaps de son entreprise et peut les figer (vue consolidée) ; les rôles déjà autorisés (superadmin, admin de l'espace, consultant du dossier) conservent ce droit. Décision consignée dans la story **REF-7b.10** (`docs/plan-ref-7b.10-creation-version-figee-codir.md`, révision 3 en préparation ; ni approbation, ni plan).
 
 ---
 
