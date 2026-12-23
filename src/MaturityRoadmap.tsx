@@ -440,6 +440,22 @@ export default function MaturityRoadmap({
     viewDirectionId && memberDirectionId && viewDirectionId !== memberDirectionId,
   )
 
+  const dialogCandidates = useMemo(() => {
+    if (!currentAppUser) return []
+    if (currentAppUser.role === 'codir') {
+      const viewDir = effectiveViewDirectionId
+      return scopedSnapshots.filter(
+        (s) => s.direction_id === viewDir || s.direction_id === null,
+      )
+    }
+    return scopedSnapshots.filter((s) => s.direction_id === null)
+  }, [currentAppUser, scopedSnapshots, effectiveViewDirectionId])
+
+  const pendingDialogSnapshot =
+    dialogCandidates.find((s) => s.status === 'draft' && !s.validation_completed_at) ?? null
+  const readyDialogSnapshot =
+    dialogCandidates.find((s) => s.status === 'draft' && s.validation_completed_at) ?? null
+
   useEffect(() => {
     let cancelled = false
     if (snapshotFocusId === 'live') {
@@ -755,15 +771,15 @@ export default function MaturityRoadmap({
 
   function openValidationDialog() {
     if (snapshotSaving || readOnly) return
-    const isCodir = currentAppUser?.role === 'codir'
-    const viewDir = isCodir ? effectiveViewDirectionId : null
-    const candidates = isCodir
-      ? scopedSnapshots.filter((s) => s.direction_id === viewDir || s.direction_id === null)
-      : scopedSnapshots.filter((s) => s.direction_id === null)
+    setSnapshotFeedback(null)
     const focusedInCandidates =
-      snapshotFocusId !== 'live' ? candidates.find((s) => s.id === snapshotFocusId) ?? null : null
-    const pending = candidates.find((s) => s.status === 'draft' && !s.validation_completed_at)
-    const target = focusedInCandidates ?? pending ?? candidates[0] ?? null
+      snapshotFocusId !== 'live'
+        ? dialogCandidates.find((s) => s.id === snapshotFocusId) ?? null
+        : null
+    const pending = dialogCandidates.find(
+      (s) => s.status === 'draft' && !s.validation_completed_at,
+    )
+    const target = focusedInCandidates ?? pending ?? dialogCandidates[0] ?? null
     if (target) {
       if (snapshotFocusId !== target.id) setValidationState(null)
       setSnapshotFocusId(target.id)
@@ -1082,8 +1098,6 @@ export default function MaturityRoadmap({
     snapshotFocusId !== 'live'
       ? (scopedSnapshots.find((s) => s.id === snapshotFocusId) ?? null)
       : null
-  const targetReviewSnapshot =
-    snapshotFocusId !== 'live' ? focusedSnapshot : (scopedSnapshots[0] ?? null)
   const canGrantWaiver = Boolean(
     currentAppUser &&
       focusedSnapshot &&
@@ -1104,6 +1118,15 @@ export default function MaturityRoadmap({
     currentAppUser &&
       !(currentAppUser.role === 'codir' && isSharedTransverseView),
   )
+  const headerActionLabel = pendingDialogSnapshot
+    ? currentAppUser?.role === 'codir'
+      ? 'Valider la version en attente'
+      : 'Suivre la validation'
+    : canCreateVersion
+      ? 'Valider / figer la version'
+      : dialogCandidates.length > 0
+        ? 'Voir la version'
+        : null
 
   async function handleReopenReviewer(snapshotId: string, userId: string) {
     try {
@@ -1213,109 +1236,96 @@ export default function MaturityRoadmap({
       <button type="button" className="mr-back" onClick={onBack}>
         ← Retour aux projets
       </button>
-      <h1 className="mr-title">Maturity Roadmap</h1>
-      {!readOnly && (
-        <div className="mr-hero-actions">
-          <button
-            type="button"
-            className="mr-btn-primary"
-            onClick={openValidationDialog}
-            disabled={snapshotSaving}
-          >
-            Valider / figer la version
-          </button>
-          {activeReviewSnapshot && canManageSnapshotReview(activeReviewSnapshot) && (
+      <div className="mr-title-row">
+        <h1 className="mr-title">Maturity Roadmap</h1>
+        {!readOnly && currentAppUser?.role === 'codir' && (sharedTransverseDirections.length > 0 || isSharedTransverseView) && (
+          <div className="mr-scope-switch" role="group" aria-label="Périmètre de roadmap">
             <button
               type="button"
-              className="mr-btn-review-close"
-              onClick={() => {
-                void handleCloseReview()
-              }}
-              disabled={snapshotSaving}
+              className={`mr-scope-switch__btn ${!isSharedTransverseView ? 'mr-scope-switch__btn--active' : ''}`}
+              onClick={() => handleSelectRoadmapDirection(null)}
             >
-              Fermer la revue
+              Ma direction
             </button>
-          )}
-        </div>
-      )}
-      {!readOnly && currentAppUser?.role === 'codir' && (sharedTransverseDirections.length > 0 || isSharedTransverseView) && (
-        <div className="mr-transverse-banner" role="region" aria-label="Roadmaps transverses co-détenues">
-          <div className="mr-transverse-banner__text">
-            {isSharedTransverseView ? (
-              <>
-                Roadmap transverse co-détenue par <strong>{viewDirectionLabel ?? 'une autre direction'}</strong> — mêmes
-                chantiers et jalons pour tous les co-owners.
-              </>
-            ) : (
-              <>
-                <strong>{sharedTransverseDirections.length}</strong> roadmap
-                {sharedTransverseDirections.length > 1 ? 's' : ''} transverse
-                {sharedTransverseDirections.length > 1 ? 's' : ''} co-détenue
-                {sharedTransverseDirections.length > 1 ? 's' : ''}
-              </>
-            )}
-          </div>
-          <div className="mr-transverse-banner__actions">
-            <button
-              type="button"
-              className="mr-btn-ghost"
-              onClick={() => setTransverseDialogOpen(true)}
-            >
-              {isSharedTransverseView ? 'Changer de roadmap' : 'Ouvrir une roadmap transverse'}
-            </button>
-            {isSharedTransverseView && (
+            {sharedTransverseDirections.length === 1 ? (
               <button
                 type="button"
-                className="mr-btn-ghost"
-                onClick={() => handleSelectRoadmapDirection(null)}
+                className={`mr-scope-switch__btn ${isSharedTransverseView ? 'mr-scope-switch__btn--active' : ''}`}
+                onClick={() => handleSelectRoadmapDirection(sharedTransverseDirections[0].id)}
               >
-                Revenir à ma roadmap
+                Transverse · {sharedTransverseDirections[0].nom}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`mr-scope-switch__btn ${isSharedTransverseView ? 'mr-scope-switch__btn--active' : ''}`}
+                onClick={() => setTransverseDialogOpen(true)}
+              >
+                {isSharedTransverseView
+                  ? `Transverse · ${viewDirectionLabel ?? 'Choisir'}`
+                  : 'Transverse · Choisir'}
               </button>
             )}
           </div>
-        </div>
+        )}
+        {!readOnly && headerActionLabel && (
+          <button
+            type="button"
+            className="mr-btn-primary mr-title-row__action"
+            onClick={openValidationDialog}
+            disabled={snapshotSaving}
+          >
+            {headerActionLabel}
+          </button>
+        )}
+      </div>
+      {!readOnly && isSharedTransverseView && (
+        <p className="mr-scope-hint">
+          Vous éditez la roadmap transverse partagée — mêmes chantiers et jalons pour tous ses co-owners.
+        </p>
       )}
+      {!readOnly && pendingDialogSnapshot ? (
+        <div className="mr-status-banner mr-status-banner--info" role="status">
+          <span>
+            <strong>{pendingDialogSnapshot.label}</strong> · en attente de validation des co-owners.
+          </span>
+          <button type="button" className="mr-toolbar__link" onClick={openValidationDialog}>
+            Voir la validation
+          </button>
+        </div>
+      ) : !readOnly && readyDialogSnapshot && !activeReviewSnapshot ? (
+        <div className="mr-status-banner mr-status-banner--ok" role="status">
+          <span>
+            <strong>{readyDialogSnapshot.label}</strong> · version figée
+            {canManageSnapshotReview(readyDialogSnapshot) ? ' — prête pour la revue.' : '.'}
+          </span>
+          <div className="mr-status-banner__actions">
+            {canManageSnapshotReview(readyDialogSnapshot) && (
+              <button
+                type="button"
+                className="mr-btn-open-review"
+                disabled={openingReview || snapshotSaving}
+                onClick={() => {
+                  setSnapshotFocusId(readyDialogSnapshot.id)
+                  void handleOpenReview(readyDialogSnapshot.id)
+                }}
+              >
+                {openingReview ? 'Préparation…' : 'Ouvrir la revue'}
+              </button>
+            )}
+            <button type="button" className="mr-toolbar__link" onClick={openValidationDialog}>
+              Voir la version
+            </button>
+          </div>
+        </div>
+      ) : null}
       {(!readOnly || scopedSnapshots.length > 0) && (
         <details className="mr-versions-accordion">
-          <summary className="mr-versions-accordion__summary">Gestion des versions & revue</summary>
+          <summary className="mr-versions-accordion__summary">Historique des versions & revue</summary>
           <div className="mr-versions-accordion__body">
             {!readOnly && (
               <div className="mr-snapshot-toolbar">
                 <div className="mr-snapshot-toolbar__top">
-                  <div className="mr-snapshot-toolbar__actions">
-                    {activeReviewSnapshot ? (
-                      <>
-                        <span className="mr-review-status-badge">Revue en cours</span>
-                        {canManageSnapshotReview(activeReviewSnapshot) && (
-                          <button
-                            type="button"
-                            className="mr-btn-review-close"
-                            onClick={() => {
-                              void handleCloseReview()
-                            }}
-                            disabled={snapshotSaving}
-                          >
-                            Fermer la revue
-                          </button>
-                        )}
-                      </>
-                    ) : targetReviewSnapshot && canManageSnapshotReview(targetReviewSnapshot) ? (
-                      <button
-                        type="button"
-                        className="mr-btn-open-review"
-                        onClick={() => {
-                          void handleOpenReview()
-                        }}
-                        disabled={
-                          snapshotSaving ||
-                          openingReview ||
-                          !targetReviewSnapshot.validation_completed_at
-                        }
-                      >
-                        {openingReview ? 'Préparation…' : 'Ouvrir la revue'}
-                      </button>
-                    ) : null}
-                  </div>
                   <div className="mr-snapshot-toolbar__version">
                     <span id="mr-snapshot-version-label">Version roadmap</span>
                     <select
@@ -1369,6 +1379,18 @@ export default function MaturityRoadmap({
                           clôture toutes.
                         </p>
                       ) : null}
+                      {canManageSnapshotReview(activeReviewSnapshot) && (
+                        <button
+                          type="button"
+                          className="mr-btn-review-close"
+                          onClick={() => {
+                            void handleCloseReview()
+                          }}
+                          disabled={snapshotSaving}
+                        >
+                          Fermer la revue
+                        </button>
+                      )}
                     </div>
                     <ul className="mr-review-banner__stats">
                       <li>
@@ -1758,6 +1780,12 @@ export default function MaturityRoadmap({
         canManageReview={canManageSnapshotReview(focusedSnapshot)}
         activeReviewSnapshot={activeReviewSnapshot}
         suggestedLabel={suggestedVersionLabel()}
+        submitLabel={
+          currentAppUser?.role === 'codir'
+            ? 'Valider et figer la version'
+            : 'Créer la version figée'
+        }
+        feedback={snapshotFeedback}
         saving={snapshotSaving}
         onClose={() => setValidationDialogOpen(false)}
         onCreate={(label) => {
