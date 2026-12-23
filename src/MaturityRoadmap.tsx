@@ -419,6 +419,9 @@ export default function MaturityRoadmap({
       if (s.direction_id) {
         return allowed.has(s.direction_id) || s.created_by === currentAppUser.id
       }
+      if (s.validation_completed_at) {
+        return s.created_by === currentAppUser.id
+      }
       return (
         workspaceTransverseDirections.has(memberDirectionId) ||
         s.created_by === currentAppUser.id
