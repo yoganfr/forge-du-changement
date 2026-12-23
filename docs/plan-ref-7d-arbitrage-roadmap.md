@@ -21,7 +21,7 @@ Recette écran de REF-7b.9 du 21 décembre 2026, constat du PO : l'écran d'arbi
 
 ### Réponses consignées (ne sont pas des approbations)
 
-Réponses obtenues le 21 décembre 2026 (carte de dialogue / réponse libre ; elles ne valent ni approbation ni autorisation) :
+Réponses obtenues les 21 et 23 décembre 2026 (carte de dialogue / réponse libre ; elles ne valent ni approbation ni autorisation) :
 
 1. **Périmètre avec les lots voisins.** Réponse libre : « prends toutes ces fonctionnalités à la fois ! » → REF-7d comprend le drawer et l'arbitrage, la pastille sur la grille (chantiers et jalons commentés) et le récapitulatif côté reviewer (REF-7b.7). Point résiduel : le reste de REF-7b.5ter (accès à l'édition depuis la grille côté reviewer) n'est pas précisé par cette réponse.
 2. **Support d'affichage.** Choix « Version figée envoyée en revue » : le CODIR voit et arbitre les retours sur la version figée de la revue, pas sur la roadmap en cours d'édition.
@@ -33,6 +33,7 @@ Réponses obtenues le 21 décembre 2026 (carte de dialogue / réponse libre ; el
 8. **Précision UX d'arbitrage (demande du 21 décembre 2026 pendant la recette REF-7b.9).** Phrase : « là c'est pas au niveau comme manière d'arbitrer, cela doit offrir un sélecteur sur les 3. ok avec un boite de dialogue pour commentaire, "nok" avec la même boite de dialogue et sous-condition avec la même boîte de dialogue ». L'arbitrage doit offrir un sélecteur sur OK / NOK / Sous condition et une boîte de dialogue de commentaire commune (obligatoire pour NOK et Sous condition, facultative pour OK) ; pas de saisie libre du statut ni de boîte de dialogue système. Appliqué par un correctif provisoire (commit `3069831`) en attendant REF-7d.
 9. **Entrée du workflow de revue CODIR et interface graphique (demande du 21 décembre 2026).** Phrase : « note aussi qu'il faut retravailler l'interface graphique et l'endroit où aller chercher le workflow de review pour le CODIR (pas dans l'onglet Roadmap mais dans l'onglet Feedback roadmap, qui actuellement revoit vers une page blanche) ». Le workflow de revue côté CODIR doit être accessible depuis l'onglet « Feedbacks Roadmap » (version membre CODIR) et non depuis l'onglet Roadmap ; cet onglet affiche aujourd'hui un module en préparation (page blanche). L'interface graphique est à retravailler.
 10. **Suivi des retours en haut de page (remontée du 23 décembre 2026 pendant la recette REF-7b.9).** Phrase : « il faudrait mettre en début de la page ce qui est en bas pour éviter de trop scroller pour regarder où en sont les feedbacks ! » → le suivi des retours / arbitrages doit être accessible en haut de page (ou via l'onglet dédié Feedbacks Roadmap), pas tout en bas de la page Roadmap.
+11. **Affichage des erreurs (remontée du 23 décembre 2026).** Phrase : « "Impossible de créer le snapshot roadmap", ce serait bien de le mettre en rouge comme une forme de notification (avec un clignotement simple) » → les erreurs métier / techniques doivent s'afficher en rouge sous forme de notification, avec un clignotement simple.
 
 ### Problème
 
