@@ -1,6 +1,6 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 18 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 21 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -18,6 +18,13 @@ Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet 
 ### Origine
 
 Recette écran de REF-7b.9 du 23 décembre 2026, étape 7. Le compte de test `recette-codir@yopmail.com` a été rattaché à « Ma direction » via MCP (il n'avait pas de direction → écran vide), puis le test a été rejoué : au clic de figement, message « Impossible de créer le snapshot roadmap », aucune version créée. Écart de droits confirmé, hors périmètre de REF-7b.9 : la policy INSERT `roadmap_snapshots` n'autorise que superadmin / admin / consultant. Le PO a retenu de traiter l'écart par une story de droits séparée (prochaine action retenue le 23 décembre 2026). Dossier ouvert par Pi le 23 décembre 2026 (choix « Ouvrir la story de droits CODIR »).
+
+### Réponses consignées (ne sont pas des approbations)
+
+Réponses obtenues le 23 décembre 2026 (elles ne valent ni approbation ni autorisation) :
+
+1. **Rôles autorisés à créer une version figée.** Choix « CODIR + pilote » : en plus des rôles déjà autorisés (superadmin, admin de l'espace, consultant du dossier), le membre **CODIR** et le **pilote** peuvent créer une version figée de roadmap.
+2. **Périmètre du droit CODIR et roadmap transverse.** Réponse libre : « sa propre roadmap et apporter sa validation sur une roadmap transversale. Pour valider une roadmap transversale, la validation CODIR doit avoir été apportée par tous les membres CODIR y contribuant (règle métier) ». Conséquence : un membre CODIR fige **sa propre roadmap** (pas celle d'un voisin) ; il apporte en plus sa **validation sur une roadmap transversale**, et la validation d'une roadmap transversale exige celle de **tous les membres CODIR qui y contribuent**. Cette règle n'est pas encore écrite dans `docs/regles-metier-perimetre-droits-revue.md` ni outillée ; sa portée (sujet séparé ou inclus dans REF-7b.10) et le geste concret de validation restent à préciser.
 
 ### Problème
 
@@ -55,36 +62,39 @@ Le CODIR propriétaire de sa roadmap peut la figer lui-même et ouvrir sa revue,
 
 ### Hypothèses (restantes)
 
-- Le droit attendu est : **un membre CODIR de l'espace peut créer une version figée de roadmap dans son espace** (comme il peut déjà éditer sa roadmap), sans restriction par direction — le snapshot ne porte pas de direction et l'écran filtre déjà le périmètre CODIR.
+- Un membre CODIR fige **sa propre roadmap** (celle de sa direction), pas celle d'un autre CODIR ; le pilote peut figer une roadmap de son espace.
 - Les rôles actuellement autorisés à créer une version figée (superadmin, admin de l'espace, consultant du dossier) restent inchangés.
 - Le CODIR créateur devient CODIR owner par la fonction `is_snapshot_owner` déjà en base, sans nouvelle fonction de droit.
-- Le `pilote` (chef de projet) : la règle §22 lui donne le droit d'ouvrir une revue, mais aucune policy INSERT ne l'autorise à créer une version figée → point à trancher (voir questions).
+- La roadmap transverse n'est pas un objet distinct en base aujourd'hui : un projet est marqué transverse et la version figée ne porte pas de direction ; la validation CODIR transversale demandée par la réponse 2 devra être représentée (objet, statut, condition « tous les CODIR contributeurs »).
 - L'affichage des erreurs en rouge clignotant relève des remarques d'affichage hors sujet.
 
 ### Points à valider
 
-Questions ouvertes, par ordre de priorité :
+Réponse 1 : tranchée (CODIR + pilote). Réponse 2 : « sa propre roadmap » tranché ; reste à préciser la **validation CODIR des roadmaps transverses** :
 
-1. **Rôles autorisés à créer une version figée** : la règle §22 dit « qui peut ouvrir une revue : `codir` (sa roadmap), `pilote`, `admin`, `superadmin` (et consultant selon droits) ». Faut-il ouvrir la création au seul `codir` (en plus des rôles actuels), ou aussi au `pilote` ?
-2. **Périmètre du droit CODIR** : tout membre CODIR de l'espace peut-il figer n'importe quelle roadmap de son espace, ou seulement la sienne / celle de sa direction ? (Le snapshot ne porte pas de direction ; l'écran ne montre au CODIR que sa roadmap.)
+1. **Portée de la validation transversale** : est-ce un sujet séparé (nouvelle story / nouvelle REF, règle à écrire dans la référence métier) ou doit-il être traité dans REF-7b.10 ?
+2. **Geste concret de validation** : ce que « apporter sa validation » veut dire dans le produit (action dédiée, statut sur la version figée, blocage de l'ouverture de la revue tant que tous les CODIR contributeurs n'ont pas validé) — à définir au moment de la story concernée.
+3. **Mise en œuvre du « sa propre roadmap »** : la version figée ne porte pas de direction ; préciser au moment du plan comment limiter le droit à sa direction (ou si le filtrage écran suffit).
 
 ### Incréments (proposés)
 
-1. **Ouvrir la création de version figée** au membre CODIR de l'espace — snapshot et ses éléments — en conservant les rôles actuels (superadmin, admin de l'espace, consultant du dossier), et le `pilote` si la question 1 le retient.
-2. **Le CODIR créateur reconnu comme CODIR owner** de sa campagne : réutiliser `is_snapshot_owner` / `can_manage_snapshot_review` déjà en base ; l'admin, le consultant et le superadmin restent en dépannage, les autres CODIR et le pilote ne gèrent pas.
+1. **Ouvrir la création de version figée** au membre CODIR (sa propre roadmap) et au pilote — snapshot et ses éléments — en conservant les rôles actuels (superadmin, admin de l'espace, consultant du dossier).
+2. **Le CODIR créateur reconnu comme CODIR owner** de sa campagne : réutiliser `is_snapshot_owner` / `can_manage_snapshot_review` déjà en base ; l'admin, le consultant et le superadmin restent en dépannage, les autres CODIR ne gèrent pas.
 3. **Parcours écran du CODIR** : figer sa roadmap puis ouvrir sa revue, sans message d'échec.
+4. **Validation CODIR transversale** (si retenue dans cette REF) : un CODIR contribuant à une roadmap transversale apporte sa validation ; la validation n'est acquise que par tous les CODIR contributeurs.
 
 ### Critères (vérifiables à l'écran, dans les données ou par test)
 
-- Un membre `codir` connecté sur son espace clique « Figer la roadmap en cours » : la version figée et ses éléments sont enregistrés en base ; plus de message « Impossible de créer le snapshot roadmap ».
+- Un membre `codir` connecté sur son espace clique « Figer la roadmap en cours » sur sa roadmap : la version figée et ses éléments sont enregistrés en base ; plus de message « Impossible de créer le snapshot roadmap ».
 - Le CODIR créateur peut ensuite ouvrir sa revue, inviter des participants, puis fermer / rouvrir sa campagne (comportement déjà porté par `can_manage_snapshot_review`).
 - Un autre membre `codir` du même espace, non créateur, ne gère pas la campagne (mêmes règles que celles livrées par REF-7b.9).
+- Un `pilote` peut créer une version figée de roadmap.
 - Les rôles actuels (superadmin, admin de l'espace, consultant du dossier) créent toujours une version figée.
 - Un membre `codir` d'un autre espace ne peut pas créer de version figée dans cet espace (isolation entre entreprises).
 - Un `contributeur` ne peut pas créer de version figée (refus base).
-- Si la question 1 retient le `pilote`, il peut créer une version figée ; sinon, refus base.
+- Si la validation transversale est retenue dans cette REF : une roadmap transversale n'est validée qu'après la validation de tous les CODIR qui y contribuent ; un seul CODIR contributeur manquant laisse la roadmap non validée.
 
 ### Questions ouvertes et blocages
 
 - **Blocage de planification** : revue critique à écrire ; revue sensible requise (changement de droit) et pas de résultat disponible ; story non approuvée ; aucune autorisation de planifier.
-- **Questions ouvertes** : les deux points à valider ci-dessus (rôles autorisés à créer une version figée ; périmètre du droit CODIR entre « tout l'espace » et « sa direction »).
+- **Questions ouvertes** : portée de la validation CODIR transversale (sujet séparé ou inclus dans REF-7b.10) et geste concret de validation ; mise en œuvre du « sa propre roadmap » (la version figée ne porte pas de direction).
