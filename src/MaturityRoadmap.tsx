@@ -451,7 +451,7 @@ export default function MaturityRoadmap({
         (s) => s.direction_id === viewDir || s.direction_id === null,
       )
     }
-    return scopedSnapshots.filter((s) => s.direction_id === null)
+    return scopedSnapshots
   }, [currentAppUser, scopedSnapshots, effectiveViewDirectionId])
 
   const pendingDialogSnapshot =

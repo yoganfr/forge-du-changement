@@ -76,8 +76,7 @@ export default function SnapshotVersionDialog({
     snapshot!.status === 'draft' &&
     isFrozen &&
     !activeReviewSnapshot
-  const showNewVersionLink =
-    canCreateVersion && Boolean(snapshot) && snapshot!.status === 'draft' && isFrozen
+  const showNewVersionLink = canCreateVersion && Boolean(snapshot) && isFrozen
   const creating = mode === 'create' || !snapshot
 
   return (
