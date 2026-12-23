@@ -32,6 +32,8 @@ Exemples:
 ## Index des sessions
 
 - [Template session](./_template-session.md)
+- [2026-12-23 - Recette écran REF-7b.9](./2026-12-23-ref-7b.9-recette-ecran.md)
+- [2026-12-21 - REF-7b.9 écarts base ↔ règles de revue](./2026-12-21-ref-7b.9-ecarts-revue.md)
 - [2026-11-03 - Revue des parties prenantes](./2026-11-03-revue-parties-prenantes.md)
 - [2026-11-03 - Recette du masquage de revue](./2026-11-03-recette-masquage-revue.md)
 - [2026-11-01 - Commandes des mots-clés](./2026-11-01-commandes-mots-cles.md)
