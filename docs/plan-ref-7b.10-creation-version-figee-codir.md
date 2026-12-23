@@ -1,6 +1,6 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR, validation transversale et directions contributrices par identifiants
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 44 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 45 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -8,10 +8,10 @@ Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet 
 
 | Ligne | État |
 |---|---|
-| Story | révision 2, **en préparation** (revue critique écrite, ni approbation). La révision 1 était approuvée ; son approbation est suspendue par le changement de périmètre (réponses 8 à 12) et ne vaut pas pour la révision 2. |
+| Story | révision 2, **approuvée**. Phrase du 23 décembre 2026 : « J'approuve la story REF-7b.10, révision de story 2. » La révision 1 avait été approuvée ; son approbation est suspendue par le changement de périmètre et ne vaut pas pour la révision 2. |
 | Revue critique | **écrite pour la révision 2** — aucun blocage ouvert. Elle ne couvre pas la révision 1 (historique ci-dessous). Elle n'est pas l'approbation. |
 | Revue sensible | **écrite pour la révision 2** — aucun blocage ouvert. Exception de forme : réalisée par Pi sur demande explicite du PO (« Ici, par Pi », 23 décembre 2026). Elle n'est pas l'approbation. Le résultat de la révision 1 reste historique. |
-| Autorisation de planifier | **suspendue** : donnée pour la story révision 1 (« on peut plan »), à redonner pour la révision 2. |
+| Autorisation de planifier | **non donnée pour la révision 2** — l'autorisation de la révision 1 (« on peut plan ») est suspendue et ne couvre pas la révision 2. |
 | Plan technique | **révision 1 suspendu / historique** (rédigé pour la story révision 1 ; non autorisé pour le code). **Plan révision 2 non rédigé** — à écrire après revues et approbation de la story révision 2. |
 | Autorisation de coder | non donnée |
 
@@ -121,7 +121,7 @@ Réponses 1 à 12 consignées : rôles = CODIR + pilote ; le CODIR fige sa propr
 
 ### Questions ouvertes et blocages
 
-- **Aucun blocage de revue** : revues critique et sensible écrites pour la révision 2. **Blocage pour planifier la révision 2** : story révision 2 non approuvée et autorisation de planifier à redonner (l'approbation et l'autorisation de la révision 1 restent suspendues). **Plan révision 1 suspendu** (voir ci-dessous) ; **plan révision 2 non rédigé** ; aucune autorisation de coder.
+- **Aucun blocage de revue** : revues critique et sensible écrites pour la révision 2 ; story révision 2 **approuvée** (phrase citée). **Blocage pour planifier la révision 2** : autorisation de planifier non donnée pour la révision 2 (celle de la révision 1 reste suspendue). **Plan révision 1 suspendu** (voir ci-dessous) ; **plan révision 2 non rédigé** ; aucune autorisation de coder.
 - **Questions ouvertes** : aucune question métier ouverte. Points de mise en œuvre à traiter dans le plan révision 2 : table de liaison et reprise des données ; dérogation tracée (direction + contenu courant, remise à zéro ; réservée aux directions sans CODIR actif) ; stockage/empreinte des validations (inclure les liens de directions contributrices) et garantie base/API ; vue consolidée du pilote.
 
 ### Revue critique — révision 2
