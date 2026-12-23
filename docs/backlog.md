@@ -751,9 +751,10 @@ La trajectoire de référence est désormais la section **Priorisation produit �
 
 ### 24 décembre 2026 — Code + recette écran REF-7b.10
 
-Dernière mise à jour : **24 décembre 2026**, 00 h 44 (Europe/Paris)
+Dernière mise à jour : **24 décembre 2026**, 00 h 47 (Europe/Paris)
 
 #### Fait
+- **REF-7b.10 ✅ — lot historisé** (commits `c31e85c`, `b44ff61`, `52eb8a8`, `a84cf31`, `efe8413`, `f6a76c0`, `e9ef328`, `e59b59a`) ; historique de session : [`docs/history/2026-12-24-ref-7b.10-session.md`](history/2026-12-24-ref-7b.10-session.md).
 - **REF-7b.10 ✅** : code livré, déployé (Vercel READY), migrations appliquées (dont migration 2 après déploiement), **recette écran terminée le 24 décembre 2026** sur World Company (production Vercel) : CODIR crée sa version, co-owner Direction IT valide, figement 2/2, revue ouverte/fermée/rouverte, édition transverse partagée, immuabilité, contributeur sans action, dérogation tracée admin, pilote consolidé + validation 2/2, campagne pilote créateur. Voir [`docs/history/2026-12-24-ref-7b.10-recette-ecran.md`](history/2026-12-24-ref-7b.10-recette-ecran.md).
 - **Refonte UX pendant la recette** (demande PO : parcours caché dans des sous-menus, plus de fluidité avec popins) : bouton d'action contextuel visible en haut, bandeau d'état, popin unique en 2 modes (version / nouvelle version), sélecteur transverse compact, accordéon « Historique des versions & revue » allégé, mobile plein écran. Commits `a84cf31`, `efe8413`, `f6a76c0`, `e9ef328`.
 - Vérifications SQL complémentaires : roadmap sans projet transverse figée immédiatement (`ready: true`, `validation_completed_at` renseigné, `directions: []`) ; renommage de direction sans rupture des 2 liens.
