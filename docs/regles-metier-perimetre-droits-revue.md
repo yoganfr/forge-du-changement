@@ -18,7 +18,7 @@ Il applique la **décision du 1er novembre 2026 (16 h 19)** et **fusionne** les 
 
 Les règles de détail du cycle de revue (lifecycle reviewer, feedbacks, arbitrage, isolation, notifications, audit) restent dans `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ; ce document-ci en fixe la lecture alignée avec la doxa. Les statuts et priorités restent dans `docs/backlog.md`.
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 41 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 51 (Europe/Paris)
 
 ---
 
@@ -659,7 +659,7 @@ Règles reprises de `docs/# Règles métier — REF-7b.2 Cycle de revue feedback
 - **Après « Soumettre ma revue »** : aucun nouveau feedback ; décisions/propositions immuables ; réactions encore éditables tant que le snapshot est ouvert.
 - **Suppression (tranché le 21 déc. 2026)** : le reviewer peut supprimer ses **propres retours en brouillon** (avant soumission de sa revue) ; après soumission, il ne peut plus les supprimer lui-même. Superadmin et consultant conservent leur droit de suppression.
 - **Réouverture** : les décisions/propositions arbitrées ou en attente restent figées ; le reviewer peut créer de **nouvelles** propositions.
-- **CODIR owner** : **défini le 21 déc. 2026** comme l'auteur du snapshot (`created_by`) ayant le rôle `codir`. Cas normal : création et gestion par le CODIR. **Dépannage** (précision PO du 21 déc. 2026) : le consultant du dossier, l'admin de l'espace et le superadmin peuvent intervenir pour gérer la revue (campagne et participants). Les `pilote` et autres membres `codir` ne gèrent pas.
+- **Responsable de campagne** : l'auteur du snapshot (`created_by`) ayant le rôle `codir` (**CODIR owner**) **ou le rôle `pilote`** (décision du 23 décembre 2026 : le pilote qui a créé la version figée gère sa campagne à chaque étape — ouvrir la revue, inviter/retirer les participants non soumis, fermer/rouvrir, arbitrer). Cas normal : création et gestion par le CODIR ; un pilote qui fige gère sa campagne ; **dépannage** (précision PO du 21 déc. 2026) : le consultant du dossier, l'admin de l'espace et le superadmin peuvent intervenir pour gérer la revue (campagne et participants). Les autres membres `codir` ne gèrent pas ; un pilote ne gère pas la campagne créée par un CODIR.
 - **Fin de campagne** : **choix du 21 déc. 2026** — le bouton « Fermer la revue » garde son comportement actuel (le snapshot repasse `in_review → draft`, trace `snapshot_review_closed` ajoutée) ; le statut participant `closed` n'est pas utilisé dans le cycle actuel.
 - **Retrait d'un reviewer** : seulement tant que `status ≠ submitted` (pending ou draft).
 - **Isolation par défaut** : chaque reviewer ne voit que ses propres feedbacks et les réponses du CODIR à ses feedbacks. Le CODIR voit tous les feedbacks du snapshot. **Décision du 21 décembre 2026** : les options workspace de partage (propositions entre reviewers, réponses CODIR visibles à tous) et la hiérarchie profonde au-delà de 2 niveaux **ne sont pas implémentées maintenant** et sont reportées (à rouvrir plus tard). Fonctionnement actuel retenu : isolation stricte et 2 niveaux de réponse. La convention de trigramme reste réglée dans la fiche entreprise.
