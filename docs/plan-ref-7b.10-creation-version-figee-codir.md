@@ -1,6 +1,6 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR et validation transversale
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 24 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 25 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -27,6 +27,7 @@ Réponses obtenues le 23 décembre 2026 (elles ne valent ni approbation ni autor
 2. **Périmètre du droit CODIR et roadmap transverse.** Réponse libre : « sa propre roadmap et apporter sa validation sur une roadmap transversale. Pour valider une roadmap transversale, la validation CODIR doit avoir été apportée par tous les membres CODIR y contribuant (règle métier) ». Conséquence : un membre CODIR fige **sa propre roadmap** (pas celle d'un voisin) ; il apporte en plus sa **validation sur une roadmap transversale**, et la validation d'une roadmap transversale exige celle de **tous les membres CODIR qui y contribuent**. Cette règle n'est pas encore écrite dans `docs/regles-metier-perimetre-droits-revue.md` ni outillée ; le geste concret de validation reste à préciser.
 3. **Portée de la validation transversale.** Choix « Inclus dans REF-7b.10 » : la validation CODIR des roadmaps transversales fait partie de cette story ; elle est traitée avec le droit de figement.
 4. **Objet et moment de la validation transversale.** Réponse libre : « je parle de la validation sur l'élaboration de la roadmap pour la figer AVANT de la soumettre aux collaborateurs n-1 du CODIR ». La validation porte sur **l'élaboration de la roadmap transversale** et conditionne son **figement** : la roadmap transversale ne peut être figée qu'une fois que tous les CODIR qui y contribuent l'ont validée ; le figement précède la soumission aux N-1 (ouverture de la revue).
+5. **CODIR contributeurs.** Choix « CODIR des directions contributrices » : sur une roadmap transversale, les membres CODIR rattachés aux directions contributrices des projets transverses (`directions_contributrices`) sont ceux qui doivent valider l'élaboration.
 
 ### Problème
 
@@ -68,17 +69,16 @@ Le CODIR propriétaire de sa roadmap peut la figer lui-même et ouvrir sa revue,
 - Les rôles actuellement autorisés à créer une version figée (superadmin, admin de l'espace, consultant du dossier) restent inchangés.
 - Le CODIR créateur devient CODIR owner par la fonction `is_snapshot_owner` déjà en base, sans nouvelle fonction de droit.
 - La validation transversale porte sur **l'élaboration de la roadmap** et conditionne son **figement** : tous les CODIR contributeurs valident avant le figement, qui précède la soumission aux N-1 (ouverture de la revue). Une roadmap propre à un CODIR (non transverse) se fige sans cette validation collective.
-- Les CODIR « y contribuant » sont présumés être les membres `codir` rattachés aux directions contributrices (`directions_contributrices` des projets transverses présents sur la roadmap) — à confirmer.
+- Les CODIR « y contribuant » sont les membres `codir` rattachés aux directions contributrices (`directions_contributrices` des projets transverses présents sur la roadmap).
 - La roadmap transverse n'est pas un objet distinct en base aujourd'hui : un projet est marqué transverse et la version figée ne porte pas de direction ; la validation CODIR transversale demandée par la réponse 2 devra être représentée (objet, statut, condition « tous les CODIR contributeurs »).
 - L'affichage des erreurs en rouge clignotant relève des remarques d'affichage hors sujet.
 
 ### Points à valider
 
-Réponses 1 à 4 consignées : rôles = CODIR + pilote ; le CODIR fige sa propre roadmap ; la validation transversale est dans le périmètre ; elle porte sur l'élaboration et conditionne le figement avant la soumission aux N-1. Restent à préciser :
+Réponses 1 à 5 consignées : rôles = CODIR + pilote ; le CODIR fige sa propre roadmap ; la validation transversale est dans le périmètre ; elle porte sur l'élaboration et conditionne le figement avant la soumission aux N-1 ; les valideurs sont les CODIR des directions contributrices. Restent à préciser :
 
-1. **Qui sont « les membres CODIR y contribuant »** : les membres `codir` rattachés aux directions contributrices (`directions_contributrices`) des projets transverses présents sur la roadmap, ou une autre définition ?
-2. **Forme et durée de la validation** : chaque CODIR contributeur valide l'élaboration (geste dédié, statut par CODIR visible) ; le figement reste impossible tant que tous n'ont pas validé. Si la roadmap est modifiée après une validation, la validation est-elle remise à zéro ?
-3. **Mise en œuvre du « sa propre roadmap »** : la version figée ne porte pas de direction ; préciser au moment du plan comment limiter le droit à sa direction (ou si le filtrage écran suffit).
+1. **Forme et durée de la validation** : chaque CODIR contributeur valide l'élaboration (geste dédié, statut par CODIR visible) ; le figement reste impossible tant que tous n'ont pas validé. Si la roadmap est modifiée après une validation, la validation est-elle remise à zéro ?
+2. **Mise en œuvre du « sa propre roadmap »** : la version figée ne porte pas de direction ; préciser au moment du plan comment limiter le droit à sa direction (ou si le filtrage écran suffit).
 
 ### Incréments (proposés)
 
@@ -96,10 +96,10 @@ Réponses 1 à 4 consignées : rôles = CODIR + pilote ; le CODIR fige sa propre
 - Les rôles actuels (superadmin, admin de l'espace, consultant du dossier) créent toujours une version figée.
 - Un membre `codir` d'un autre espace ne peut pas créer de version figée dans cet espace (isolation entre entreprises).
 - Un `contributeur` ne peut pas créer de version figée (refus base).
-- Validation transversale (dans cette REF) : sur une roadmap transversale, le figement est refusé tant que tous les CODIR contributeurs n'ont pas validé l'élaboration ; il devient possible quand tous ont validé ; un seul CODIR contributeur manquant laisse le figement impossible.
+- Validation transversale (dans cette REF) : sur une roadmap transversale, le figement est refusé tant que tous les CODIR des directions contributrices n'ont pas validé l'élaboration ; il devient possible quand tous ont validé ; un seul CODIR contributeur manquant laisse le figement impossible.
 - Sur une roadmap propre à un CODIR (non transverse), le figement reste possible sans validation collective.
 
 ### Questions ouvertes et blocages
 
 - **Blocage de planification** : revue critique à écrire ; revue sensible requise (changement de droit) et pas de résultat disponible ; story non approuvée ; aucune autorisation de planifier.
-- **Questions ouvertes** : définition des CODIR « y contribuant » ; forme et durée de la validation (remise à zéro si la roadmap change après validation ?) ; mise en œuvre du « sa propre roadmap » (la version figée ne porte pas de direction).
+- **Questions ouvertes** : forme et durée de la validation transversale (remise à zéro si la roadmap change après validation ?) ; mise en œuvre du « sa propre roadmap » (la version figée ne porte pas de direction).
