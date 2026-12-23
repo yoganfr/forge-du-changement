@@ -1,6 +1,6 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR, validation transversale et directions contributrices par identifiants
 
-Dernière mise à jour : **24 décembre 2026**, 00 h 03 (Europe/Paris)
+Dernière mise à jour : **24 décembre 2026**, 00 h 05 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -12,8 +12,8 @@ Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet 
 | Revue critique | **écrite pour la révision 3** — aucun blocage ouvert. Les résultats des révisions 1 et 2 restent historiques. Elle n'est pas l'approbation. |
 | Revue sensible | **écrite pour la révision 3** — aucun blocage ouvert. Exception de forme : réalisée par Pi (référence unique du PO, sans autre agent). Elle n'est pas l'approbation. |
 | Autorisation de planifier | **donnée pour la révision 3**. Phrase du 24 décembre 2026 : « J'autorise la planification de REF-7b.10, révision de story 3. » (Les autorisations des révisions 1 et 2 restent suspendues.) |
-| Plan technique | **rédigé — révision 3**, ci-dessous. **Non autorisé pour le code.** Plans révisions 1 et 2 historiques et suspendus. |
-| Autorisation de coder | non donnée |
+| Plan technique | **rédigé — révision 3**, ci-dessous. **Autorisé pour le code.** Phrase du 24 décembre 2026 : « J'autorise le code de REF-7b.10, révision de story 3, révision de plan 3. » Plans révisions 1 et 2 historiques et suspendus. |
+| Autorisation de coder | **donnée pour la révision 3**. Phrase du 24 décembre 2026 : « J'autorise le code de REF-7b.10, révision de story 3, révision de plan 3. » |
 
 ### Origine
 
@@ -137,7 +137,7 @@ Réponses 1 à 17 consignées : rôles = CODIR + pilote ; le CODIR fige sa propr
 
 ### Questions ouvertes et blocages
 
-- **Aucun blocage ouvert** : revues critique et sensible écrites pour la révision 3 ; story révision 3 **approuvée** (phrase citée) ; autorisation de planifier la révision 3 **donnée** (phrase citée) ; **plan révision 3 rédigé** ci-dessous. **Autorisation de coder non donnée.**
+- **Aucun blocage ouvert** : revues critique et sensible écrites pour la révision 3 ; story révision 3 **approuvée** (phrase citée) ; autorisation de planifier la révision 3 **donnée** (phrase citée) ; **plan révision 3 rédigé** ci-dessous ; **code autorisé** (phrase citée du 24 décembre 2026).
 - **Questions ouvertes** : aucune question métier ouverte. Les points de mise en œuvre sont traités par le plan révision 3 ci-dessous.
 
 ### Revue critique — révision 3
@@ -226,7 +226,7 @@ Contrôle :
 
 ## Plan technique — révision 3
 
-Ce plan couvre la **story révision 3**. Il intègre les corrections demandées par le PO le 23 décembre 2026 (« le pilote doit avoir le droit d'intervenir à chaque étape » ; « ok pour intégrer les corrections ») et les précisions des 23 et 24 décembre 2026 (roadmap transversale co-détenue, validation = figement, co-owners éditeurs). **La planification de la révision 3 est autorisée** (phrase du 24 décembre 2026 : « J'autorise la planification de REF-7b.10, révision de story 3. »). **Non autorisé pour le code.** Il **complète et précise** le plan révision 2 (historique ci-dessous) : les volets et lots non cités restent valables tels quels.
+Ce plan couvre la **story révision 3**. Il intègre les corrections demandées par le PO le 23 décembre 2026 (« le pilote doit avoir le droit d'intervenir à chaque étape » ; « ok pour intégrer les corrections ») et les précisions des 23 et 24 décembre 2026 (roadmap transversale co-détenue, validation = figement, co-owners éditeurs). **La planification de la révision 3 est autorisée** (phrase du 24 décembre 2026 : « J'autorise la planification de REF-7b.10, révision de story 3. »). **Le code est autorisé** (phrase du 24 décembre 2026 : « J'autorise le code de REF-7b.10, révision de story 3, révision de plan 3. »). Il **complète et précise** le plan révision 2 (historique ci-dessous) : les volets et lots non cités restent valables tels quels.
 
 ### A. Corrections intégrées (écarts relevés à la revue du plan)
 
