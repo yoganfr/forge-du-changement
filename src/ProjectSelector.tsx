@@ -5,6 +5,7 @@ import {
   createProjet,
   getDirectionProjets,
   getWorkspaceDirections,
+  setProjetDirectionsContributrices,
   updateProjet,
 } from './lib/api'
 import { directionDisplayNamesMatch } from './lib/directionLabels'
@@ -258,7 +259,6 @@ function mapProjectToDbProjet(
     gains_quantitatifs: withDefaults.gains_quantitatifs ?? null,
     gains_qualitatifs: withDefaults.gains_qualitatifs || null,
     planning: withDefaults.planning,
-    directions_contributrices: withDefaults.contributorDirections,
     updated_at: new Date().toISOString(),
   } as Partial<DbProjet>
 }
@@ -654,8 +654,8 @@ function ProjectCard({
   coefs: Coefficients
   perimColor: string
   dgRank?: number
-  /** Directions métier du workspace (noms) pour co-pilotes — hors « ma direction ». */
-  contributorDirectionChoices: string[]
+  /** Directions métier du workspace (identifiants + noms) pour co-pilotes — hors « ma direction ». */
+  contributorDirectionChoices: Array<{ id: string; nom: string }>
   expanded: boolean
   onToggleExpand: () => void
   onToggleTransfo: () => void
@@ -728,12 +728,12 @@ function ProjectCard({
     })
   }
 
-  const toggleContributor = (label: string) => {
+  const toggleContributor = (directionId: string) => {
     setDraft((prev) => {
-      const has = prev.contributorDirections.includes(label)
+      const has = prev.contributorDirections.includes(directionId)
       const contributorDirections = has
-        ? prev.contributorDirections.filter((d) => d !== label)
-        : [...prev.contributorDirections, label]
+        ? prev.contributorDirections.filter((d) => d !== directionId)
+        : [...prev.contributorDirections, directionId]
       return { ...prev, contributorDirections }
     })
     setPilotageError(false)
@@ -1062,12 +1062,12 @@ function ProjectCard({
               <div className="contrib-pills">
                 {contributorDirectionChoices.map((dir) => (
                   <button
-                    key={dir}
+                    key={dir.id}
                     type="button"
-                    className={`contrib-pill ${draft.contributorDirections.includes(dir) ? 'contrib-pill--active' : ''}`}
-                    onClick={() => toggleContributor(dir)}
+                    className={`contrib-pill ${draft.contributorDirections.includes(dir.id) ? 'contrib-pill--active' : ''}`}
+                    onClick={() => toggleContributor(dir.id)}
                   >
-                    {dir}
+                    {dir.nom}
                   </button>
                 ))}
               </div>
@@ -1178,7 +1178,7 @@ function PerimetreView({
 }: {
   perimetre: Perimetre
   coefs: Coefficients
-  contributorDirectionChoices: string[]
+  contributorDirectionChoices: Array<{ id: string; nom: string }>
   expandedProjectId: string | null
   onExpandedChange: (id: string | null) => void
   onUpdateProject: (perimId: string, projId: string, updates: Partial<Project>) => Promise<void> | void
@@ -1397,8 +1397,10 @@ export default function ProjectSelector({
   const [showCoefs, setShowCoefs] = useState(false)
   const [syncLoading, setSyncLoading] = useState(false)
   const [syncError, setSyncError] = useState<string | null>(null)
-  /** Noms des directions métier (non transverses) du workspace — co-pilotes projet transverse. */
-  const [nonTransverseDirectionNames, setNonTransverseDirectionNames] = useState<string[]>([])
+  /** Directions métier (non transverses) du workspace — co-pilotes projet transverse. */
+  const [nonTransverseDirectionChoices, setNonTransverseDirectionChoices] = useState<
+    Array<{ id: string; nom: string }>
+  >([])
   /** CODIR / contributeur : vue liste locale ou projets avec au moins un co-pilote. */
   const [memberProjectScopeFilter, setMemberProjectScopeFilter] = useState<'local' | 'transverse'>('local')
   const effectiveMemberDirIdRef = useRef<string | null>(null)
@@ -1464,12 +1466,12 @@ export default function ProjectSelector({
 
         if (cancelled) return
 
-        setNonTransverseDirectionNames(
+        setNonTransverseDirectionChoices(
           directions
             .filter((d) => !d.is_transverse)
-            .map((d) => (d.nom ?? '').trim())
-            .filter(Boolean)
-            .sort((a, b) => a.localeCompare(b, 'fr')),
+            .map((d) => ({ id: d.id, nom: (d.nom ?? '').trim() }))
+            .filter((d) => Boolean(d.nom))
+            .sort((a, b) => a.nom.localeCompare(b.nom, 'fr')),
         )
 
         const effectiveMemberDirectionId = resolveEffectiveMemberDirectionId(
@@ -1509,7 +1511,7 @@ export default function ProjectSelector({
         setActiveId(nextActive)
       } catch (error) {
         if (cancelled) return
-        setNonTransverseDirectionNames([])
+        setNonTransverseDirectionChoices([])
         const message = typeof error === 'object' && error && 'message' in error
           ? String((error as { message?: unknown }).message ?? '')
           : ''
@@ -1533,10 +1535,13 @@ export default function ProjectSelector({
   const active = perimetres.find((p) => p.id === activeId) ?? perimetres[0]
 
   const copilotDirectionChoicesForForm = useMemo(() => {
+    if (memberDirectionId) {
+      return nonTransverseDirectionChoices.filter((d) => d.id !== memberDirectionId)
+    }
     const mine = memberDirectionName.trim()
-    if (!mine) return nonTransverseDirectionNames
-    return nonTransverseDirectionNames.filter((n) => !directionDisplayNamesMatch(mine, n))
-  }, [nonTransverseDirectionNames, memberDirectionName])
+    if (!mine) return nonTransverseDirectionChoices
+    return nonTransverseDirectionChoices.filter((d) => !directionDisplayNamesMatch(mine, d.nom))
+  }, [nonTransverseDirectionChoices, memberDirectionId, memberDirectionName])
 
   const displayPerimetre = useMemo(() => {
     if (!active) return null
@@ -1605,7 +1610,11 @@ export default function ProjectSelector({
         if (!pendingCreateRef.current[projId]) {
           pendingCreateRef.current[projId] = (async () => {
             const created = await createProjet(mapProjectToDbProjet(merged, resolvedPerimId, workspaceId))
-            const hydrated = mapDbProjetToProject(created as DbProjet)
+            await setProjetDirectionsContributrices(created.id, merged.contributorDirections ?? [])
+            const hydrated = mapDbProjetToProject({
+              ...(created as DbProjet),
+              directions_contributrices: merged.contributorDirections ?? [],
+            })
             setPerimetres((prev) =>
               prev.map((p) =>
                 p.id !== perimId ? p : {
@@ -1622,7 +1631,11 @@ export default function ProjectSelector({
         }
         const realId = await pendingCreateRef.current[projId]
         const updated = await updateProjet(realId, mapProjectToDbProjet(merged, resolvedPerimId, workspaceId))
-        const hydrated = mapDbProjetToProject(updated as DbProjet)
+        await setProjetDirectionsContributrices(realId, merged.contributorDirections ?? [])
+        const hydrated = mapDbProjetToProject({
+          ...(updated as DbProjet),
+          directions_contributrices: merged.contributorDirections ?? [],
+        })
         setPerimetres((prev) =>
           prev.map((p) =>
             p.id !== perimId ? p : {
@@ -1633,7 +1646,11 @@ export default function ProjectSelector({
         )
       } else {
         const updated = await updateProjet(merged.id, mapProjectToDbProjet(merged, resolvedPerimId, workspaceId))
-        const hydrated = mapDbProjetToProject(updated as DbProjet)
+        await setProjetDirectionsContributrices(merged.id, merged.contributorDirections ?? [])
+        const hydrated = mapDbProjetToProject({
+          ...(updated as DbProjet),
+          directions_contributrices: merged.contributorDirections ?? [],
+        })
         setPerimetres((prev) =>
           prev.map((p) =>
             p.id !== perimId ? p : {

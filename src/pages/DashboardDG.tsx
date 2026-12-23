@@ -125,6 +125,11 @@ export default function DashboardDG({
     void load()
   }, [load])
 
+  const directionNamesById = useMemo(
+    () => Object.fromEntries(directions.map((d) => [d.id, d.name])) as Record<string, string>,
+    [directions],
+  )
+
   const pendingByDirection = useMemo(() => {
     const groups: Array<{
       directionId: string
@@ -382,6 +387,7 @@ export default function DashboardDG({
                             globalScore={computeProjectScore(projet)}
                             mode="pending"
                             saving={savingId === projet.id}
+                            directionNames={directionNamesById}
                             onValidate={() => {
                               if (!canActOnDecideurValidation) return
                               setDecisionModal({ projetId: projet.id, projetNom: projet.nom, mode: 'validate' })
@@ -414,6 +420,7 @@ export default function DashboardDG({
                             globalScore={computeProjectScore(projet)}
                             mode="validated"
                             saving={savingId === projet.id}
+                            directionNames={directionNamesById}
                             onValidate={() => {}}
                             onRevoke={() => {
                               if (!canActOnDecideurValidation) return

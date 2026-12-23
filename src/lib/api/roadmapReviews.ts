@@ -180,6 +180,19 @@ export async function openSnapshotReview(params: {
   invitedByEmail?: string | null
   reviewDeadline?: string | null
 }): Promise<void> {
+  const { data: snapshotGuard, error: snapshotGuardError } = await supabase
+    .from('roadmap_snapshots')
+    .select('validation_completed_at')
+    .eq('id', params.snapshotId)
+    .maybeSingle()
+  if (snapshotGuardError) throw snapshotGuardError
+  if (!snapshotGuard) throw new Error('Version introuvable')
+  if (!(snapshotGuard as { validation_completed_at?: string | null }).validation_completed_at) {
+    throw new Error(
+      'Impossible d’ouvrir la revue : la version n’est pas figée (validations CODIR co-owners incomplètes).',
+    )
+  }
+
   const existing = await listSnapshotReviewers(params.snapshotId)
   const existingIds = new Set(existing.map((row) => row.user_id))
   const reviewerRows = params.reviewerUserIds

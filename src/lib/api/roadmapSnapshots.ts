@@ -1,33 +1,19 @@
 import { supabase } from '../supabase'
-import { resolveSessionAppUserId } from './sessionUser'
-
-async function resolveCurrentAppUser(): Promise<{ id: string | null; email: string | null }> {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession()
-  const email = session?.user?.email?.trim().toLowerCase() ?? null
-  if (!email) return { id: null, email: null }
-  const id = await resolveSessionAppUserId()
-  return { id, email }
-}
+import type { SnapshotValidationState } from './roadmapValidations'
 
 export type RoadmapSnapshotStatus = 'draft' | 'in_review' | 'closed'
-
-export type RoadmapSnapshotItemInput = {
-  kind: 'chantier' | 'jalon'
-  source_id: string
-  payload: Record<string, unknown>
-}
 
 export type RoadmapSnapshot = {
   id: string
   workspace_id: string
   projet_id: string | null
+  direction_id: string | null
   label: string
   status: RoadmapSnapshotStatus
   frozen_at: string
   closed_at: string | null
   review_deadline: string | null
+  validation_completed_at: string | null
   created_by: string | null
   created_by_email: string | null
   created_at: string
@@ -40,6 +26,11 @@ export type RoadmapSnapshotItem = {
   source_id: string
   payload: Record<string, unknown>
   created_at: string
+}
+
+export type RoadmapSnapshotCreateResult = {
+  snapshot: RoadmapSnapshot
+  validation: SnapshotValidationState
 }
 
 export async function listRoadmapSnapshots(workspaceId: string, projetId?: string | null): Promise<RoadmapSnapshot[]> {
@@ -75,55 +66,25 @@ export async function listRoadmapSnapshotItems(snapshotId: string): Promise<Road
   return (data ?? []) as RoadmapSnapshotItem[]
 }
 
+/**
+ * Crée une version figée par la fonction serveur atomique :
+ * le contenu (chantiers, jalons, parties prenantes) est construit côté serveur
+ * depuis les tables réelles ; aucun INSERT direct client n'est possible.
+ */
 export async function createRoadmapSnapshot(params: {
   workspaceId: string
+  directionId?: string | null
   projetId?: string | null
   label: string
-  status?: RoadmapSnapshotStatus
-  items: RoadmapSnapshotItemInput[]
-}): Promise<RoadmapSnapshot> {
-  const { id: created_by, email: created_by_email } = await resolveCurrentAppUser()
-  const { data: snapshot, error } = await supabase
-    .from('roadmap_snapshots')
-    .insert({
-      workspace_id: params.workspaceId,
-      projet_id: params.projetId ?? null,
-      label: params.label,
-      status: params.status ?? 'draft',
-      frozen_at: new Date().toISOString(),
-      created_by,
-      created_by_email,
-    })
-    .select('*')
-    .single()
-
-  if (error || !snapshot) throw error ?? new Error('Impossible de créer le snapshot roadmap')
-
-  if (params.items.length > 0) {
-    const { error: itemsError } = await supabase
-      .from('roadmap_snapshot_items')
-      .insert(
-        params.items.map((item) => ({
-          snapshot_id: snapshot.id,
-          kind: item.kind,
-          source_id: item.source_id,
-          payload: item.payload,
-        })),
-      )
-    if (itemsError) {
-      const { error: deleteError } = await supabase
-        .from('roadmap_snapshots')
-        .delete()
-        .eq('id', snapshot.id)
-      const itemMessage = itemsError.message?.trim() || 'contenu du figement refusé'
-      if (deleteError) {
-        throw new Error(
-          `Le figement a échoué (${itemMessage}). La version vide n’a pas pu être retirée (${deleteError.message?.trim() || 'suppression refusée'}).`,
-        )
-      }
-      throw new Error(itemMessage)
-    }
-  }
-
-  return snapshot as RoadmapSnapshot
+}): Promise<RoadmapSnapshotCreateResult> {
+  const { data, error } = await supabase.rpc('create_roadmap_snapshot_version', {
+    p_workspace_id: params.workspaceId,
+    p_direction_id: params.directionId ?? null,
+    p_projet_id: params.projetId ?? null,
+    p_label: params.label,
+  })
+  if (error) throw error
+  const result = data as RoadmapSnapshotCreateResult | null
+  if (!result?.snapshot) throw new Error('Impossible de créer le snapshot roadmap')
+  return result
 }

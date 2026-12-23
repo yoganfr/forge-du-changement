@@ -9,14 +9,15 @@ import {
   getChantierJalons,
   getJalonById,
   getJalonsByChantierIds,
-  getRaciChantiersByChantierIds,
   getJalonRaci,
   getProjetChantiers,
   getRoadmapEligibleProjects,
-  getRoadmapEligibleProjectsForRestrictedMember,
   getWorkspaceUsers,
   getWorkspaceDirections,
   getProjetsForWorkspace,
+  getSnapshotValidationState,
+  validateSnapshotVersion,
+  grantSnapshotValidationWaiver,
   insertAuditEvent,
   listSnapshotFeedbacks,
   listSnapshotReviewers,
@@ -65,6 +66,11 @@ import {
   syncKpiMirrorForParentJalon,
 } from './lib/kpiMirrorSync'
 import type { RoadmapSnapshot } from './lib/api/roadmapSnapshots'
+import type { SnapshotValidationState } from './lib/api/roadmapValidations'
+import {
+  canUserValidateSnapshot,
+  formatSnapshotValidationMessage,
+} from './lib/snapshotValidation'
 import { AXE_META, MSG_CHANTIER_DROP_INTERDIT_AXE_MESURE } from './lib/axeMeta'
 import './MaturityRoadmap.css'
 
@@ -186,6 +192,10 @@ export default function MaturityRoadmap({
   const [memberDirectionId, setMemberDirectionId] = useState<string | null>(null)
   const [memberDirectionName, setMemberDirectionName] = useState<string | null>(null)
   const [memberDirectionLabel, setMemberDirectionLabel] = useState<string | null>(null)
+  const [workspaceRoadmapProjects, setWorkspaceRoadmapProjects] = useState<Projet[]>([])
+  /** CODIR co-owner : direction porteuse dont il ouvre la roadmap transverse partagée. */
+  const [viewDirectionId, setViewDirectionId] = useState<string | null>(null)
+  const [validationState, setValidationState] = useState<SnapshotValidationState | null>(null)
   const [chantierModal, setChantierModal] = useState<{
     mode: 'create' | 'edit'
     chantierId: string | null
@@ -285,21 +295,34 @@ export default function MaturityRoadmap({
       setMemberDirectionLabel(dirLabel)
 
       const restrictsRoadmapPerimeter = Boolean(
-        appUser &&
-        (appUser.role === 'codir' ||
-          appUser.role === 'contributeur' ||
-          appUser.role === 'pilote'),
+        appUser && (appUser.role === 'codir' || appUser.role === 'contributeur'),
       )
 
+      const allEligible = await getRoadmapEligibleProjects(workspaceId)
+      setWorkspaceRoadmapProjects(allEligible)
+      const sharedExists =
+        appUser?.role === 'codir' && memberDirId
+          ? allEligible.some(
+              (p) =>
+                p.direction_id !== memberDirId &&
+                (p.directions_contributrices ?? []).includes(memberDirId),
+            )
+          : false
+      const effectiveViewDir = restrictsRoadmapPerimeter
+        ? (viewDirectionId ?? memberDirId)
+        : null
       const projects = restrictsRoadmapPerimeter
-        ? await getRoadmapEligibleProjectsForRestrictedMember(workspaceId, memberDirId)
-        : await getRoadmapEligibleProjects(workspaceId)
+        ? allEligible.filter((p) => p.direction_id === effectiveViewDir)
+        : allEligible
 
       if (projects.length === 0) {
         setRoadmapProjects([])
         setSelectedProjectIds([])
         setChantiers([])
         setJalonsByChantier({})
+        if (restrictsRoadmapPerimeter && sharedExists && effectiveViewDir === memberDirId) {
+          return
+        }
         setEligibleEmptyInfo(
           restrictsRoadmapPerimeter
             ? memberDirId
@@ -347,11 +370,69 @@ export default function MaturityRoadmap({
     } finally {
       setLoading(false)
     }
-  }, [workspaceId, focusProjetId])
+  }, [workspaceId, focusProjetId, viewDirectionId])
+
+  useEffect(() => {
+    setViewDirectionId(null)
+    setSnapshotFocusId('live')
+  }, [workspaceId])
 
   useEffect(() => {
     void loadAll()
   }, [loadAll])
+
+  const sharedTransverseDirections = useMemo(() => {
+    if (!currentAppUser || currentAppUser.role !== 'codir' || !memberDirectionId) return []
+    const map = new Map<string, string>()
+    for (const p of workspaceRoadmapProjects) {
+      if (!p.direction_id || p.direction_id === memberDirectionId) continue
+      if ((p.directions_contributrices ?? []).includes(memberDirectionId)) {
+        const nom = directions.find((d) => d.id === p.direction_id)?.nom ?? p.direction_id
+        map.set(p.direction_id, nom)
+      }
+    }
+    return [...map.entries()]
+      .map(([id, nom]) => ({ id, nom }))
+      .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+  }, [currentAppUser, memberDirectionId, workspaceRoadmapProjects, directions])
+
+  const scopedSnapshots = useMemo(() => {
+    if (!currentAppUser) return snapshots
+    if (currentAppUser.role !== 'codir' || !memberDirectionId) return snapshots
+    const allowed = new Set([
+      memberDirectionId,
+      ...sharedTransverseDirections.map((d) => d.id),
+    ])
+    return snapshots.filter((s) =>
+      s.direction_id ? allowed.has(s.direction_id) : s.created_by === currentAppUser.id,
+    )
+  }, [snapshots, currentAppUser, memberDirectionId, sharedTransverseDirections])
+
+  const effectiveViewDirectionId = viewDirectionId ?? memberDirectionId
+  const viewDirectionLabel = effectiveViewDirectionId
+    ? directions.find((d) => d.id === effectiveViewDirectionId)?.nom ?? null
+    : null
+  const isSharedTransverseView = Boolean(
+    viewDirectionId && memberDirectionId && viewDirectionId !== memberDirectionId,
+  )
+
+  useEffect(() => {
+    let cancelled = false
+    if (snapshotFocusId === 'live') {
+      setValidationState(null)
+      return
+    }
+    void getSnapshotValidationState(snapshotFocusId)
+      .then((state) => {
+        if (!cancelled) setValidationState(state)
+      })
+      .catch(() => {
+        if (!cancelled) setValidationState(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [snapshotFocusId, snapshots])
 
   useEffect(() => {
     let cancelled = false
@@ -644,10 +725,17 @@ export default function MaturityRoadmap({
 
   function handleOpenFreezeDialog() {
     if (snapshotSaving || readOnly) return
+    if (currentAppUser?.role === 'codir' && isSharedTransverseView) return
     const now = new Date()
     const monthLabel = now.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
-    const n = snapshots.length + 1
+    const n = scopedSnapshots.length + 1
     setFreezeRoadmapDialog({ suggestedLabel: `V${n} ${monthLabel}` })
+  }
+
+  async function reloadSnapshots() {
+    const list = await listRoadmapSnapshots(workspaceId)
+    setSnapshots(list)
+    return list
   }
 
   async function persistFreezeRoadmapSnapshot(label: string) {
@@ -655,36 +743,63 @@ export default function MaturityRoadmap({
     try {
       setSnapshotSaving(true)
       const selectedProjectId = selectedProjectIds.length === 1 ? selectedProjectIds[0] : null
-      const partiesByChantier = await getRaciChantiersByChantierIds(chantiers.map((chantier) => chantier.id))
-      const items = chantiers.flatMap((chantier) => {
-        const chantierPayload = {
-          kind: 'chantier' as const,
-          source_id: chantier.id,
-          payload: {
-            ...(chantier as unknown as Record<string, unknown>),
-            parties_prenantes: partiesByChantier[chantier.id] ?? [],
-          },
-        }
-        const jalonItems = (jalonsByChantier[chantier.id] ?? []).map((jalon) => ({
-          kind: 'jalon' as const,
-          source_id: jalon.id,
-          payload: jalon as unknown as Record<string, unknown>,
-        }))
-        return [chantierPayload, ...jalonItems]
-      })
-      const created = await createRoadmapSnapshot({
+      const directionId = currentAppUser?.role === 'codir' ? memberDirectionId : null
+      const result = await createRoadmapSnapshot({
         workspaceId,
+        directionId,
         projetId: selectedProjectId,
         label,
-        status: 'draft',
-        items,
       })
-      const list = await listRoadmapSnapshots(workspaceId)
-      setSnapshots(list)
-      setSnapshotFocusId(created.id)
-      setSnapshotFeedback(`Version figée : ${label}`)
+      await reloadSnapshots()
+      setSnapshotFocusId(result.snapshot.id)
+      setValidationState(result.validation)
+      if (result.validation.completed_at) {
+        setSnapshotFeedback(`Version figée : ${label}`)
+      } else {
+        setSnapshotFeedback(formatSnapshotValidationMessage(result.validation))
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Impossible de créer le snapshot roadmap'
+      setSnapshotFeedback(message)
+    } finally {
+      setSnapshotSaving(false)
+    }
+  }
+
+  async function handleValidateFocusedSnapshot() {
+    if (snapshotFocusId === 'live' || snapshotSaving) return
+    try {
+      setSnapshotSaving(true)
+      const state = await validateSnapshotVersion(snapshotFocusId)
+      setValidationState(state)
+      await reloadSnapshots()
+      setSnapshotFeedback(
+        state.completed_at
+          ? 'Validation enregistrée — version figée, prête pour la revue.'
+          : 'Validation enregistrée — en attente des autres CODIR co-owners.',
+      )
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Impossible de valider cette version'
+      setSnapshotFeedback(message)
+    } finally {
+      setSnapshotSaving(false)
+    }
+  }
+
+  async function handleGrantValidationWaiver(missingDirectionId: string) {
+    if (snapshotFocusId === 'live' || snapshotSaving) return
+    try {
+      setSnapshotSaving(true)
+      const state = await grantSnapshotValidationWaiver(snapshotFocusId, missingDirectionId)
+      setValidationState(state)
+      await reloadSnapshots()
+      setSnapshotFeedback(
+        state.completed_at
+          ? 'Dérogation tracée accordée — version figée, prête pour la revue.'
+          : 'Dérogation tracée accordée.',
+      )
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Impossible d’accorder la dérogation'
       setSnapshotFeedback(message)
     } finally {
       setSnapshotSaving(false)
@@ -694,12 +809,22 @@ export default function MaturityRoadmap({
   async function handleOpenReview() {
     if (readOnly || openingReview) return
     const snapshotId =
-      snapshotFocusId !== 'live' ? snapshotFocusId : (snapshots[0]?.id ?? null)
+      snapshotFocusId !== 'live'
+        ? snapshotFocusId
+        : (scopedSnapshots.find((s) => s.status === 'in_review')?.id ??
+            scopedSnapshots[0]?.id ??
+            null)
     if (!snapshotId) {
       setSnapshotFeedback('Figez d’abord une version de roadmap pour ouvrir une revue.')
       return
     }
     const snapshot = snapshots.find((item) => item.id === snapshotId)
+    if (snapshot && !snapshot.validation_completed_at) {
+      setSnapshotFeedback(
+        'Impossible d’ouvrir la revue : la version n’est pas figée (validations CODIR co-owners incomplètes).',
+      )
+      return
+    }
     try {
       setOpeningReview(true)
       const [items, projets] = await Promise.all([
@@ -867,8 +992,8 @@ export default function MaturityRoadmap({
 
   /** Snapshots dont la revue est encore ouverte (peut être > 1 si plusieurs figements + ouvertures). */
   const snapshotsInReview = useMemo(
-    () => snapshots.filter((s) => s.status === 'in_review'),
-    [snapshots],
+    () => scopedSnapshots.filter((s) => s.status === 'in_review'),
+    [scopedSnapshots],
   )
 
   /** Référence principale pour le bandeau : le plus récent en revue (liste déjà triée du plus récent au plus ancien). */
@@ -896,8 +1021,38 @@ export default function MaturityRoadmap({
     if (!snapshot || !currentAppUser) return false
     if (currentAppUser.is_platform_superadmin) return true
     if (currentAppUser.role === 'admin' || currentAppUser.role === 'consultant') return true
-    return currentAppUser.role === 'codir' && snapshot.created_by === currentAppUser.id
+    return (
+      (currentAppUser.role === 'codir' || currentAppUser.role === 'pilote') &&
+      snapshot.created_by === currentAppUser.id
+    )
   }
+
+  const focusedSnapshot =
+    snapshotFocusId !== 'live'
+      ? (scopedSnapshots.find((s) => s.id === snapshotFocusId) ?? null)
+      : null
+  const targetReviewSnapshot =
+    snapshotFocusId !== 'live' ? focusedSnapshot : (scopedSnapshots[0] ?? null)
+  const canGrantWaiver = Boolean(
+    currentAppUser &&
+      focusedSnapshot &&
+      focusedSnapshot.status === 'draft' &&
+      !focusedSnapshot.validation_completed_at &&
+      (currentAppUser.is_platform_superadmin ||
+        currentAppUser.role === 'admin' ||
+        currentAppUser.role === 'consultant'),
+  )
+  const canValidateFocused = canUserValidateSnapshot({
+    state: validationState,
+    userId: currentAppUser?.id ?? null,
+    memberDirectionId,
+    snapshotStatus: focusedSnapshot?.status ?? '',
+    snapshotCompletedAt: focusedSnapshot?.validation_completed_at ?? null,
+  })
+  const canCreateVersion = Boolean(
+    currentAppUser &&
+      !(currentAppUser.role === 'codir' && isSharedTransverseView),
+  )
 
   async function handleReopenReviewer(snapshotId: string, userId: string) {
     try {
@@ -922,7 +1077,7 @@ export default function MaturityRoadmap({
 
   async function handleCloseReview() {
     if (readOnly) return
-    const toClose = snapshots.filter((s) => s.status === 'in_review')
+    const toClose = scopedSnapshots.filter((s) => s.status === 'in_review')
     if (toClose.length === 0) return
     if (
       !window.confirm(
@@ -1008,37 +1163,86 @@ export default function MaturityRoadmap({
         ← Retour aux projets
       </button>
       <h1 className="mr-title">Maturity Roadmap</h1>
-      {(!readOnly || snapshots.length > 0) && (
+      {(!readOnly || scopedSnapshots.length > 0) && (
         <details className="mr-versions-accordion">
           <summary className="mr-versions-accordion__summary">Gestion des versions & revue</summary>
           <div className="mr-versions-accordion__body">
+            {!readOnly && currentAppUser?.role === 'codir' && (sharedTransverseDirections.length > 0 || isSharedTransverseView) && (
+              <div className="mr-panel" style={{ marginBottom: 12 }}>
+                <h3 style={{ margin: '0 0 8px' }}>Roadmaps transverses co-détenues</h3>
+                {isSharedTransverseView && (
+                  <p className="mr-muted" style={{ marginTop: 0 }}>
+                    Vous éditez la roadmap transverse partagée portée par{' '}
+                    <strong>{viewDirectionLabel ?? 'une autre direction'}</strong> — mêmes chantiers et jalons pour tous les co-owners.{' '}
+                    <button
+                      type="button"
+                      className="mr-toolbar__link"
+                      onClick={() => {
+                        setViewDirectionId(null)
+                        setSnapshotFocusId('live')
+                      }}
+                    >
+                      Revenir à ma roadmap
+                    </button>
+                  </p>
+                )}
+                {sharedTransverseDirections.length > 0 && (
+                  <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
+                    {sharedTransverseDirections.map((d) => (
+                      <li key={d.id}>
+                        <strong>{d.nom}</strong>{' '}
+                        <button
+                          type="button"
+                          className="mr-toolbar__link"
+                          disabled={viewDirectionId === d.id}
+                          onClick={() => {
+                            setViewDirectionId(d.id)
+                            setSnapshotFocusId('live')
+                          }}
+                        >
+                          {viewDirectionId === d.id ? 'Roadmap ouverte' : 'Ouvrir la roadmap transverse'}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             {!readOnly && (
               <div className="mr-snapshot-toolbar">
                 <div className="mr-snapshot-toolbar__top">
                   <div className="mr-snapshot-toolbar__actions">
-                    <button
-                      type="button"
-                      className="mr-btn-primary"
-                      onClick={() => handleOpenFreezeDialog()}
-                      disabled={snapshotSaving}
-                    >
-                      {snapshotSaving ? 'Figement…' : 'Figer la roadmap en cours'}
-                    </button>
+                    {canCreateVersion && (
+                      <button
+                        type="button"
+                        className="mr-btn-primary"
+                        onClick={() => handleOpenFreezeDialog()}
+                        disabled={snapshotSaving}
+                      >
+                        {snapshotSaving
+                          ? 'Figement…'
+                          : currentAppUser?.role === 'codir'
+                            ? 'Valider et figer la version'
+                            : 'Figer la roadmap en cours'}
+                      </button>
+                    )}
                     {activeReviewSnapshot ? (
                       <>
                         <span className="mr-review-status-badge">Revue en cours</span>
-                        <button
-                          type="button"
-                          className="mr-btn-review-close"
-                          onClick={() => {
-                            void handleCloseReview()
-                          }}
-                          disabled={snapshotSaving}
-                        >
-                          Fermer la revue
-                        </button>
+                        {canManageSnapshotReview(activeReviewSnapshot) && (
+                          <button
+                            type="button"
+                            className="mr-btn-review-close"
+                            onClick={() => {
+                              void handleCloseReview()
+                            }}
+                            disabled={snapshotSaving}
+                          >
+                            Fermer la revue
+                          </button>
+                        )}
                       </>
-                    ) : (
+                    ) : targetReviewSnapshot && canManageSnapshotReview(targetReviewSnapshot) ? (
                       <button
                         type="button"
                         className="mr-btn-open-review"
@@ -1048,12 +1252,12 @@ export default function MaturityRoadmap({
                         disabled={
                           snapshotSaving ||
                           openingReview ||
-                          (snapshotFocusId === 'live' ? snapshots.length === 0 : false)
+                          !targetReviewSnapshot.validation_completed_at
                         }
                       >
                         {openingReview ? 'Préparation…' : 'Ouvrir la revue'}
                       </button>
-                    )}
+                    ) : null}
                   </div>
                   <div className="mr-snapshot-toolbar__version">
                     <span id="mr-snapshot-version-label">Version roadmap</span>
@@ -1067,7 +1271,7 @@ export default function MaturityRoadmap({
                       }}
                     >
                       <option value="live">Roadmap en cours (édition)</option>
-                      {snapshots.map((s) => (
+                      {scopedSnapshots.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.label} · {snapshotStatusLabelFr(s.status)} ·{' '}
                           {new Date(s.created_at).toLocaleDateString('fr-FR')}
@@ -1091,6 +1295,62 @@ export default function MaturityRoadmap({
                     <span className="mr-snapshot-toolbar__feedback-slot" aria-hidden="true" />
                   )}
                 </div>
+                {focusedSnapshot && validationState && (
+                  <div className="mr-panel" style={{ marginBottom: 12 }}>
+                    <h3 style={{ margin: '0 0 8px' }}>Validation de la version</h3>
+                    <p className="mr-muted" style={{ marginTop: 0 }}>
+                      {formatSnapshotValidationMessage(validationState)}
+                    </p>
+                    {validationState.directions.length > 0 && (
+                      <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
+                        {validationState.directions.map((d) => (
+                          <li key={d.direction_id}>
+                            <strong>{d.direction_nom}</strong> ·{' '}
+                            {d.has_active_codir
+                              ? d.validators
+                                  .map((v) => {
+                                    const name =
+                                      [v.prenom, v.nom].filter(Boolean).join(' ').trim() ||
+                                      v.email ||
+                                      v.user_id
+                                    return `${name} (${v.validated ? 'validé' : 'en attente'})`
+                                  })
+                                  .join(', ')
+                              : d.waiver
+                                ? 'Aucun CODIR actif — dérogation tracée'
+                                : 'Aucun CODIR actif — dérogation requise'}
+                            {canGrantWaiver && !d.has_active_codir && !d.waiver && (
+                              <button
+                                type="button"
+                                className="mr-toolbar__link"
+                                style={{ marginLeft: 8 }}
+                                disabled={snapshotSaving}
+                                onClick={() => {
+                                  void handleGrantValidationWaiver(d.direction_id)
+                                }}
+                              >
+                                Accorder une dérogation tracée
+                              </button>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {canValidateFocused && (
+                      <button
+                        type="button"
+                        className="mr-btn-primary"
+                        style={{ marginTop: 8 }}
+                        disabled={snapshotSaving}
+                        onClick={() => {
+                          void handleValidateFocusedSnapshot()
+                        }}
+                      >
+                        Valider cette version
+                      </button>
+                    )}
+                  </div>
+                )}
                 {activeReviewSnapshot ? (
                   <div
                     className="mr-review-banner"
@@ -1149,11 +1409,11 @@ export default function MaturityRoadmap({
                 ) : null}
               </div>
             )}
-            {snapshots.length > 0 && (
+            {scopedSnapshots.length > 0 && (
               <div className="mr-recent-snapshots">
                 <p className="mr-recent-snapshots__title">Dernières versions figées</p>
                 <ul className="mr-recent-snapshots__list">
-                  {snapshots.slice(0, 3).map((s) => {
+                  {scopedSnapshots.slice(0, 3).map((s) => {
                     const n = reviewersBySnapshot[s.id] ?? 0
                     const created = new Date(s.created_at).toLocaleDateString('fr-FR', {
                       day: 'numeric',
@@ -1191,9 +1451,10 @@ export default function MaturityRoadmap({
       )}
       <div className="mr-help-block">
         <p className="mr-sub-lead">
-          {memberDirectionLabel ? (
+          {(viewDirectionLabel ?? memberDirectionLabel) ? (
             <>
-              Direction : <strong>{memberDirectionLabel}</strong>
+              Direction : <strong>{viewDirectionLabel ?? memberDirectionLabel}</strong>
+              {isSharedTransverseView ? ' (roadmap transverse co-détenue)' : ''}
               {' — '}
             </>
           ) : null}
@@ -1291,8 +1552,11 @@ export default function MaturityRoadmap({
       <div className="mr-toolbar">
         <div className="mr-toolbar__field mr-toolbar__field--projects-legend">
           <span className="mr-toolbar__label">Projets transformants affichés</span>
-          {memberDirectionLabel ? (
-            <span className="mr-toolbar__direction">Direction {memberDirectionLabel}</span>
+          {(viewDirectionLabel ?? memberDirectionLabel) ? (
+            <span className="mr-toolbar__direction">
+              Direction {viewDirectionLabel ?? memberDirectionLabel}
+              {isSharedTransverseView ? ' (co-détenue)' : ''}
+            </span>
           ) : null}
           <div
             className="mr-toolbar__projects-panel"
@@ -1420,7 +1684,7 @@ export default function MaturityRoadmap({
           }
           return null
         })()}
-        directionLabel={memberDirectionLabel}
+        directionLabel={viewDirectionLabel ?? memberDirectionLabel}
         readOnly={readOnly}
         saving={chantierSaving}
         onSubmit={async (projetId, nom) => {

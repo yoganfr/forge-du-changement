@@ -43,6 +43,7 @@ export {
   getDirectionProjets,
   getProjet,
   getProjetsForWorkspace,
+  setProjetDirectionsContributrices,
   updateProjet,
 } from './api/projets'
 export {
@@ -83,6 +84,19 @@ export {
   listRoadmapSnapshotItems,
   listRoadmapSnapshots,
 } from './api/roadmapSnapshots'
+export type {
+  RoadmapSnapshotCreateResult,
+} from './api/roadmapSnapshots'
+export {
+  getSnapshotValidationState,
+  validateSnapshotVersion,
+  grantSnapshotValidationWaiver,
+} from './api/roadmapValidations'
+export type {
+  SnapshotValidationDirection,
+  SnapshotValidationState,
+  SnapshotValidationValidator,
+} from './api/roadmapValidations'
 export {
   arbitrateFeedback,
   createReviewFeedback,

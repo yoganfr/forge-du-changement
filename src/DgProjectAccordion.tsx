@@ -118,6 +118,8 @@ type Props = {
   saving: boolean
   onValidate: () => void
   onRevoke: () => void
+  /** Noms des directions par identifiant (directions contributrices stockées par id). */
+  directionNames?: Record<string, string>
 }
 
 export default function DgProjectAccordion({
@@ -128,6 +130,7 @@ export default function DgProjectAccordion({
   saving,
   onValidate,
   onRevoke,
+  directionNames = {},
 }: Props) {
   const [open, setOpen] = useState(false)
   const planning: Record<string, boolean> = projet.planning ?? {}
@@ -264,7 +267,7 @@ export default function DgProjectAccordion({
               ) : (
                 <ul className="dg-proj__contrib-list">
                   {(projet.directions_contributrices ?? []).map((d) => (
-                    <li key={d}>{d}</li>
+                    <li key={d}>{directionNames[d] ?? d}</li>
                   ))}
                 </ul>
               )}
