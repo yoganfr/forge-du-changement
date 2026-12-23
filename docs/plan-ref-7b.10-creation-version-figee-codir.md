@@ -1,6 +1,6 @@
-# Story REF-7b.10 — Création d'une version figée par le CODIR
+# Story REF-7b.10 — Création d'une version figée par le CODIR et validation transversale
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 21 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 23 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -24,7 +24,8 @@ Recette écran de REF-7b.9 du 23 décembre 2026, étape 7. Le compte de test `re
 Réponses obtenues le 23 décembre 2026 (elles ne valent ni approbation ni autorisation) :
 
 1. **Rôles autorisés à créer une version figée.** Choix « CODIR + pilote » : en plus des rôles déjà autorisés (superadmin, admin de l'espace, consultant du dossier), le membre **CODIR** et le **pilote** peuvent créer une version figée de roadmap.
-2. **Périmètre du droit CODIR et roadmap transverse.** Réponse libre : « sa propre roadmap et apporter sa validation sur une roadmap transversale. Pour valider une roadmap transversale, la validation CODIR doit avoir été apportée par tous les membres CODIR y contribuant (règle métier) ». Conséquence : un membre CODIR fige **sa propre roadmap** (pas celle d'un voisin) ; il apporte en plus sa **validation sur une roadmap transversale**, et la validation d'une roadmap transversale exige celle de **tous les membres CODIR qui y contribuent**. Cette règle n'est pas encore écrite dans `docs/regles-metier-perimetre-droits-revue.md` ni outillée ; sa portée (sujet séparé ou inclus dans REF-7b.10) et le geste concret de validation restent à préciser.
+2. **Périmètre du droit CODIR et roadmap transverse.** Réponse libre : « sa propre roadmap et apporter sa validation sur une roadmap transversale. Pour valider une roadmap transversale, la validation CODIR doit avoir été apportée par tous les membres CODIR y contribuant (règle métier) ». Conséquence : un membre CODIR fige **sa propre roadmap** (pas celle d'un voisin) ; il apporte en plus sa **validation sur une roadmap transversale**, et la validation d'une roadmap transversale exige celle de **tous les membres CODIR qui y contribuent**. Cette règle n'est pas encore écrite dans `docs/regles-metier-perimetre-droits-revue.md` ni outillée ; le geste concret de validation reste à préciser.
+3. **Portée de la validation transversale.** Choix « Inclus dans REF-7b.10 » : la validation CODIR des roadmaps transversales fait partie de cette story ; elle est traitée avec le droit de figement.
 
 ### Problème
 
@@ -70,10 +71,10 @@ Le CODIR propriétaire de sa roadmap peut la figer lui-même et ouvrir sa revue,
 
 ### Points à valider
 
-Réponse 1 : tranchée (CODIR + pilote). Réponse 2 : « sa propre roadmap » tranché ; reste à préciser la **validation CODIR des roadmaps transverses** :
+Réponse 1 : tranchée (CODIR + pilote). Réponse 2 : « sa propre roadmap » tranché ; la validation transversale est dans le périmètre (réponse 3). Restent à préciser :
 
-1. **Portée de la validation transversale** : est-ce un sujet séparé (nouvelle story / nouvelle REF, règle à écrire dans la référence métier) ou doit-il être traité dans REF-7b.10 ?
-2. **Geste concret de validation** : ce que « apporter sa validation » veut dire dans le produit (action dédiée, statut sur la version figée, blocage de l'ouverture de la revue tant que tous les CODIR contributeurs n'ont pas validé) — à définir au moment de la story concernée.
+1. **Geste concret de validation transversale** : ce que « apporter sa validation » veut dire dans le produit — quand (avant l'ouverture de la revue, après, ou sans blocage) et où cela s'affiche.
+2. **Qui sont « les membres CODIR y contribuant »** : les CODIR des directions contributrices d'un projet transverse (`directions_contributrices`), ou les membres d'une direction transverse ?
 3. **Mise en œuvre du « sa propre roadmap »** : la version figée ne porte pas de direction ; préciser au moment du plan comment limiter le droit à sa direction (ou si le filtrage écran suffit).
 
 ### Incréments (proposés)
@@ -81,7 +82,7 @@ Réponse 1 : tranchée (CODIR + pilote). Réponse 2 : « sa propre roadmap » tr
 1. **Ouvrir la création de version figée** au membre CODIR (sa propre roadmap) et au pilote — snapshot et ses éléments — en conservant les rôles actuels (superadmin, admin de l'espace, consultant du dossier).
 2. **Le CODIR créateur reconnu comme CODIR owner** de sa campagne : réutiliser `is_snapshot_owner` / `can_manage_snapshot_review` déjà en base ; l'admin, le consultant et le superadmin restent en dépannage, les autres CODIR ne gèrent pas.
 3. **Parcours écran du CODIR** : figer sa roadmap puis ouvrir sa revue, sans message d'échec.
-4. **Validation CODIR transversale** (si retenue dans cette REF) : un CODIR contribuant à une roadmap transversale apporte sa validation ; la validation n'est acquise que par tous les CODIR contributeurs.
+4. **Validation CODIR transversale** (dans cette REF) : un CODIR contribuant à une roadmap transversale apporte sa validation ; la validation n'est acquise que par tous les CODIR contributeurs.
 
 ### Critères (vérifiables à l'écran, dans les données ou par test)
 
@@ -92,9 +93,9 @@ Réponse 1 : tranchée (CODIR + pilote). Réponse 2 : « sa propre roadmap » tr
 - Les rôles actuels (superadmin, admin de l'espace, consultant du dossier) créent toujours une version figée.
 - Un membre `codir` d'un autre espace ne peut pas créer de version figée dans cet espace (isolation entre entreprises).
 - Un `contributeur` ne peut pas créer de version figée (refus base).
-- Si la validation transversale est retenue dans cette REF : une roadmap transversale n'est validée qu'après la validation de tous les CODIR qui y contribuent ; un seul CODIR contributeur manquant laisse la roadmap non validée.
+- Validation transversale (dans cette REF) : une roadmap transversale n'est validée qu'après la validation de tous les CODIR qui y contribuent ; un seul CODIR contributeur manquant laisse la roadmap non validée.
 
 ### Questions ouvertes et blocages
 
 - **Blocage de planification** : revue critique à écrire ; revue sensible requise (changement de droit) et pas de résultat disponible ; story non approuvée ; aucune autorisation de planifier.
-- **Questions ouvertes** : portée de la validation CODIR transversale (sujet séparé ou inclus dans REF-7b.10) et geste concret de validation ; mise en œuvre du « sa propre roadmap » (la version figée ne porte pas de direction).
+- **Questions ouvertes** : geste concret de la validation CODIR transversale ; définition des CODIR « y contribuant » ; mise en œuvre du « sa propre roadmap » (la version figée ne porte pas de direction).
