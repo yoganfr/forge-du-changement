@@ -1,18 +1,18 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR et validation transversale
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 33 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 41 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
-## Story — révision 1
+## Story — révision 2
 
 | Ligne | État |
 |---|---|
-| Story | révision 1, **approuvée**. Phrase du 23 décembre 2026 : « J'approuve la story REF-7b.10, révision de story 1. » |
-| Revue critique | **écrite pour la révision 1** — aucun blocage ouvert. Elle n'est pas l'approbation. |
-| Revue sensible | **écrite pour la révision 1** — aucun blocage ouvert. Exception de forme : réalisée par Pi sur demande explicite du PO (« Ici, par Pi », 23 décembre 2026). Elle n'est pas l'approbation. |
-| Autorisation de planifier | **donnée** pour la story révision 1. Phrase du 23 décembre 2026 (même message que l'approbation, nommant REF-7b.10 et la révision de story 1) : « on peut plan ». |
-| Plan technique | **rédigé — révision 1**, ci-dessous. Non autorisé pour le code. |
+| Story | révision 2, **en préparation** (ni revue, ni approbation). La révision 1 était approuvée ; son approbation est suspendue par le changement de périmètre (réponses 8 à 12) et ne vaut pas pour la révision 2. |
+| Revue critique | **à actualiser pour la révision 2** — le résultat de la révision 1 reste historique et ne couvre pas la révision 2. |
+| Revue sensible | **requise et à actualiser pour la révision 2** (droit + transverse + nouvel accès pilote + dérogation tracée) ; **pas de résultat disponible** pour la révision 2 → blocage pour planifier. Le résultat de la révision 1 reste historique. |
+| Autorisation de planifier | **suspendue** : donnée pour la story révision 1 (« on peut plan »), à redonner pour la révision 2. |
+| Plan technique | **révision 1 suspendu / historique** (rédigé pour la story révision 1 ; non autorisé pour le code). **Plan révision 2 non rédigé** — à écrire après revues et approbation de la story révision 2. |
 | Autorisation de coder | non donnée |
 
 ### Origine
@@ -30,14 +30,19 @@ Réponses obtenues le 23 décembre 2026 (elles ne valent ni approbation ni autor
 5. **CODIR contributeurs.** Choix « CODIR des directions contributrices » : sur une roadmap transversale, les membres CODIR rattachés aux directions contributrices des projets transverses (`directions_contributrices`) sont ceux qui doivent valider l'élaboration.
 6. **Revalidation.** Choix « Oui, toute modification remet à zéro » : dès que le contenu de la roadmap transversale change après une validation (ajout, modification ou retrait d'un chantier, jalon ou projet), les validations déjà données sont remises à zéro et tous les CODIR contributeurs doivent revalider avant de figer.
 7. **Notion de projet transverse / roadmap transversale.** Précision libre : « en fait "projets transverses" dans le sélecteur n'est pas une direction spéciale mais la notification que le projet ne concerne pas une Direction seulement mais minimum deux (donc en transversalité) ». Conséquence : un projet est transverse dès qu'il a au moins une direction co-pilote (`directions_contributrices` non vide — même critère que `ProjectSelector` et `buildReviewAudience`) ; une roadmap est transversale dès qu'elle contient au moins un tel projet ; les valideurs sont les membres CODIR des directions contributrices de ces projets.
+8. **Stockage des directions contributrices (question de vigilance 1).** Question du PO : « quel est le meilleur standard en la matière à l'heure actuelle sur des saas équivalent du marché ? » — Réponse : identifiants stables + table de liaison, jamais le nom comme clé. Choix du PO : **migrer vers les identifiants dans REF-7b.10** — table de liaison par identifiants (`projet_directions_contributrices`), reprise des données existantes, sélecteur de projets et audience de revue adaptés.
+9. **Noms orphelins (question de vigilance 2).** Choix « 1 » : **créer la direction manquante** pour chaque nom de direction contributrice sans direction correspondante (ex. « Direction IT » chez World Company), puis rattacher l'entrée à son identifiant. Précision du PO : « toute la base n'est qu'une base de test, ce ne sont pas de vraies données client ».
+10. **Direction co-pilote sans CODIR actif (question de vigilance 3).** Choix : **bloquer avec dérogation tracée**. Le figement reste refusé tant qu'une direction contributrice n'a pas au moins un **CODIR actif** ; l'admin de l'espace, le consultant du dossier ou le superadmin peut accorder une dérogation exceptionnelle, tracée (qui, quand, quelle direction).
+11. **Périmètre du pilote (question de vigilance 4).** Choix « Aligner le pilote sur la règle » : le pilote voit et peut modifier **toutes les roadmaps de son entreprise** (comme la règle le dit) et peut donc figer toutes les roadmaps de son espace ; son écran n'est plus restreint à sa direction. Changement de comportement et de périmètre → story révision 2.
+12. **CODIR porteur (question de vigilance 5).** Réponse libre : « par définition, si c'est une roadmap transversale, toutes les directions et leurs représentants humains CODIR sont co-porteuses de cette roadmap transverse ». Conséquence : la validation transversale exige l'accord des CODIR actifs de **toutes les directions co-porteuses** — direction porteuse comprise — et une direction co-porteuse sans CODIR actif déclenche le blocage avec dérogation tracée.
 
 ### Problème
 
-L'écran de la roadmap propose le bouton « Figer la roadmap en cours » à tout utilisateur qui édite la roadmap, y compris au membre CODIR. Mais la base refuse l'enregistrement : la création de la version figée est réservée en pratique à superadmin, admin de l'espace et consultant du dossier. Le cas normal métier — le CODIR fige sa roadmap et ouvre sa revue — échoue donc sans intervention d'un admin ou d'un consultant.
+L'écran de la roadmap propose le bouton « Figer la roadmap en cours » à tout utilisateur qui édite la roadmap, y compris au membre CODIR. Mais la base refuse l'enregistrement : la création de la version figée est réservée en pratique à superadmin, admin de l'espace et consultant du dossier. Le cas normal métier — le CODIR fige sa roadmap et ouvre sa revue — échoue donc sans intervention d'un admin ou d'un consultant. S'y ajoutent deux écarts constatés le 23 décembre 2026 : le pilote, qui doit voir toutes les roadmaps de l'entreprise, est restreint à sa direction à l'écran ; les directions contributrices d'un projet transverse sont stockées par **nom** et non par identifiant (risque de lien perdu au renommage, entrées orphelines sans direction correspondante).
 
 ### Valeur
 
-Le CODIR propriétaire de sa roadmap peut la figer lui-même et ouvrir sa revue, comme la méthodologie le prévoit ; l'admin de l'espace, le consultant du dossier et le superadmin restent en soutien / dépannage. Le parcours normal du cycle de revue devient faisable de bout en bout par le CODIR.
+Le CODIR propriétaire de sa roadmap peut la figer lui-même et ouvrir sa revue, comme la méthodologie le prévoit ; le pilote voit et fige toutes les roadmaps de son entreprise ; une roadmap transversale n'est figée qu'après validation de **toutes les directions co-porteuses** par leurs CODIR actifs (ou dérogation tracée), avec un lien aux directions fiables par identifiant. L'admin de l'espace, le consultant du dossier et le superadmin restent en soutien / dépannage. Le parcours normal du cycle de revue devient faisable de bout en bout par le CODIR.
 
 ### Faits sourcés
 
@@ -62,56 +67,65 @@ Le CODIR propriétaire de sa roadmap peut la figer lui-même et ouvrir sa revue,
 - **Code lu le 23 décembre 2026** :
   - `src/lib/api/roadmapSnapshots.ts` (`createRoadmapSnapshot`) : insère d'abord `roadmap_snapshots` (`status: 'draft'`, `frozen_at`, `created_by`, `created_by_email`), puis les `roadmap_snapshot_items` ; si le snapshot échoue, message `Impossible de créer le snapshot roadmap` ; si les items échouent, tente une suppression du snapshot vide (refusée elle aussi faute de policy DELETE) et remonte le message d'erreur des items.
   - `src/MaturityRoadmap.tsx` : bouton « Figer la roadmap en cours » visible pour tout utilisateur non `readOnly` ; `canManageSnapshotReview` = superadmin, admin, consultant, ou `codir` dont `created_by === currentAppUser.id` ; `src/App.tsx` ouvre `MaturityRoadmap` sans `readOnly` (le bouton est donc bien proposé au CODIR).
-  - `src/ProjectSelector.tsx` : « Projet transverse dès qu'au moins une direction co-pilote est sélectionnée (même périmètre DB) » (`directions_contributrices` non vide) ; « Projets transverses » est un filtre d'affichage, pas une direction spéciale. `src/lib/openReviewAudience.ts` : une version est dite transverse dès qu'un projet de la version figée a `directions_contributrices` non vide. `src/MaturityRoadmap.tsx` : le périmètre roadmap est restreint à `users.direction_id` pour `codir`, `contributeur` et `pilote` (`resolveMemberDirectionId`, `getRoadmapEligibleProjectsForRestrictedMember`).
+  - `src/ProjectSelector.tsx` : « Projet transverse dès qu'au moins une direction co-pilote est sélectionnée (même périmètre DB) » (`directions_contributrices` non vide) ; « Projets transverses » est un filtre d'affichage, pas une direction spéciale. `src/lib/openReviewAudience.ts` : une version est dite transverse dès qu'un projet de la version figée a `directions_contributrices` non vide. `src/MaturityRoadmap.tsx` : le périmètre roadmap est restreint à `users.direction_id` pour `codir`, `contributeur` et `pilote` (`resolveMemberDirectionId`, `getRoadmapEligibleProjectsForRestrictedMember`) — écart avec la règle du pilote (« voit et peut modifier toutes les roadmaps de l'entreprise »).
+  - `projets.directions_contributrices` est un jsonb de **noms** de directions (constaté en base : deux projets de « Ma direction » listent « Direction IT », alors qu'aucune direction de ce nom n'existe dans cet espace) ; la direction `Projets transverses` (`is_transverse = true`) existe à part dans le sélecteur. `src/ProjectSelector.tsx` enregistre et relit ces noms (sélection de directions co-pilotes par nom).
+- **Sécurité** : toute nouvelle table ou colonne sensible (table de liaison des directions contributrices, validations, dérogations, `roadmap_snapshots.direction_id`) devra avoir ses policies RLS explicites et son retour arrière SQL dans la migration (`docs/regles-securite-codage.md`).
   - L'erreur s'affiche aujourd'hui dans la ligne de retour de la barre des versions (`snapshotFeedback`), pas encore en rouge clignotant (remarque d'affichage relevée en recette, traitée séparément).
 - **Base ↔ règles** : `docs/regles-metier-perimetre-droits-revue.md` §24 définit le CODIR owner par `created_by` + rôle `codir`, ce que la base porte déjà avec `is_snapshot_owner` ; seule l'entrée en matière (création du snapshot et de ses éléments) lui est fermée.
 
 ### Hypothèses (restantes)
 
-- Un membre CODIR fige **sa propre roadmap** (celle de sa direction), pas celle d'un autre CODIR ; le **pilote** fige la roadmap qu'il voit à l'écran (aujourd'hui restreint à `users.direction_id` comme CODIR/contributeur).
-- Un projet est **transverse** dès qu'il a au moins une direction co-pilote (`directions_contributrices` non vide) ; une **roadmap transversale** est une roadmap contenant au moins un projet transverse. Les valideurs sont tous les membres `codir` des directions contributrices (`users.direction_id` dans `directions_contributrices`).
+- Un membre CODIR fige **sa propre roadmap** (celle de sa direction), pas celle d'un autre CODIR ; le **pilote** voit et peut modifier **toutes les roadmaps de son entreprise** (aligné sur la règle) et fige la vue consolidée de son espace.
+- Les directions contributrices d'un projet transverse sont stockées par **identifiants** (table de liaison) ; la transversalité d'un projet se lit sur la présence d'au moins une direction co-pilote.
+- Une **roadmap transversale** est une roadmap contenant au moins un projet transverse. Ses directions co-porteuses = direction porteuse + directions co-pilotes. Les valideurs sont **tous les membres `codir` actifs** de ces directions.
 - La validation collective conditionne le figement d'une roadmap transversale **pour tout rôle autorisé à figer** (CODIR, pilote, admin de l'espace, consultant du dossier, superadmin).
-- Il n'existe pas de table « roadmap transversale » : la transversalité se lit sur les projets (`directions_contributrices`) ; le stockage des validations et leur remise à zéro sont à définir au plan.
+- Une direction co-porteuse **sans CODIR actif bloque le figement** ; une dérogation exceptionnelle peut être accordée par l'admin de l'espace, le consultant du dossier ou le superadmin, avec trace (qui, quand, direction).
 - Les rôles actuellement autorisés à créer une version figée (superadmin, admin de l'espace, consultant du dossier) restent inchangés.
 - Le CODIR créateur devient CODIR owner par la fonction `is_snapshot_owner` déjà en base, sans nouvelle fonction de droit.
+- Les noms orphelins de directions contributrices créent la direction manquante dans l'entreprise (base de test sans vraies données client).
 - L'affichage des erreurs en rouge clignotant relève des remarques d'affichage hors sujet.
 
 ### Points à valider
 
-Réponses 1 à 7 consignées : rôles = CODIR + pilote ; le CODIR fige sa propre roadmap ; validation transversale dans le périmètre, portant sur l'élaboration avant figement et avant soumission aux N-1 ; valideurs = CODIR des directions contributrices ; remise à zéro à toute modification ; transversalité lue sur `directions_contributrices`. Plus aucune question métier ouverte ; reste à régler au plan :
+Réponses 1 à 12 consignées : rôles = CODIR + pilote ; le CODIR fige sa propre roadmap ; le pilote voit et fige toutes les roadmaps de son entreprise ; validation transversale portée par toutes les directions co-porteuses et leurs CODIR actifs, avant le figement et avant la soumission aux N-1 ; directions contributrices par identifiants (migration + création des directions manquantes) ; une direction co-porteuse sans CODIR actif bloque, sauf dérogation tracée ; remise à zéro à toute modification. Plus aucune question métier ouverte ; restent des points de mise en œuvre à traiter au plan révision 2 :
 
-1. **Stockage des validations transversales et remise à zéro** : pas de table dédiée aujourd'hui ; définir au plan l'objet (par direction / CODIR / roadmap) et ce qui déclenche la remise à zéro.
-2. **Mise en œuvre du « sa propre roadmap »** : la version figée ne porte pas de direction ; garantir côté base/API que le CODIR ne fige que sa direction (critère ajouté).
+1. **Table de liaison et reprise des données** : schéma, conversion noms → identifiants, création des directions manquantes, adaptation du sélecteur de projets et de l'audience de revue.
+2. **Dérogation tracée** : périmètre (direction + contenu), rôles autorisés, trace d'audit, remise à zéro éventuelle.
+3. **Stockage des validations, empreinte et garantie base/API** que le CODIR ne fige que sa direction.
+4. **Vue consolidée du pilote** : tous les projets éligibles de l'espace, figement sans direction propre.
 
 ### Incréments (proposés)
 
-1. **Ouvrir la création de version figée** au membre CODIR (sa propre roadmap) et au pilote — snapshot et ses éléments — en conservant les rôles actuels (superadmin, admin de l'espace, consultant du dossier).
+1. **Ouvrir la création de version figée** au membre CODIR (sa propre roadmap) et au pilote (toutes les roadmaps de son entreprise, vue consolidée) — snapshot et ses éléments — en conservant les rôles actuels (superadmin, admin de l'espace, consultant du dossier).
 2. **Le CODIR créateur reconnu comme CODIR owner** de sa campagne : réutiliser `is_snapshot_owner` / `can_manage_snapshot_review` déjà en base ; l'admin, le consultant et le superadmin restent en dépannage, les autres CODIR ne gèrent pas.
-3. **Parcours écran du CODIR** : figer sa roadmap puis ouvrir sa revue, sans message d'échec.
-4. **Validation CODIR transversale avant figement** (dans cette REF) : pour une roadmap contenant au moins un projet transverse, chaque CODIR des directions contributrices valide l'élaboration ; tant que tous n'ont pas validé, le figement est refusé pour tout rôle ; toute modification du contenu remet les validations à zéro ; une fois toutes les validations acquises, figement puis ouverture de la revue vers les N-1.
+3. **Parcours écran du CODIR** : figer sa roadmap puis ouvrir sa revue, sans message d'échec. **Écran pilote** : vue consolidée des roadmaps de son entreprise (tous les projets éligibles).
+4. **Directions contributrices par identifiants** : table de liaison, reprise des projets existants (noms → identifiants, création des directions manquantes), sélecteur de projets et audience de revue adaptés.
+5. **Validation transversale avant figement** : pour une roadmap contenant au moins un projet transverse, les CODIR actifs de toutes les directions co-porteuses (porteuse comprise) valident l'élaboration ; une direction sans CODIR actif bloque, sauf **dérogation tracée** (admin de l'espace, consultant du dossier, superadmin) ; toute modification du contenu remet les validations à zéro ; une fois complètes, figement puis ouverture de la revue vers les N-1.
 
 ### Critères (vérifiables à l'écran, dans les données ou par test)
 
 - Un membre `codir` connecté sur son espace clique « Figer la roadmap en cours » sur sa roadmap : la version figée et ses éléments sont enregistrés en base ; plus de message « Impossible de créer le snapshot roadmap ».
 - Le CODIR créateur peut ensuite ouvrir sa revue, inviter des participants, puis fermer / rouvrir sa campagne (comportement déjà porté par `can_manage_snapshot_review`).
 - Un autre membre `codir` du même espace, non créateur, ne gère pas la campagne (mêmes règles que celles livrées par REF-7b.9).
-- Un `pilote` peut créer une version figée de roadmap.
+- Un `pilote` voit toutes les roadmaps de son entreprise à l'écran et peut créer une version figée de n'importe laquelle de ces roadmaps ; il ne voit aucune roadmap d'une autre entreprise.
 - Un membre `codir` ne peut pas créer une version figée contenant des éléments hors de sa direction (refus côté base/API, pas seulement bouton masqué).
 - Les rôles actuels (superadmin, admin de l'espace, consultant du dossier) créent toujours une version figée.
 - Un membre `codir` d'un autre espace ne peut pas créer de version figée dans cet espace (isolation entre entreprises).
 - Un `contributeur` ne peut pas créer de version figée (refus base).
-- Validation transversale (dans cette REF) : sur une roadmap transversale, le figement est refusé à tout rôle autorisé (y compris pilote, admin, consultant, superadmin) tant que tous les CODIR des directions contributrices n'ont pas validé l'élaboration ; il devient possible quand tous ont validé ; un seul CODIR contributeur manquant laisse le figement impossible.
-- Après une validation, toute modification de la roadmap transversale (ajout, modification ou retrait d'un chantier, d'un jalon ou d'un projet) remet les validations à zéro : le figement redevient impossible tant que tous les CODIR contributeurs n'ont pas revalidé.
+- Les directions contributrices d'un projet sont lues par identifiant (table de liaison) ; les projets existants avec un nom orphelin ont leur direction créée et sont liés ; renommer une direction ne casse pas le lien ; le sélecteur de projets et la fenêtre « Ouvrir la revue » fonctionnent avec ces identifiants.
+- Validation transversale (dans cette REF) : sur une roadmap transversale, le figement est refusé à tout rôle autorisé (y compris pilote, admin, consultant, superadmin) tant que tous les CODIR actifs des directions co-porteuses (porteuse comprise) n'ont pas validé l'élaboration ; il devient possible quand tous ont validé ; un seul CODIR co-porteur manquant laisse le figement impossible.
+- Une direction co-porteuse sans CODIR actif bloque le figement ; l'admin de l'espace, le consultant du dossier ou le superadmin peut accorder une dérogation tracée (qui, quand, direction) qui débloque cette validation manquante ; un contributeur ou un CODIR ne peut pas accorder de dérogation ; la dérogation est tracée dans `audit_events`.
+- Après une validation, toute modification de la roadmap transversale (ajout, modification ou retrait d'un chantier, d'un jalon ou d'un projet) remet les validations à zéro : le figement redevient impossible tant que tous les CODIR concernés n'ont pas revalidé.
 - Sur une roadmap sans projet transverse, le figement reste possible sans validation collective.
 
 ### Questions ouvertes et blocages
 
-- **Aucun blocage ouvert** : revues critique et sensible écrites, story révision 1 approuvée (phrase citée), plan révision 1 rédigé ci-dessous, autorisation de planifier citée. **Autorisation de coder non donnée.**
-- **Questions ouvertes** : aucune question métier ouverte. Les deux points de mise en œuvre (stockage des validations et remise à zéro ; garantie base/API que le CODIR ne fige que sa direction) sont traités par le plan ci-dessous.
+- **Blocage pour planifier la révision 2** : revue critique à actualiser, revue sensible requise et pas de résultat disponible pour la révision 2 ; story révision 2 non approuvée ; autorisation de planifier à redonner. **Plan révision 1 suspendu** (voir ci-dessous) ; **plan révision 2 non rédigé** ; aucune autorisation de coder.
+- **Questions ouvertes** : aucune question métier ouverte. Points de mise en œuvre à traiter dans le plan révision 2 : table de liaison et reprise des données ; dérogation tracée (périmètre, rôles, trace, remise à zéro) ; stockage/empreinte des validations et garantie base/API ; vue consolidée du pilote.
 
-### Revue critique — révision 1
+### Revue critique — révision 1 (historique)
 
-Résultat : **aucun blocage**. La story révision 1 peut être soumise à l'approbation, puis à la revue sensible (obligatoire : droit + transverse). Cette revue ne l'approuve pas.
+Résultat : **aucun blocage pour la révision 1**. Ne couvre pas la révision 2 (à actualiser : pilote toutes roadmaps, directions contributrices par identifiants, blocage sans CODIR actif + dérogation tracée, co-portage). La story révision 1 peut être soumise à l'approbation, puis à la revue sensible (obligatoire : droit + transverse). Cette revue ne l'approuve pas.
 
 Contrôle :
 - Les 7 réponses du PO (dont la précision sur « Projets transverses ») sont tracées, sans accord implicite.
@@ -121,9 +135,9 @@ Contrôle :
 - Points laissés à la revue sensible : nouvelles règles d'écriture en base (INSERT snapshot + items ; stockage des validations transversales et remise à zéro), isolation entre entreprises, portée du droit pour les rôles de dépannage.
 - Limites hors périmètre : interface et affichage des erreurs en rouge clignotant, déplacement du workflow CODIR dans l'onglet « Feedbacks Roadmap », refonte graphique (remarques d'affichage de recette).
 
-### Revue sensible — révision 1
+### Revue sensible — révision 1 (historique)
 
-Résultat : **aucun blocage** de droits, d'isolation entre entreprises ou de règle transverse. Cette revue ne vaut pas approbation. Exception de forme : la règle demande une conversation distincte ; le PO a demandé explicitement à Pi de la faire ici le 23 décembre 2026 (« Ici, par Pi »), Pi étant sa référence unique et sans second agent disponible.
+Résultat : **aucun blocage pour la révision 1** de droits, d'isolation entre entreprises ou de règle transverse. Ne couvre pas la révision 2 (à refaire : nouvel accès pilote, table de liaison par identifiants, dérogation tracée, blocage sans CODIR actif). Cette revue ne vaut pas approbation. Exception de forme : la règle demande une conversation distincte ; le PO a demandé explicitement à Pi de la faire ici le 23 décembre 2026 (« Ici, par Pi »), Pi étant sa référence unique et sans second agent disponible.
 
 Contrôle :
 
@@ -137,9 +151,9 @@ Contrôle :
 
 ---
 
-## Plan technique — révision 1
+## Plan technique — révision 1 (historique, suspendu)
 
-Ce plan couvre la story révision 1. Il n'est pas autorisé pour le code. Il suit les décisions PO consignées le 23 décembre 2026 et les deux revues (aucun blocage ouvert).
+Plan rédigé pour la **story révision 1** ; il ne couvre pas la story révision 2 (pilote toutes roadmaps, directions contributrices par identifiants, blocage sans CODIR actif + dérogation tracée, co-portage). Il est **suspendu** ; un plan révision 2 sera rédigé après les revues et l'approbation de la story révision 2. Il n'a jamais été autorisé pour le code.
 
 ### 1. Décisions PO (23 décembre 2026)
 

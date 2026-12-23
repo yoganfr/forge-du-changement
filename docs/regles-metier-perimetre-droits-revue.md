@@ -18,7 +18,7 @@ Il applique la **décision du 1er novembre 2026 (16 h 19)** et **fusionne** les 
 
 Les règles de détail du cycle de revue (lifecycle reviewer, feedbacks, arbitrage, isolation, notifications, audit) restent dans `docs/# Règles métier — REF-7b.2 Cycle de revue feedback.md` ; ce document-ci en fixe la lecture alignée avec la doxa. Les statuts et priorités restent dans `docs/backlog.md`.
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 29 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 41 (Europe/Paris)
 
 ---
 
@@ -98,11 +98,12 @@ Règle structurante (doxa § 4.3, décision du 1er novembre 2026, 16 h 19) :
 
 ### Validation CODIR d'une roadmap transversale avant figement (décision du 23 décembre 2026)
 
-- Un **projet transverse** concerne au moins deux directions : il a au moins une **direction co-pilote** (`directions_contributrices` non vide). « Projets transverses » dans le sélecteur est une mention de transversalité, pas une direction spéciale.
-- Une **roadmap transversale** est une roadmap qui contient au moins un projet transverse.
-- La validation de l'élaboration d'une roadmap transversale est apportée par **tous les membres CODIR des directions contributrices** (`users.direction_id` dans les `directions_contributrices` des projets transverses de la roadmap). Elle intervient **avant le figement**, donc avant la soumission aux N-1 du CODIR (ouverture de la revue).
-- **Tant que tous les CODIR contributeurs n'ont pas validé, le figement est impossible**, quel que soit le rôle qui fige. Toute modification du contenu (ajout, modification ou retrait d'un chantier, d'un jalon ou d'un projet) **remet les validations à zéro**.
-- Un membre **CODIR** fige **sa propre roadmap** ; le **pilote** peut créer une version figée ; les rôles déjà autorisés (superadmin, admin de l'espace, consultant du dossier) conservent ce droit. Décision consignée dans la story **REF-7b.10** (`docs/plan-ref-7b.10-creation-version-figee-codir.md`, révision 1 en préparation ; ni approbation, ni plan).
+- Un **projet transverse** concerne au moins deux directions : il a au moins une **direction co-pilote** (référencée par identifiant dans la table de liaison des directions contributrices, jamais par son nom). « Projets transverses » dans le sélecteur est une mention de transversalité, pas une direction spéciale.
+- Une **roadmap transversale** est une roadmap qui contient au moins un projet transverse. Ses **directions co-porteuses** sont la direction porteuse et toutes ses directions co-pilotes.
+- La validation de l'élaboration d'une roadmap transversale est apportée par **tous les membres CODIR actifs des directions co-porteuses** (direction porteuse comprise). Elle intervient **avant le figement**, donc avant la soumission aux N-1 du CODIR (ouverture de la revue).
+- **Tant que tous les CODIR co-porteurs n'ont pas validé, le figement est impossible**, quel que soit le rôle qui fige. Toute modification du contenu (ajout, modification ou retrait d'un chantier, d'un jalon ou d'un projet) **remet les validations à zéro**.
+- Une direction co-porteuse **sans CODIR actif bloque le figement** ; l'admin de l'espace, le consultant du dossier ou le superadmin peut accorder une **dérogation exceptionnelle tracée** (qui, quand, direction).
+- Un membre **CODIR** fige **sa propre roadmap** ; le **pilote** voit et peut modifier toutes les roadmaps de son entreprise et peut les figer (vue consolidée) ; les rôles déjà autorisés (superadmin, admin de l'espace, consultant du dossier) conservent ce droit. Décision consignée dans la story **REF-7b.10** (`docs/plan-ref-7b.10-creation-version-figee-codir.md`, révision 2 en préparation ; ni approbation, ni plan).
 
 ---
 
