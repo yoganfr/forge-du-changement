@@ -1,6 +1,6 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR et validation transversale
 
-Dernière mise à jour : **23 décembre 2026**, 23 h 29 (Europe/Paris)
+Dernière mise à jour : **23 décembre 2026**, 23 h 30 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -8,9 +8,9 @@ Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet 
 
 | Ligne | État |
 |---|---|
-| Story | révision 1, **en préparation** (revue critique écrite, ni approbation) |
+| Story | révision 1, **en préparation** (revues critique et sensible écrites, ni approbation) |
 | Revue critique | **écrite pour la révision 1** — aucun blocage ouvert. Elle n'est pas l'approbation. |
-| Revue sensible | **requise** — le sujet change un droit (création de version figée par le CODIR) et touche le transverse ; **pas de résultat disponible** → blocage pour planifier |
+| Revue sensible | **écrite pour la révision 1** — aucun blocage ouvert. Exception de forme : réalisée par Pi sur demande explicite du PO (« Ici, par Pi », 23 décembre 2026). Elle n'est pas l'approbation. |
 | Autorisation de planifier | non donnée |
 | Plan technique | non rédigé |
 | Autorisation de coder | non donnée |
@@ -106,7 +106,7 @@ Réponses 1 à 7 consignées : rôles = CODIR + pilote ; le CODIR fige sa propre
 
 ### Questions ouvertes et blocages
 
-- **Blocage de planification** : revue sensible requise (changement de droit + transverse) et pas de résultat disponible ; story non approuvée ; aucune autorisation de planifier.
+- **Blocage de planification restant** : story non approuvée (aucune phrase d'approbation) et aucune autorisation de planifier. Aucun blocage de revue ouvert.
 - **Questions ouvertes** : aucune question métier ouverte. Restent deux points de mise en œuvre à régler au plan : le stockage des validations transversales (et leur remise à zéro) et la garantie côté base/API que le CODIR ne fige que sa direction.
 
 ### Revue critique — révision 1
@@ -120,3 +120,17 @@ Contrôle :
 - Correction intégrée avant résultat — **périmètre pilote** : la story note qu'aujourd'hui l'écran restreint aussi le pilote à `users.direction_id` ; il fige la roadmap qu'il voit, pas toutes les roadmaps de l'espace.
 - Points laissés à la revue sensible : nouvelles règles d'écriture en base (INSERT snapshot + items ; stockage des validations transversales et remise à zéro), isolation entre entreprises, portée du droit pour les rôles de dépannage.
 - Limites hors périmètre : interface et affichage des erreurs en rouge clignotant, déplacement du workflow CODIR dans l'onglet « Feedbacks Roadmap », refonte graphique (remarques d'affichage de recette).
+
+### Revue sensible — révision 1
+
+Résultat : **aucun blocage** de droits, d'isolation entre entreprises ou de règle transverse. Cette revue ne vaut pas approbation. Exception de forme : la règle demande une conversation distincte ; le PO a demandé explicitement à Pi de la faire ici le 23 décembre 2026 (« Ici, par Pi »), Pi étant sa référence unique et sans second agent disponible.
+
+Contrôle :
+
+- **Création de version figée** : ouvrir l'INSERT `roadmap_snapshots` et `roadmap_snapshot_items` au `codir` et au `pilote` reste **borné au workspace de l'auteur** (`users.workspace_id` / `current_member_workspace_id()` ; rôle `codir`, ou rôle `pilote` du même workspace) ; aucune ouverture inter-entreprises. Les rôles de dépannage (superadmin, admin de l'espace, consultant du dossier) gardent leur portée workspace actuelle. `is_snapshot_owner` vérifie déjà créateur + rôle `codir` + même workspace : le CODIR créateur devient owner sans nouvelle fonction.
+- **« Sa propre roadmap » (CODIR)** : la version figée ne porte pas de direction ; un contrôle **base/API** est requis (pas seulement le bouton masqué) pour refuser qu'un CODIR crée une version avec des éléments hors de sa direction (`users.direction_id` face aux projets des chantiers/jalons figés). Le `pilote` reste borné au workspace, conformément à son rôle (« voit et peut modifier toutes les roadmaps de l'entreprise ») ; l'écran le restreint aujourd'hui à sa direction (constat inchangé).
+- **Validation transversale** : la liste des valideurs ne doit pas venir du client ; elle se déduit **côté serveur** des projets réels des éléments figés (`directions_contributrices` non vide) et des membres `codir` du même workspace dont `users.direction_id` figure dans ces directions. Un CODIR ne valide que pour sa propre direction, dans son workspace. Cas limite à traiter au plan : direction contributrice sans membre CODIR (aucun valideur à attendre pour cette direction). La validation n'ouvre aucun droit d'édition sur la roadmap du voisin (doxa §4.3).
+- **Condition de figement** : le blocage « tant que tous les CODIR contributeurs n'ont pas validé » doit être porté par la **base** (policy ou trigger à l'INSERT du snapshot), pas seulement par l'écran, et s'appliquer à **tout rôle** autorisé à figer (CODIR, pilote, admin, consultant, superadmin) ; sinon un appel direct à l'API contournerait la validation. Les validations et leur remise à zéro (toute modification d'un chantier, jalon ou projet de la roadmap) doivent être stockées et invalidées côté base, jamais déduites du client.
+- **Nouvelle donnée sensible** : le stockage des validations transversales (table ou colonnes) aura des policies RLS explicites (lister `pg_policy` avant, supprimer/recréer, retour arrière SQL dans la migration ; règles 2 à 4 de `docs/regles-securite-codage.md`), réutiliser les helpers existants, aucune clé de service côté client.
+- **Isolation et lecture** : les validations ne sont lisibles que dans le workspace concerné (au minimum CODIR du workspace et rôles de dépannage ; le détail se règle avec les policies au plan). Aucune donnée d'une autre entreprise.
+- **Contributeur** : aucun droit de création ni de validation (refus base).
