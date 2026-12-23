@@ -1,6 +1,6 @@
 # Story REF-7b.10 — Création d'une version figée par le CODIR, validation transversale et directions contributrices par identifiants
 
-Dernière mise à jour : **24 décembre 2026**, 00 h 10 (Europe/Paris)
+Dernière mise à jour : **24 décembre 2026**, 00 h 12 (Europe/Paris)
 
 Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet de droits ouvert par la recette écran de REF-7b.9 (23 décembre 2026, étape 7) : un membre CODIR ne peut pas créer sa version figée de roadmap. Point déjà signalé comme « à arbitrer, hors périmètre des 8 écarts » les 21 et 23 décembre 2026.
 
@@ -14,7 +14,7 @@ Contexte : nouvelle entrée **EPIC 3 · REF-7b.10** de `docs/backlog.md`. Sujet 
 | Autorisation de planifier | **donnée pour la révision 3**. Phrase du 24 décembre 2026 : « J'autorise la planification de REF-7b.10, révision de story 3. » (Les autorisations des révisions 1 et 2 restent suspendues.) |
 | Plan technique | **rédigé — révision 3**, ci-dessous. **Autorisé pour le code.** Phrase du 24 décembre 2026 : « J'autorise le code de REF-7b.10, révision de story 3, révision de plan 3. » Plans révisions 1 et 2 historiques et suspendus. |
 | Autorisation de coder | **donnée pour la révision 3**. Phrase du 24 décembre 2026 : « J'autorise le code de REF-7b.10, révision de story 3, révision de plan 3. » |
-| Livraison | **code livré le 24 décembre 2026** — lots 1 à 4 + migration 2 écrite (non appliquée avant déploiement du code) ; `tsc`, 56 tests, build OK ; SQL/RLS vérifiés via MCP ; **recette écran à faire**. Détail : [`docs/history/2026-12-24-ref-7b.10-code.md`](history/2026-12-24-ref-7b.10-code.md). |
+| Livraison | **code livré le 24 décembre 2026** — lots 1 à 4 ; déploiement Vercel production READY (dashboard + web, commit `b44ff61`) puis **migration 2 appliquée** (`projets.directions_contributrices` supprimée, 2 liens conservés) ; `tsc`, 56 tests, build OK ; SQL/RLS vérifiés via MCP ; **recette écran à faire**. Détail : [`docs/history/2026-12-24-ref-7b.10-code.md`](history/2026-12-24-ref-7b.10-code.md). |
 
 ### Origine
 
